@@ -67,19 +67,34 @@ public partial class MainWindow
                       false);
     }
 
-    // Lets the user untick some, then adds the rest; ones already in the list are left unticked
+    // Lets the user untick some, then adds the rest; ones already in the list show greyed out below, each part A-Z
     private async Task AddFoundAsync(List<string> found, string noneMessage)
     {
         if (found.Count == 0)
         {
             SetStatus(noneMessage, true);
+            await Dialogs.NoticeAsync(this, "Add repositories", noneMessage);
             return;
         }
 
         bool Known(string path) => _settings.Repositories.Contains(path, RepositoryLayout.PathComparer);
-        List<string>? chosen = await Dialogs.ChooseManyAsync(
-            this, "Add repositories", $"Found {found.Count} repositories. Ones already in Urras are unticked.",
-            found, "Add", path => !Known(path));
+        int known = found.Count(Known);
+        if (known == found.Count)
+        {
+            string all = found.Count == 1 ? "The repository found is already in Urras."
+                                          : $"All {found.Count} repositories found are already in Urras.";
+            SetStatus(all, false);
+            await Dialogs.NoticeAsync(this, "Add repositories", all);
+            return;
+        }
+
+        List<string> sorted = found.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList();
+        string label = known == 0
+            ? $"Found {found.Count} repositories to add."
+            : $"Found {found.Count - known} to add; {known} already in Urras are greyed out below.";
+        List<string>? chosen = await Dialogs.ChooseManyAsync(this, "Add repositories", label, sorted, "Add",
+                                                             unavailable: Known,
+                                                             unavailableHeading: "Already in Urras");
         if (chosen == null)
             return;
 

@@ -142,33 +142,54 @@ public static partial class Dialogs
         return string.IsNullOrWhiteSpace(result) ? null : result;
     }
 
-    // Ticks for several items, all ticked to start with unless chosen says otherwise; null when cancelled
+    // Ticks for several items (null when cancelled); unavailable ones are greyed out last, under their heading
     public static async Task<List<T>?> ChooseManyAsync<T>(Window owner, string title, string label,
                                                           IReadOnlyList<T> items, string action,
-                                                          Func<T, bool>? chosen = null)
+                                                          Func<T, bool>? chosen = null,
+                                                          Func<T, bool>? unavailable = null,
+                                                          string unavailableHeading = "")
     {
         Window dialog = CreateWindow(title);
-        List<(CheckBox Box, T Item)> boxes = items.Select(item => (new CheckBox
+        List<(CheckBox Box, T Item)> boxes = items.Select(item =>
         {
-            Content = item?.ToString()?.Replace("_", "__"),
-            IsChecked = chosen?.Invoke(item) ?? true
-        }, item)).ToList();
+            bool open = unavailable?.Invoke(item) != true;
+            return (new CheckBox
+            {
+                Content = item?.ToString()?.Replace("_", "__"),
+                IsChecked = open && (chosen?.Invoke(item) ?? true),
+                IsEnabled = open
+            }, item);
+        }).ToList();
         TextBox filter = new TextBox { Watermark = "Filter", Classes = { "clearButton" } };
         StackPanel list = new StackPanel { Spacing = 2 };
-        foreach ((CheckBox box, T _) in boxes)
+        foreach ((CheckBox box, T _) in boxes.Where(entry => entry.Box.IsEnabled))
             list.Children.Add(box);
+        TextBlock heading = new TextBlock
+        {
+            Text = unavailableHeading,
+            FontWeight = FontWeight.SemiBold,
+            Opacity = UNAVAILABLE_OPACITY,
+            Margin = new Thickness(0, list.Children.Count > 0 ? SECTION_GAP : 0, 0, 0)
+        };
+        List<CheckBox> taken = boxes.Where(entry => !entry.Box.IsEnabled).Select(entry => entry.Box).ToList();
+        if (taken.Count > 0)
+        {
+            list.Children.Add(heading);
+            list.Children.AddRange(taken);
+        }
         filter.TextChanged += (_, _) =>
         {
             string text = filter.Text ?? string.Empty;
             foreach ((CheckBox box, T item) in boxes)
                 box.IsVisible = item?.ToString()?.Contains(text, StringComparison.OrdinalIgnoreCase) ?? true;
+            heading.IsVisible = taken.Any(box => box.IsVisible);
         };
 
         Button all = new Button { Content = "All" };
         Button none = new Button { Content = "None" };
-        all.Click += (_, _) => boxes.Where(entry => entry.Box.IsVisible).ToList()
+        all.Click += (_, _) => boxes.Where(entry => entry.Box.IsVisible && entry.Box.IsEnabled).ToList()
                                     .ForEach(entry => entry.Box.IsChecked = true);
-        none.Click += (_, _) => boxes.Where(entry => entry.Box.IsVisible).ToList()
+        none.Click += (_, _) => boxes.Where(entry => entry.Box.IsVisible && entry.Box.IsEnabled).ToList()
                                      .ForEach(entry => entry.Box.IsChecked = false);
         StackPanel selection = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         selection.Children.Add(all);
@@ -187,6 +208,20 @@ public static partial class Dialogs
         input.Children.Add(selection);
         dialog.Content = Layout(Paragraph(label), input, ok, cancel);
         return await dialog.ShowDialog<List<T>?>(owner);
+    }
+
+    private const double UNAVAILABLE_OPACITY = 0.7;
+    private const double SECTION_GAP = 10;
+
+    // A message with only OK, for something to know rather than decide
+    public static async Task NoticeAsync(Window owner, string title, string message)
+    {
+        Window dialog = CreateWindow(title);
+        Button ok = new Button { Content = "OK", IsDefault = true, IsCancel = true };
+        ok.Click += (_, _) => dialog.Close();
+        // Layout always has room for a second button; here it stays hidden
+        dialog.Content = Layout(Paragraph(message), null, ok, new Button { IsVisible = false });
+        await dialog.ShowDialog(owner);
     }
 
     // A large text editor; null when cancelled
