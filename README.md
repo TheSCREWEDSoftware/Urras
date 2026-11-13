@@ -318,7 +318,8 @@ demo repository with branches, beside Urras's own projects.
 
 - History with the full diff of each commit, a commit graph with branch lanes across every branch, the author's
   picture on each commit, branch labels in their lane's colour (with the remote beside a pushed branch), tags, and
-  commits not pushed yet
+  commits not pushed yet; dates say how long ago, as GitHub does ("3 hours ago"), with the exact moment when
+  hovered, or the date in your format
 - Looking into the past: history of a file or folder, blame, browsing the files at any commit, searching commits
   by message, author, file or content, comparing two commits (Ctrl+click) or a branch, and the reflog for
   finding lost commits

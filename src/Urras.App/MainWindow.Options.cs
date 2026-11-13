@@ -71,6 +71,8 @@ public partial class MainWindow
     // The space between columns, plus a little so the last digit never touches the edge
     private const double DATE_COLUMN_ROOM = 20;
     private const double MIN_DATE_COLUMN = 120;
+    // The widest "how long ago" text, so the column never cuts one off
+    private const string RELATIVE_SAMPLE = "59 minutes ago";
     // A wide date: two-digit day and month, a long month name, a late hour
     private static readonly DateTimeOffset DATE_COLUMN_SAMPLE = new DateTimeOffset(2026, 12, 28, 22, 58, 48,
                                                                                     TimeSpan.Zero);
@@ -92,7 +94,7 @@ public partial class MainWindow
     private void ShowDateColumn()
     {
         HistoryDateHeader.Text = DisplayFormats.Heading();
-        string widest = DisplayFormats.DateAndTime(DATE_COLUMN_SAMPLE);
+        string widest = DisplayFormats.Relative ? RELATIVE_SAMPLE : DisplayFormats.DateAndTime(DATE_COLUMN_SAMPLE);
         double width = Math.Max(TextWidth(widest), TextWidth(HistoryDateHeader.Text)) + DATE_COLUMN_ROOM;
         Resources[DATE_COLUMN_WIDTH] = new GridLength(Math.Max(MIN_DATE_COLUMN, Math.Ceiling(width)));
     }
@@ -115,6 +117,8 @@ public partial class MainWindow
                                                                                         : DisplayFormats.DEFAULT_DATE;
         DisplayFormats.TimeFormat = DisplayFormats.Times.Contains(_settings.TimeFormat) ? _settings.TimeFormat
                                                                                         : DisplayFormats.DEFAULT_TIME;
+        DisplayFormats.Relative = _settings.RelativeDates;
+        LiveDate.RefreshAll();
         DiffRow.TabWidth = Math.Clamp(_settings.TabSize, 1, 16);
         DiffRow.FileGap = _settings.CombinedFileGap;
         if (Application.Current != null)

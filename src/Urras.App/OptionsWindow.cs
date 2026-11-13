@@ -105,6 +105,7 @@ public sealed class OptionsWindow : Window
     private readonly ComboBox _tabSize;
     private readonly CheckBox _jumpToChange;
     private readonly CheckBox _fileGap;
+    private readonly CheckBox _relativeDates;
     private readonly ComboBox _codeColours;
     private readonly ComboBox _previewImages;
     private readonly ComboBox _font;
@@ -182,6 +183,8 @@ public sealed class OptionsWindow : Window
                             DisplayFormats.Example(settings.DateFormat));
         _timeFormat = Combo(DisplayFormats.Times.Select(DisplayFormats.Example).ToList(),
                             DisplayFormats.Example(settings.TimeFormat));
+        _relativeDates = Check("Show how long ago in History, such as \"3 hours ago\" (the date shows when hovered)",
+                               settings.RelativeDates);
         _tabSize = Combo(TabSizes.Select(size => size == AppSettings.DEFAULT_TAB_SIZE ? size + " (default)"
                                                                                         : size.ToString()).ToList(),
                          null);
@@ -350,6 +353,7 @@ public sealed class OptionsWindow : Window
         _tracker.Track(APPEARANCE, "Colours", () => Selected(_colours));
         _tracker.Track(APPEARANCE, "Date format", () => Selected(_dateFormat));
         _tracker.Track(APPEARANCE, "Time format", () => Selected(_timeFormat));
+        _tracker.Track(APPEARANCE, "How long ago", () => OnOff(_relativeDates));
         _tracker.Track(APPEARANCE, "Tab size", () => Selected(_tabSize));
         _tracker.Track(APPEARANCE, "Scroll to the first change", () => OnOff(_jumpToChange));
         _tracker.Track(APPEARANCE, "Gap before each file", () => OnOff(_fileGap));
@@ -712,6 +716,7 @@ public sealed class OptionsWindow : Window
                          "settings above. The button makes this theme's choice the one for every theme and clears " +
                          "the other themes' own choices. Fonts are the ones installed on this computer."),
                     Heading("Formatting"), Label("Date format"), _dateFormat, Label("Time format"), _timeFormat,
+                    _relativeDates,
                     Heading("Diffs"), Label("Tab size"), _tabSize,
                     _jumpToChange, _fileGap, Label("Code colours"), _codeColours,
                     Note("Code in diffs is coloured with Visual Studio Code's language grammars. \"" +
@@ -991,6 +996,7 @@ public sealed class OptionsWindow : Window
         _settings.Theme = (ThemeChoice)Array.FindIndex(_themes, radio => radio.IsChecked == true);
         _settings.DateFormat = DisplayFormats.Dates[Math.Max(0, _dateFormat.SelectedIndex)];
         _settings.TimeFormat = DisplayFormats.Times[Math.Max(0, _timeFormat.SelectedIndex)];
+        _settings.RelativeDates = _relativeDates.IsChecked == true;
         _settings.TabSize = TabSizes[Math.Max(0, _tabSize.SelectedIndex)];
         _settings.JumpToFirstChange = _jumpToChange.IsChecked == true;
         _settings.CombinedFileGap = _fileGap.IsChecked == true;

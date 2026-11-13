@@ -186,6 +186,8 @@ public sealed class AppSettings
     public ThemeChoice Theme { get; set; } = ThemeChoice.Dark;
     public string DateFormat { get; set; } = DisplayFormats.DEFAULT_DATE;
     public string TimeFormat { get; set; } = DisplayFormats.DEFAULT_TIME;
+    // "3 hours ago" in History, with the exact date when hovered
+    public bool RelativeDates { get; set; } = true;
 
     // Spaces shown for a tab in diffs and the file viewer
     public int TabSize { get; set; } = DEFAULT_TAB_SIZE;

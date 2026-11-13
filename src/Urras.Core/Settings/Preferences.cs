@@ -65,6 +65,7 @@ public static class DisplayFormats
 {
     public const string DEFAULT_DATE = "yyyy-MM-dd";
     public const string DEFAULT_TIME = "HH:mm";
+    public const string RELATIVE_HEADING = "Date";
 
     public static readonly string[] Dates =
     {
@@ -75,11 +76,19 @@ public static class DisplayFormats
     public static readonly string[] Times = { "HH:mm", "HH:mm:ss", "h:mm tt", "h:mm:ss tt" };
 
     public static string DateFormat { get; set; } = DEFAULT_DATE;
+    // History says "3 hours ago", as GitHub does; the exact moment shows when hovered
+    public static bool Relative { get; set; } = true;
     public static string TimeFormat { get; set; } = DEFAULT_TIME;
 
     public static string Date(DateTimeOffset date)
     {
         return date.LocalDateTime.ToString(DateFormat, CultureInfo.InvariantCulture);
+    }
+
+    // How long ago when Relative is on, otherwise the date and time in the chosen formats
+    public static string When(DateTimeOffset date, DateTimeOffset now)
+    {
+        return Relative ? RelativeTime.Describe(date, now) : DateAndTime(date);
     }
 
     public static string DateAndTime(DateTimeOffset date)
@@ -101,6 +110,8 @@ public static class DisplayFormats
     // The column title showing the chosen format, such as "DD-MM-YYYY HH:MM:SS"
     public static string Heading()
     {
+        if (Relative)
+            return RELATIVE_HEADING;
         return (DateFormat + " " + TimeFormat).Replace("tt", "AM").ToUpperInvariant();
     }
 

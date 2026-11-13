@@ -17,7 +17,11 @@ public static class PreferenceTests
             Assert.Equal("08/11/2026 2:30 PM", DisplayFormats.DateAndTime(date), "chosen formats");
             Assert.Equal("08/11/2026", DisplayFormats.Date(date), "date only");
             Assert.Equal("08/11/2026  (dd/MM/yyyy)", DisplayFormats.Example("dd/MM/yyyy"), "example for the list");
+            Assert.Equal("Date", DisplayFormats.Heading(), "column title while dates say how long ago");
+            Assert.Equal("3 hours ago", DisplayFormats.When(date, date.AddHours(3)), "how long ago, by default");
+            DisplayFormats.Relative = false;
             Assert.Equal("DD/MM/YYYY H:MM AM", DisplayFormats.Heading(), "column title");
+            Assert.Equal("08/11/2026 2:30 PM", DisplayFormats.When(date, date.AddHours(3)), "or the date");
             Assert.True(DisplayFormats.Full(date, date.AddHours(3))
                                       .StartsWith("Sunday, 08/11/2026 2:30:00 PM (UTC", StringComparison.Ordinal),
                         "tooltip in the chosen format, with seconds");
@@ -28,6 +32,7 @@ public static class PreferenceTests
         {
             DisplayFormats.DateFormat = DisplayFormats.DEFAULT_DATE;
             DisplayFormats.TimeFormat = DisplayFormats.DEFAULT_TIME;
+            DisplayFormats.Relative = true;
         }
     }
 

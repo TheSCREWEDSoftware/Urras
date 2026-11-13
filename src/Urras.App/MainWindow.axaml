@@ -815,8 +815,8 @@ Esc clears it" />
                     <TextBlock Grid.Column="2" Text="{Binding ShortHash}" Classes="mono link" Opacity="0.7"
                                Margin="8,0,0,0" VerticalAlignment="Center" Tag="commit"
                                ToolTip.Tip="Open this commit on the website" />
-                    <TextBlock Grid.Column="3" Text="{Binding DateText}" Opacity="0.7" Margin="8,0,0,0"
-                               VerticalAlignment="Center" ToolTip.Tip="{Binding DateTip}" />
+                    <local:LiveDate Grid.Column="3" Date="{Binding Date}" Opacity="0.7" Margin="8,0,0,0"
+                                    VerticalAlignment="Center" />
                   </Grid>
                 </DataTemplate>
               </ListBox.ItemTemplate>

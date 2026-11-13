@@ -312,6 +312,7 @@ public static class BranchPickerTests
     {
         DateTimeOffset now = new DateTimeOffset(2026, 11, 9, 12, 0, 0, TimeSpan.Zero);
         Assert.Equal("just now", Urras.Core.Settings.RelativeTime.Describe(now.AddSeconds(-5), now), "seconds");
+        Assert.Equal("42 seconds ago", Urras.Core.Settings.RelativeTime.Describe(now.AddSeconds(-42), now), "secs");
         Assert.Equal("3 minutes ago", Urras.Core.Settings.RelativeTime.Describe(now.AddMinutes(-3), now), "minutes");
         Assert.Equal("1 hour ago", Urras.Core.Settings.RelativeTime.Describe(now.AddHours(-1), now), "an hour");
         Assert.Equal("yesterday", Urras.Core.Settings.RelativeTime.Describe(now.AddDays(-1), now), "a day");

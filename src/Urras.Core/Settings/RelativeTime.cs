@@ -3,6 +3,8 @@ namespace Urras.Core.Settings;
 // "3 days ago", "last month": how long ago something happened, the way GitHub Desktop says it
 public static class RelativeTime
 {
+    // Below this, "just now"; above it, the seconds are counted
+    private const int JUST_NOW_SECONDS = 10;
     private const int MINUTE = 60;
     private const int HOUR = 60 * MINUTE;
     private const int DAY = 24 * HOUR;
@@ -12,8 +14,10 @@ public static class RelativeTime
     public static string Describe(DateTimeOffset when, DateTimeOffset now)
     {
         double seconds = (now - when).TotalSeconds;
-        if (seconds < MINUTE)
+        if (seconds < JUST_NOW_SECONDS)
             return "just now";
+        if (seconds < MINUTE)
+            return Plural((int)seconds, "second");
         if (seconds < HOUR)
             return Plural((int)(seconds / MINUTE), "minute");
         if (seconds < DAY)
