@@ -17,6 +17,7 @@ public sealed class LiveDate : TextBlock
 
     private static readonly List<WeakReference<LiveDate>> Shown = new List<WeakReference<LiveDate>>();
     private static DispatcherTimer? _timer;
+    private readonly ToolTip _tip;
 
     public DateTimeOffset Date
     {
@@ -26,6 +27,10 @@ public sealed class LiveDate : TextBlock
 
     public LiveDate()
     {
+        // One tip for good, its text worked out as it opens, so "12 hours ago" in it is current too
+        _tip = new ToolTip();
+        ToolTip.SetTip(this, _tip);
+        ToolTip.AddToolTipOpeningHandler(this, (_, _) => ShowTip());
         Shown.Add(new WeakReference<LiveDate>(this));
         if (Shown.Count % PRUNE_EVERY == 0)
             Shown.RemoveAll(reference => !reference.TryGetTarget(out _));
@@ -56,13 +61,20 @@ public sealed class LiveDate : TextBlock
     {
         base.OnPropertyChanged(change);
         if (change.Property == DateProperty)
+        {
             Show();
+            ShowTip();
+        }
     }
 
+    private void ShowTip()
+    {
+        _tip.Content = DisplayFormats.Full(Date, DateTimeOffset.Now);
+    }
+
+    // Only the text changes on a tick: replacing the tip while it's open would close it
     private void Show()
     {
-        DateTimeOffset now = DateTimeOffset.Now;
-        Text = DisplayFormats.When(Date, now);
-        ToolTip.SetTip(this, DisplayFormats.Full(Date, now));
+        Text = DisplayFormats.When(Date, DateTimeOffset.Now);
     }
 }
