@@ -206,6 +206,12 @@ public partial class MainWindow
         // A diverged branch can always replace the remote's, after a warning
         if (shown != SyncKind.ForcePush && _status is { Ahead: > 0, Behind: > 0 })
             AddMenuItem(menu, "Force push " + remote + "…", () => RunSyncAsync(SyncKind.ForcePush));
+        // A published branch can be proposed straight away, as GitHub Desktop offers after a push
+        if (!publish && _status is { IsDetached: false })
+        {
+            menu.Items.Add(new Separator());
+            AddMenuItem(menu, "Create pull request (Ctrl+R)", OpenNewPullRequestAsync);
+        }
         menu.Open(SyncMenuButton);
     }
 

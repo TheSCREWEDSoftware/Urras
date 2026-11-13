@@ -419,6 +419,7 @@ public static partial class Dialogs
         ("Ctrl+F", "Search the repository list (Esc clears it)"),
         ("Ctrl+P", "Quick Launch: open a repository, switch branch or run a command"),
         ("Ctrl+B", "Switch branch"),
+        ("Ctrl+R", "Create a pull request from the current branch"),
         ("Ctrl+Tab", "Next repository tab (Ctrl+Shift+Tab goes back)"),
         ("Ctrl+W", "Close the repository tab"),
         ("Middle-click", "Open a repository in a new tab, or close a tab"),

@@ -948,6 +948,11 @@ public partial class MainWindow : Window
             e.Handled = true;
             _ = action();
         }
+        else if (e.Key == Key.R && e.KeyModifiers == KeyModifiers.Control && _repository != null)
+        {
+            e.Handled = true;
+            _ = OpenNewPullRequestAsync();
+        }
         else if (e.Key == Key.Tab && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             e.Handled = true;

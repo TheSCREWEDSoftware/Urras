@@ -123,6 +123,8 @@ demo repository with branches, beside Urras's own projects.
   and uncommitted changes
 - Import many repositories at once: everything in a folder, GitHub Desktop's list, or cloned from GitHub
 - Open repositories and files in the file explorer, a terminal or VS Code; copy paths and commit SHAs
+- Create a pull request from the current branch with Ctrl+R, the push menu, the Branch menu or the branch box;
+  with nothing to commit, Urras suggests it (and pushing, pulling or opening the folder), as GitHub Desktop does
 - Repository tabs, as in Fork: open several repositories side by side (middle-click or "Open in a new tab"),
   switch with Ctrl+Tab, close with Ctrl+W; each tab keeps its page, selections and scroll, and they come back
   after a restart

@@ -171,6 +171,7 @@ public partial class MainWindow
         HistoryHint.IsVisible = hasRepository && HistoryList.ItemCount == 0;
         DiffHint.IsVisible =
             hasRepository && DiffList.ItemCount == 0 && !ImageView.IsVisible && !MarkdownView.IsVisible;
+        UpdateNoChanges();
         CommitDiffHint.IsVisible = hasRepository && HistoryList.ItemCount > 0 && CommitDiffList.ItemCount == 0 &&
                                    !CommitImageView.IsVisible && !CommitMarkdownView.IsVisible;
     }

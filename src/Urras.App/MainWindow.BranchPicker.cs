@@ -22,6 +22,7 @@ public partial class MainWindow
         _branchPicker.NewBranchRequested += () => AfterClosing(CreateBranchAsync);
         _branchPicker.MergeRequested += () => AfterClosing(MergeBranchAsync);
         _branchPicker.PullRequestsRequested += () => _ = LoadPickerPullRequestsAsync();
+        _branchPicker.CreatePullRequestRequested += () => AfterClosing(OpenNewPullRequestAsync);
         _branchPicker.PullRequestChosen += pull => AfterClosing(async () =>
         {
             if (_pullSource is { } source)

@@ -26,6 +26,12 @@ public sealed class BranchPickerView : UserControl
     private readonly StackPanel _pullRows = new StackPanel { Spacing = ROW_GAP };
     private readonly TabControl _tabs = new TabControl();
     private readonly TabItem _pullTab = new TabItem { Header = "Pull requests" };
+    private readonly Button _createPull = new Button
+    {
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Center,
+        Margin = new Thickness(0, 8, 0, 0)
+    };
     private readonly Button _merge = new Button
     {
         HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -56,7 +62,13 @@ public sealed class BranchPickerView : UserControl
         branches.Children.Add(_merge);
         branches.Children.Add(new ScrollViewer { Content = _rows, MaxHeight = LIST_HEIGHT });
 
-        _pullTab.Content = new ScrollViewer { Content = _pullRows, MaxHeight = LIST_HEIGHT };
+        // Proposing the current branch sits under the list, where Merge sits under the branches
+        _createPull.Click += (_, _) => CreatePullRequestRequested?.Invoke();
+        DockPanel pulls = new DockPanel();
+        DockPanel.SetDock(_createPull, Dock.Bottom);
+        pulls.Children.Add(_createPull);
+        pulls.Children.Add(new ScrollViewer { Content = _pullRows, MaxHeight = LIST_HEIGHT });
+        _pullTab.Content = pulls;
         _tabs.Items.Add(new TabItem { Header = "Branches", Content = branches });
         _tabs.Items.Add(_pullTab);
         _tabs.SelectionChanged += (_, _) =>
@@ -87,6 +99,7 @@ public sealed class BranchPickerView : UserControl
     public event Action? MergeRequested;
     public event Action? PullRequestsRequested;
     public event Action<PlatformPullRequest>? PullRequestChosen;
+    public event Action? CreatePullRequestRequested;
 
     public void Show(IReadOnlyList<BranchInfo> branches, string? defaultBranch, IReadOnlyList<string> recent,
                      IReadOnlyDictionary<string, DateTimeOffset> dates)
@@ -97,6 +110,7 @@ public sealed class BranchPickerView : UserControl
         _dates = dates;
         string current = branches.FirstOrDefault(branch => branch.IsCurrent)?.Name ?? "the current branch";
         _merge.Content = "Choose a branch to merge into " + current;
+        _createPull.Content = "Create a pull request from " + current;
         _tabs.SelectedIndex = 0;
         _filter.Text = string.Empty;
         Rebuild();

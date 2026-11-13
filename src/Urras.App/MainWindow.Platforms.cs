@@ -102,6 +102,20 @@ public partial class MainWindow
                           "Checked out pull request #" + pull.Number + " as " + branch + ".");
     }
 
+    // From the push menu, the Branch menu, the branch box, Quick Launch or Ctrl+R
+    private async Task OpenNewPullRequestAsync()
+    {
+        if (_status is { IsDetached: false, Upstream: null })
+        {
+            SetStatus("Publish the branch first (Push > Publish branch), then propose it.", true);
+            return;
+        }
+
+        (PlatformClient? client, RemoteIdentity? remote) = await PlatformForRepositoryAsync();
+        if (client != null && remote != null)
+            await CreatePullRequestAsync(client, remote);
+    }
+
     // The platform's own page creates it, from the current branch into the main one
     private async Task CreatePullRequestAsync(PlatformClient client, RemoteIdentity remote)
     {

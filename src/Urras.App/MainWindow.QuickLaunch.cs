@@ -62,6 +62,7 @@ public partial class MainWindow
             AddCommand(items, "Merge a branch into the current one…", MergeBranchAsync);
             AddCommand(items, "Rebase the current branch onto…", RebaseBranchAsync);
             AddCommand(items, "Compare with a branch…", CompareWithBranchAsync);
+            AddCommand(items, "Create pull request", OpenNewPullRequestAsync);
             AddCommand(items, "Pull requests…", ShowPullRequestsAsync);
             AddCommand(items, "Stash changes…", StashChangesAsync);
             AddCommand(items, "Stashes…", ManageStashesAsync);

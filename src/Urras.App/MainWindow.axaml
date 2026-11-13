@@ -695,6 +695,10 @@ Esc clears it" />
                   <local:ImageDiffView x:Name="ImageView" IsVisible="False" />
                   <local:MarkdownDiffView x:Name="MarkdownView" IsVisible="False" />
                   <TextBlock x:Name="DiffHint" Classes="hint" Text="Select a file to see its changes" />
+                  <!-- Nothing to commit: what to do next, as GitHub Desktop suggests -->
+                  <ScrollViewer x:Name="NoChangesPanel" IsVisible="False" Margin="0,0,12,0">
+                    <StackPanel x:Name="NoChangesCards" MaxWidth="720" Spacing="10" Margin="0,24,0,12" />
+                  </ScrollViewer>
                 </Panel>
               </DockPanel>
             </Grid>
