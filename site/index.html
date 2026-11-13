@@ -101,11 +101,18 @@
     .twin p { margin: 4px 0 0; color: var(--muted); }
 
     a { color: var(--accent); }
+    .topbar { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 24px; font-size: 0.95rem; }
+    .topbar a { text-decoration: none; }
+    .topbar a:hover { text-decoration: underline; }
     footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; text-align: center; }
   </style>
 </head>
 <body>
 <main>
+  <nav class="topbar">
+    <a href="https://thescrewedsoftware.github.io/">← Back to the main page</a>
+    <a href="https://thescrewedsoftware.github.io/Anarres/">Anarres, the twin →</a>
+  </nav>
   <header>
     <img src="urras.png" alt="Urras icon: three shards of ice">
     <h1>Urras</h1>

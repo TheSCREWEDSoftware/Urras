@@ -1,3 +1,10 @@
+<table width="100%">
+  <tr>
+    <td align="left"><a href="https://thescrewedsoftware.github.io/">← Back to the main page</a></td>
+    <td align="right"><a href="https://github.com/TheSCREWEDSoftware/Anarres">Anarres, the twin →</a></td>
+  </tr>
+</table>
+
 # Urras
 
 <img src="src/Urras.App/Assets/urras.png" alt="Urras icon: three shards of ice" width="96">
