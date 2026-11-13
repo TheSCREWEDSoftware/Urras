@@ -50,6 +50,46 @@ public static class LayoutTests
         Assert.Equal("Command & Conquer Renegade", deep.Single().Name, "single-folder chains are skipped");
     }
 
+    public static void RepositoryHoldingOthersOpensAsOne()
+    {
+        string server = P("Source", "azerothcore-wotlk");
+        List<string> listed = new List<string>
+        {
+            server,
+            P("Source", "azerothcore-wotlk", "modules", "mod-ale"),
+            P("Source", "azerothcore-wotlk", "modules", "mod-arac")
+        };
+        RepositoryTreeNode top = RepositoryLayout.BuildByFolder(listed).Single();
+        RepositoryTreeNode holder = top.Children.Single();
+        Assert.Equal(server, holder.RepositoryPath, "the server is a repository");
+        Assert.Equal("modules", holder.Children.Single().Name, "with its modules below it");
+        Assert.Equal(3, RepositoryLayout.AllRepositories(top).Count(), "and every repository counted once");
+        Assert.Equal("server,modules", string.Join(",", RepositoryLayout.FromTree(new[] { top }).Items.Single().Group!
+                         .Items.Select(item => item.Repository != null ? "server" : item.Group!.Name)),
+                     "a manual layout keeps it, followed by what it holds");
+
+        // On disk, a repository folder not in the list still opens as one
+        string folder = Path.Combine(Path.GetTempPath(), "urras-holder-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string outer = Path.Combine(folder, "Source", "server");
+            Directory.CreateDirectory(Path.Combine(outer, ".git"));
+            List<string> modules = new List<string>
+            {
+                Path.Combine(outer, "modules", "a"),
+                Path.Combine(outer, "modules", "b")
+            };
+            RepositoryTreeNode found = RepositoryLayout.BuildByFolder(modules).Single();
+            RepositoryTreeNode node = found.Name == "server" ? found
+                                                             : found.Children.Single(child => child.Name == "server");
+            Assert.Equal(outer, node.RepositoryPath, "a git folder holding listed ones is a repository");
+        }
+        finally
+        {
+            Directory.Delete(folder, true);
+        }
+    }
+
     public static void ManualLayoutFromTreeKeepsStructureAndFolders()
     {
         List<RepositoryTreeNode> roots = RepositoryLayout.BuildByFolder(SampleRepositories());

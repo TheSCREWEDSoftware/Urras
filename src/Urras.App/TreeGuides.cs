@@ -81,7 +81,7 @@ public sealed class TreeGuides : Decorator
         }
 
         // An open group's | under its arrow leads down to its children's branches
-        if (node.IsGroup && node.IsExpanded && node.Children.Count > 0 && ChevronMiddle(item) is double ownX)
+        if (node.IsExpanded && node.Children.Count > 0 && ChevronMiddle(item) is double ownX)
             Pipes(context, ownX, below);
     }
 

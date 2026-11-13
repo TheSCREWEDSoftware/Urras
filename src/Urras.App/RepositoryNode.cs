@@ -106,8 +106,8 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         }
     }
 
-    // "main · origin · ●3" with "1 ↑  2 ↓" in a badge, "main · local only", "missing: folder not found"
-    public void ApplySummary(RepositorySummary summary)
+    // "main · origin · ●3" (or "· by azerothcore" for someone else's), "main · local only", "missing: …"
+    public void ApplySummary(RepositorySummary summary, string? owner = null)
     {
         if (summary.State == RepositoryState.Missing)
         {
@@ -140,7 +140,7 @@ public sealed class RepositoryNode : INotifyPropertyChanged
             }
             default:
             {
-                text = branch + " · " + summary.UpstreamRemote;
+                text = branch + " · " + summary.UpstreamRemote + (owner == null ? string.Empty : " · by " + owner);
                 counts = SyncState.Counts(summary.Ahead, summary.Behind);
                 if (summary.Ahead > 0 || summary.Behind > 0)
                     brush = AttentionBrush;
@@ -157,6 +157,13 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         Detail = text;
         DetailBrush = brush;
         Counts = counts;
+    }
+
+    // A repository folder holding listed ones, not in the list itself until it's opened
+    public void ShowNotListed()
+    {
+        Detail = "not in the list yet · open to add";
+        DetailBrush = MutedBrush;
     }
 
     // "4 repositories · 2 need attention"

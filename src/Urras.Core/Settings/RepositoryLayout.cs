@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Urras.Core.Git;
 
 namespace Urras.Core.Settings;
 
@@ -122,7 +123,7 @@ public static class RepositoryLayout
 
     private static FolderTrie SkipSingleFolders(FolderTrie node)
     {
-        while (node.Repositories.Count == 0 && node.Children.Count == 1)
+        while (node.Repositories.Count == 0 && node.Children.Count == 1 && !RepositoryImport.IsRepository(node.Folder))
             node = node.Children[0];
         return node;
     }
@@ -188,14 +189,14 @@ public static class RepositoryLayout
                 continue;
             }
 
-            if (!node.IsGroup)
+            if (node.Children.Count == 0)
                 continue;
 
             List<RepositoryTreeNode> children = FilterNodes(node.Children, words, groups + " " + node.Name);
             if (children.Count == 0)
                 continue;
 
-            RepositoryTreeNode copy = new RepositoryTreeNode(node.Name, null, node.Folder, node.Item)
+            RepositoryTreeNode copy = new RepositoryTreeNode(node.Name, node.RepositoryPath, node.Folder, node.Item)
             {
                 IsPinned = node.IsPinned
             };
@@ -358,27 +359,41 @@ public static class RepositoryLayout
                                                               : StringComparison.Ordinal);
     }
 
-    private static RepositoryTreeNode ToNode(FolderTrie folder, bool pinned)
+    private static RepositoryTreeNode ToNode(FolderTrie folder, bool pinned = false)
     {
-        RepositoryTreeNode node = new RepositoryTreeNode(FolderName(folder.Folder), null, folder.Folder, null)
+        // A folder that is itself a repository, such as a server holding its modules, opens as one
+        string? repository = folder.Repositories.Count == 0 && RepositoryImport.IsRepository(folder.Folder)
+            ? folder.Folder
+            : null;
+        RepositoryTreeNode node = new RepositoryTreeNode(FolderName(folder.Folder), repository, folder.Folder, null)
         {
             IsPinned = pinned
         };
-        foreach (FolderTrie child in folder.Children)
-            node.Children.Add(ToNode(child));
-        foreach (string repository in folder.Repositories)
-            node.Children.Add(new RepositoryTreeNode(Path.GetFileName(repository), repository, null, null));
+        AddChildren(node, folder);
         return node;
     }
 
-    private static RepositoryTreeNode ToNode(FolderTrie folder)
+    // Subfolders, then repositories; a repository whose folder holds others carries them below it
+    private static void AddChildren(RepositoryTreeNode node, FolderTrie folder)
     {
-        RepositoryTreeNode node = new RepositoryTreeNode(FolderName(folder.Folder), null, folder.Folder, null);
+        HashSet<string> holding = new HashSet<string>(PathComparer);
         foreach (FolderTrie child in folder.Children)
-            node.Children.Add(ToNode(child));
-        foreach (string repository in folder.Repositories)
+        {
+            string? owner = folder.Repositories.FirstOrDefault(path => PathComparer.Equals(path, child.Folder));
+            if (owner == null)
+            {
+                node.Children.Add(ToNode(child));
+                continue;
+            }
+
+            holding.Add(owner);
+            RepositoryTreeNode parent = new RepositoryTreeNode(Path.GetFileName(owner), owner, child.Folder, null);
+            AddChildren(parent, child);
+            node.Children.Add(parent);
+        }
+
+        foreach (string repository in folder.Repositories.Where(path => !holding.Contains(path)))
             node.Children.Add(new RepositoryTreeNode(Path.GetFileName(repository), repository, null, null));
-        return node;
     }
 
     // Turns an automatic layout into a manual one that looks the same
@@ -438,10 +453,7 @@ public static class RepositoryLayout
     public static IEnumerable<string> AllRepositories(RepositoryTreeNode node)
     {
         if (node.RepositoryPath != null)
-        {
             yield return node.RepositoryPath;
-            yield break;
-        }
 
         foreach (RepositoryTreeNode child in node.Children)
         {
@@ -602,9 +614,11 @@ public static class RepositoryLayout
     {
         foreach (RepositoryTreeNode node in nodes)
         {
+            // A repository holding others is followed by them, as a manual layout keeps groups and repositories apart
             if (node.RepositoryPath != null)
             {
                 group.Items.Add(LayoutItem.ForRepository(node.RepositoryPath));
+                AddNodes(group, node.Children);
                 continue;
             }
 

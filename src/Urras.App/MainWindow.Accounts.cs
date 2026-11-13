@@ -33,6 +33,7 @@ public partial class MainWindow
         AvatarView.Accounts = _accounts;
         AccountsButton.Click += async (_, _) => await ManageAccountsAsync();
         NotificationsButton.Click += async (_, _) => await ShowNotificationsAsync();
+        Opened += async (_, _) => await LoadOwnOrganizationsAsync();
     }
 
     private Task ManageAccountsAsync()

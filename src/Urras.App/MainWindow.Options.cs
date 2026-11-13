@@ -35,6 +35,7 @@ public partial class MainWindow
         if (layout)
             _changesDiffText = null;
         RestartAutoFetch();
+        _ = LoadOwnOrganizationsAsync();
         // The choice for all forks may have changed, so each fork's effective choice is read again
         _forkSettings.Clear();
         UpdateViewOnlineButton();

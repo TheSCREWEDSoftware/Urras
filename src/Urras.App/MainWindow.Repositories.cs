@@ -110,7 +110,7 @@ public partial class MainWindow
         {
             if (node.Path != null && _summaries.TryGetValue(RepositoryLayout.Normalize(node.Path),
                                                             out RepositorySummary? summary))
-                node.ApplySummary(summary);
+                ShowSummary(node, node.Path, summary);
         }
 
         UpdateGroupDetails();
@@ -133,7 +133,7 @@ public partial class MainWindow
 
     private RepositoryNode CreateNode(RepositoryTreeNode source, RepositoryNode? parent)
     {
-        bool expanded = !source.IsGroup || _searching ||
+        bool expanded = source.Children.Count == 0 || _searching ||
                         (source.Item?.Group?.IsExpanded ??
                          !_settings.CollapsedFolders.Contains(source.Folder ?? string.Empty,
                                                               RepositoryLayout.PathComparer));
@@ -144,6 +144,8 @@ public partial class MainWindow
 
         if (node.Path != null)
             _repositoryNodes[RepositoryLayout.Normalize(node.Path)] = node;
+        if (node.Path != null && !_settings.Repositories.Contains(node.Path, RepositoryLayout.PathComparer))
+            node.ShowNotListed();
 
         return node;
     }
@@ -190,6 +192,13 @@ public partial class MainWindow
 
         if (_repository != null && RepositoryLayout.PathComparer.Equals(_repository.Path, path))
             return;
+
+        // A repository found holding listed ones, such as a server with its modules, joins the list as it opens
+        if (!_settings.Repositories.Contains(path, RepositoryLayout.PathComparer))
+        {
+            await AddAndOpenRepositoryAsync(path);
+            return;
+        }
 
         await OpenRepositoryAsync(path);
     }
@@ -285,7 +294,7 @@ public partial class MainWindow
         }
 
         if (_repositoryNodes.TryGetValue(key, out RepositoryNode? node))
-            node.ApplySummary(summary);
+            ShowSummary(node, path, summary);
 
         if (updateGroups)
             UpdateGroupDetails();
