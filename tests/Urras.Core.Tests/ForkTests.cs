@@ -287,11 +287,23 @@ public static class BranchPickerTests
                      Show(BranchLists.Sections(Branches, "master",
                                                new[] { "feedback_messages", "master", "quest-min-level-hook", "gone" },
                                                null)),
-                     "default, recently used (only branches that exist), then the rest with local ones first");
+                     "default, recently used (only branches that exist), then the rest A-Z without dates");
         Assert.Equal("Matching branches: github-desktop-sogladev/feat-melee-leeway",
                      Show(BranchLists.Sections(Branches, "master", Array.Empty<string>(), "melee")),
                      "a filter searches every remote too");
         Assert.Equal(0, BranchLists.Sections(Branches, "master", Array.Empty<string>(), "nothing").Count, "none");
+
+        DateTimeOffset now = DateTimeOffset.Now;
+        Dictionary<string, DateTimeOffset> dates = new Dictionary<string, DateTimeOffset>
+        {
+            ["Bonestrippers"] = now.AddYears(-1),
+            ["origin/A-Spark-of-Hope"] = now.AddMonths(-1),
+            ["feedback_messages"] = now.AddDays(-1)
+        };
+        Assert.Equal("Default branch: master; Other branches: feedback_messages, origin/A-Spark-of-Hope, " +
+                     "Bonestrippers, quest-min-level-hook",
+                     Show(BranchLists.Sections(Branches, "master", Array.Empty<string>(), null, dates)),
+                     "the rest newest first, then A-Z for those without a date");
     }
 
     public static async Task ReadsDatesAndRecentBranches()

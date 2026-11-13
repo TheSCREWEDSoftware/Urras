@@ -71,7 +71,7 @@ public sealed class BranchPickerView : UserControl
         {
             if (e.Key != Key.Enter)
                 return;
-            BranchInfo? first = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text)
+            BranchInfo? first = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text, _dates)
                                            .SelectMany(section => section.Branches)
                                            .FirstOrDefault(branch => !branch.IsCurrent);
             if (first != null)
@@ -133,7 +133,7 @@ public sealed class BranchPickerView : UserControl
     private void Rebuild()
     {
         _rows.Children.Clear();
-        List<BranchSection> sections = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text);
+        List<BranchSection> sections = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text, _dates);
         if (sections.Count == 0)
             _rows.Children.Add(Muted("No branches match."));
 

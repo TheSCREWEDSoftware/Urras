@@ -29,18 +29,17 @@ public static class BranchLists
         return slash > 0 && MainRemotes.Contains(remoteBranch[..slash], StringComparer.Ordinal);
     }
 
-    // Default branch, recently used ones, then the rest, like GitHub Desktop; a filter searches every remote instead
+    // Default, recently used, then the rest newest first (dates: each branch's last commit); a filter searches all
     public static List<BranchSection> Sections(IReadOnlyList<BranchInfo> branches, string? defaultBranch,
-                                               IReadOnlyList<string> recent, string? filter)
+                                               IReadOnlyList<string> recent, string? filter,
+                                               IReadOnlyDictionary<string, DateTimeOffset>? dates = null)
     {
         string text = filter?.Trim() ?? string.Empty;
         if (text.Length > 0)
         {
-            List<BranchInfo> matches = branches.Where(branch => branch.Name.Contains(text,
-                                                                                    StringComparison.OrdinalIgnoreCase))
-                                               .OrderBy(branch => branch.IsRemote)
-                                               .ThenBy(branch => branch.Name, StringComparer.OrdinalIgnoreCase)
-                                               .ToList();
+            List<BranchInfo> matches = NewestFirst(branches.Where(branch => branch.Name.Contains(
+                                                                      text, StringComparison.OrdinalIgnoreCase)),
+                                                   dates);
             return matches.Count == 0 ? new List<BranchSection>()
                                       : new List<BranchSection> { new BranchSection("Matching branches", matches) };
         }
@@ -59,15 +58,24 @@ public static class BranchLists
         if (recentBranches.Count > 0)
             sections.Add(new BranchSection("Recent branches", recentBranches));
 
-        List<BranchInfo> others = offered.Where(branch => branch != main && !recentBranches.Contains(branch))
-                                         .OrderBy(branch => branch.IsRemote)
-                                         .ThenBy(branch => branch.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        List<BranchInfo> others = NewestFirst(offered.Where(branch => branch != main &&
+                                                                     !recentBranches.Contains(branch)), dates);
         if (others.Count > 0)
             sections.Add(new BranchSection("Other branches", others));
         return sections;
     }
 
     public const int RECENT_COUNT = 5;
+
+    // Latest commit first; same moment or no date, A-Z; undated ones last
+    private static List<BranchInfo> NewestFirst(IEnumerable<BranchInfo> branches,
+                                                IReadOnlyDictionary<string, DateTimeOffset>? dates)
+    {
+        DateTimeOffset When(BranchInfo branch) =>
+            dates != null && dates.TryGetValue(branch.Name, out DateTimeOffset date) ? date : DateTimeOffset.MinValue;
+        return branches.OrderByDescending(When).ThenBy(branch => branch.Name, StringComparer.OrdinalIgnoreCase)
+                       .ToList();
+    }
 }
 
 // A titled group of branches in the picker
