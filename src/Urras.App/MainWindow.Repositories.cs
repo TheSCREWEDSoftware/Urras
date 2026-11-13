@@ -370,9 +370,9 @@ public partial class MainWindow
             group.Items.Add(LayoutItem.ForRepository(path));
 
         _settings.Save();
-        _repository = new GitRepository(path);
         BuildRepositoryTree();
         await OpenRepositoryAsync(path);
+        SelectCurrentRepositoryNode();
     }
 
     private async Task RemoveSelectedAsync()

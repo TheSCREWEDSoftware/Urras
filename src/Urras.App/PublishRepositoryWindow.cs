@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Accounts;
@@ -11,7 +12,8 @@ namespace Urras.App;
 public sealed class PublishRepositoryWindow : Window
 {
     private const double WINDOW_WIDTH = 460;
-    private const string NONE = "None";
+    private const double OWNER_PICTURE = 20;
+    private const double OWNER_GAP = 8;
 
     private static IBrush MutedBrush => ThemeBrushes.MutedText;
 
@@ -22,11 +24,11 @@ public sealed class PublishRepositoryWindow : Window
     private readonly TextBlock _renamed = new TextBlock { Foreground = MutedBrush, TextWrapping = TextWrapping.Wrap };
     private readonly TextBox _description = new TextBox();
     private readonly CheckBox _private = new CheckBox { Content = "Keep this code private", IsChecked = true };
+    // The signed-in account first (a repository of your own), then its organisations, each with its picture
     private readonly ComboBox _organization = new ComboBox
     {
-        ItemsSource = new object[] { NONE },
-        SelectedIndex = 0,
-        HorizontalAlignment = HorizontalAlignment.Stretch
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+        ItemTemplate = new FuncDataTemplate<object>((item, _) => OwnerRow(item))
     };
     private readonly TextBlock _problem = new TextBlock { Foreground = Brushes.IndianRed,
                                                           TextWrapping = TextWrapping.Wrap, IsVisible = false };
@@ -51,6 +53,7 @@ public sealed class PublishRepositoryWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Background = ThemeBrushes.Get(Urras.Core.Settings.ThemeColours.SURFACE);
         _name.Text = folderName;
+        _account.ItemTemplate = new FuncDataTemplate<object>((item, _) => OwnerRow(item));
         _account.ItemsSource = choices.Select(choice => choice.Account).ToList();
         _account.SelectedIndex = 0;
         // With a single account there's nothing to choose
@@ -77,7 +80,7 @@ public sealed class PublishRepositoryWindow : Window
         foreach (Control control in new Control[]
                  {
                      accountLabel, _account, Label("Name"), _name, _renamed, Label("Description"), _description,
-                     _private, Label("Organization"), _organization, _problem, buttons
+                     _private, Label("Owner"), _organization, _problem, buttons
                  })
             root.Children.Add(control);
         Content = root;
@@ -109,7 +112,7 @@ public sealed class PublishRepositoryWindow : Window
     private async Task LoadOrganizationsAsync()
     {
         int load = ++_organizationsLoad;
-        _organization.ItemsSource = new object[] { NONE };
+        _organization.ItemsSource = new object[] { SelectedAccount };
         _organization.SelectedIndex = 0;
         try
         {
@@ -117,8 +120,8 @@ public sealed class PublishRepositoryWindow : Window
             // Another account was picked while this one loaded
             if (load != _organizationsLoad)
                 return;
-            _organization.ItemsSource = new object[] { NONE }.Concat(organizations).ToList();
-            // Publishing a deleted repository again picks its old organisation; its old user is None
+            _organization.ItemsSource = new object[] { SelectedAccount }.Concat(organizations).ToList();
+            // Publishing a deleted repository again picks its old organisation; its old user is the account
             int previous = organizations.FindIndex(organization => string.Equals(organization.Login, _owner,
                                                                                   StringComparison.OrdinalIgnoreCase));
             _organization.SelectedIndex = previous + 1;
@@ -183,6 +186,29 @@ public sealed class PublishRepositoryWindow : Window
     {
         _problem.Text = text;
         _problem.IsVisible = true;
+    }
+
+    // A picture from the site and the name, for an account or an organisation; initials stand in for a picture
+    private static Control OwnerRow(object? item)
+    {
+        (string name, string? picture, string text) = item switch
+        {
+            Account account => (account.Name ?? account.Username, account.AvatarUrl,
+                                account.Username + " (" + account.WebHost + ")"),
+            PlatformOrganization organization => (organization.Login, organization.AvatarUrl, organization.Login),
+            _ => (item?.ToString() ?? string.Empty, null, item?.ToString() ?? string.Empty)
+        };
+        StackPanel row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = OWNER_GAP };
+        row.Children.Add(new AvatarView
+        {
+            Url = picture,
+            PersonName = name,
+            Width = OWNER_PICTURE,
+            Height = OWNER_PICTURE,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        row.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center });
+        return row;
     }
 
     private static TextBlock Label(string text)

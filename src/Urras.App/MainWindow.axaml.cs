@@ -228,6 +228,8 @@ public partial class MainWindow : Window
             {
                 RepositoryTitle.Text = status.IsDetached ? _repository.Name + " (detached HEAD)" : _repository.Name;
                 ShowWindowTitle(_repository.Name, _repository.Path);
+                // A remote added since the repository opened (published, cloned, added by hand) shows here too
+                UpdateViewOnlineButton();
                 ToolTip.SetTip(RepositoryTitle, _repository.Path);
                 ShowFileLists();
 
