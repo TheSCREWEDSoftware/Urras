@@ -84,7 +84,7 @@ public sealed class GiteaClient : PlatformClient
         return result.RootElement.EnumerateArray()
                      .Select(item => new PlatformOrganization(Number(item, "id"),
                                                               Text(item, "username") ?? Text(item, "name") ??
-                                                              string.Empty))
+                                                              string.Empty, Text(item, "avatar_url")))
                      .Where(organization => organization.Login.Length > 0)
                      .OrderBy(organization => organization.Login, StringComparer.OrdinalIgnoreCase).ToList();
     }

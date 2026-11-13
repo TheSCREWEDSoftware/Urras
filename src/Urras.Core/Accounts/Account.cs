@@ -131,7 +131,7 @@ public sealed record PlatformAccess(bool CanPush, string? ParentOwner, string? P
 }
 
 // An organisation (a group on GitLab) the signed-in user can make repositories in
-public sealed record PlatformOrganization(long Id, string Login)
+public sealed record PlatformOrganization(long Id, string Login, string? AvatarUrl = null)
 {
     public override string ToString()
     {

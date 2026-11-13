@@ -80,7 +80,8 @@ public sealed class GitLabClient : PlatformClient
                                                    PAGE_SIZE);
         return result.RootElement.EnumerateArray()
                      .Select(item => new PlatformOrganization(Number(item, "id"), Text(item, "full_path") ??
-                                                                                  string.Empty))
+                                                                                  string.Empty,
+                                                              Text(item, "avatar_url")))
                      .Where(organization => organization.Login.Length > 0)
                      .OrderBy(organization => organization.Login, StringComparer.OrdinalIgnoreCase).ToList();
     }

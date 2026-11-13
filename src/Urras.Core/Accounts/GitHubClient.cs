@@ -87,7 +87,8 @@ public sealed class GitHubClient : PlatformClient
     {
         using JsonDocument result = await GetAsync("/user/orgs?per_page=" + PAGE_SIZE);
         return result.RootElement.EnumerateArray()
-                     .Select(item => new PlatformOrganization(Number(item, "id"), Text(item, "login") ?? string.Empty))
+                     .Select(item => new PlatformOrganization(Number(item, "id"), Text(item, "login") ?? string.Empty,
+                                                              Text(item, "avatar_url")))
                      .Where(organization => organization.Login.Length > 0)
                      .OrderBy(organization => organization.Login, StringComparer.OrdinalIgnoreCase).ToList();
     }
