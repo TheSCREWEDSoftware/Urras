@@ -19,6 +19,9 @@ installed `git` for every operation.
   and have a compatible license; ask first. Studying other Git clients is fine; copying their code is not.
 - Planning docs go in `.agents/plans/<task-slug>/` (gitignored), named `<task-slug>.<TYPE>.md`
   (`PLAN`, `REQUIREMENTS`, `ANALYSIS`, …).
+- GitHub workflows run by hand only (`workflow_dispatch`), never on push, pull request or tag, and releases are
+  never automatic. They build on Windows only unless the person running them asks for more platforms: the
+  repositories are private and every run uses paid minutes.
 
 ## Mandatory reading per task
 
