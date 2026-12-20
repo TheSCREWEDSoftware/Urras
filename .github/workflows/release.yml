@@ -1,10 +1,16 @@
 name: Release
 
-# Run by hand from the Actions tab: tests Urras, builds ready-to-run downloads for Windows and Linux, and publishes
-# them as a GitHub release tagged with the <Version> in src/Urras.App/Urras.App.csproj
+# Run by hand from the Actions tab: tests Urras, builds ready-to-run downloads for Windows (and Linux when all
+# platforms are asked for), and publishes them as a GitHub release tagged with the <Version> in
+# src/Urras.App/Urras.App.csproj
 on:
   workflow_dispatch:
     inputs:
+      platforms:
+        description: Where to build, windows or all
+        type: choice
+        options: [windows, all]
+        default: windows
       prerelease:
         description: Mark the release as a pre-release
         type: boolean
@@ -51,11 +57,11 @@ jobs:
     needs: [test, version]
     strategy:
       matrix:
-        include:
-          - os: windows-latest
-            runtime: win-x64
-          - os: ubuntu-latest
-            runtime: linux-x64
+        include: >-
+          ${{ fromJSON(inputs.platforms == 'all'
+          && '[{"os":"windows-latest","runtime":"win-x64"},
+          {"os":"ubuntu-latest","runtime":"linux-x64"}]'
+          || '[{"os":"windows-latest","runtime":"win-x64"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

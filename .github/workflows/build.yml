@@ -1,15 +1,22 @@
 name: Build
 
 on:
-  push:
-  pull_request:
+  # Run by hand only, and on Windows unless all platforms are asked for: the repository is private, so every
+  # run uses paid minutes
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Where to build, windows or all
+        type: choice
+        options: [windows, all]
+        default: windows
 
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: ${{ fromJSON(inputs.platforms == 'all' && '["windows-latest","ubuntu-latest"]' || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +55,3 @@ jobs:
 
       - name: Coding standards (files)
         run: dotnet run --project tools/Urras.Standards -c Release -- --all
-
-      - name: Coding standards (commit messages)
-        if: github.event_name == 'pull_request'
-        run: dotnet run --project tools/Urras.Standards -c Release -- --commits origin/${{ github.base_ref }}..HEAD
