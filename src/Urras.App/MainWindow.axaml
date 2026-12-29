@@ -382,7 +382,8 @@
         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
           <!-- Fixed width, matching the repository panel, so the branch box doesn't move with the name -->
           <TextBlock x:Name="RepositoryTitle" Text="{local:Tr MAIN.NO_REPOSITORY}" FontSize="16" FontWeight="SemiBold"
-                     VerticalAlignment="Center" Width="286" TextTrimming="CharacterEllipsis" />
+                     VerticalAlignment="Center" Width="286" TextTrimming="CharacterEllipsis"
+                     Background="Transparent" />
           <Button x:Name="WorktreeButton" AutomationProperties.Name="{local:Tr MAIN.CURRENT_WORKTREE}"
                     MinWidth="170" MaxWidth="260" HorizontalContentAlignment="Stretch"
                   CornerRadius="8"

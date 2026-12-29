@@ -52,6 +52,20 @@ public partial class MainWindow
         menu.Opening += (_, _) => FillContextMenu(menu);
         RepositoryTree.ContextMenu = menu;
 
+        // The open repository's name at the top has the same menu as its entry in the list
+        ContextMenu titleMenu = new ContextMenu();
+        titleMenu.Opening += (_, e) =>
+        {
+            _contextNode = OpenNode();
+            if (_contextNode == null)
+            {
+                e.Cancel = true;
+                return;
+            }
+            FillContextMenu(titleMenu, single: true);
+        };
+        RepositoryTitle.ContextMenu = titleMenu;
+
         // Right-clicking an item selects it, so the menu acts on what was clicked
         RepositoryTree.AddHandler(PointerPressedEvent, (_, e) =>
         {
@@ -433,7 +447,17 @@ public partial class MainWindow
 
     // Context menu
 
-    private void FillContextMenu(ContextMenu menu)
+    // The open repository's entry in the list, when it has one
+    private RepositoryNode? OpenNode()
+    {
+        return _repository != null &&
+               _repositoryNodes.TryGetValue(RepositoryLayout.Normalize(_repository.Path), out RepositoryNode? node)
+            ? node
+            : null;
+    }
+
+    // single: only for the node itself, even when it is one of several selected in the list
+    private void FillContextMenu(ContextMenu menu, bool single = false)
     {
         menu.Items.Clear();
         RepositoryNode? node = _contextNode ?? RepositoryTree.SelectedItem as RepositoryNode;
@@ -447,7 +471,7 @@ public partial class MainWindow
         }
 
         List<RepositoryNode> selected = RepositoryTree.SelectedItems.OfType<RepositoryNode>().ToList();
-        if (selected.Count > 1 && selected.Contains(node))
+        if (!single && selected.Count > 1 && selected.Contains(node))
         {
             FillSelectionMenu(menu, selected);
             return;
