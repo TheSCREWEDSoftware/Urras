@@ -149,12 +149,12 @@ demo repository with branches, beside Urras's own projects.
   <tr>
     <td width="50%">
       <img src="docs/screenshots/repository-list.png"
-           alt="Screenshot: The list grouped by folder, each repository's badges in colour and a summary to filter by"><br>
+           alt="Screenshot: The list grouped by folder, with badges in colour and a summary to filter by"><br>
       The list grouped by folder, each repository's badges in colour and a summary to filter by
     </td>
     <td width="50%">
       <img src="docs/screenshots/several-repositories.png"
-           alt="Screenshot: Several repositories picked at once: fetch them, or pull and push only those that need it"><br>
+           alt="Screenshot: Several repositories at once: fetch, or pull and push only those that need it"><br>
       Several repositories picked at once: fetch them, or pull and push only those that need it
     </td>
   </tr>
