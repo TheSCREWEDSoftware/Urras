@@ -376,7 +376,9 @@
     "MATCHING": "Passende Branches",
     "DEFAULT_BRANCH": "Standard-Branch",
     "RECENT": "Letzte Branches",
-    "OTHER": "Andere Branches"
+    "OTHER": "Andere Branches",
+    "GONE": "entfernt",
+    "GONE_TIP": "Der Branch auf dem Remote wurde gelöscht"
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",
@@ -1777,7 +1779,11 @@
       "other": "{{count}} geänderte Dateien, noch nicht committet"
     },
     "SHOWN_CLICK_FOR_ALL": "Nur diese werden gezeigt; klicken, um alle zu zeigen",
-    "CLICK_FOR_THESE": "Klicken, um nur diese zu zeigen"
+    "CLICK_FOR_THESE": "Klicken, um nur diese zu zeigen",
+    "COMMITS_TO_PUBLISH": {
+      "one": "{{count}} Commit noch nicht veröffentlicht",
+      "other": "{{count}} Commits noch nicht veröffentlicht"
+    }
   },
   "CHANGE": {
     "MODIFIED": "Geändert",

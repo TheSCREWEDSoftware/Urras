@@ -206,9 +206,28 @@ public sealed class BranchInfo
     public string? Upstream { get; }
     public string? Tracking { get; }
 
+    // From Git's "[ahead 3, behind 2]": commits to push and to pull; "[gone]" when the remote branch was deleted
+    public int Ahead => TrackingCount("ahead ");
+    public int Behind => TrackingCount("behind ");
+    public bool IsGone => Tracking == "[gone]";
+
+    // A local branch with no upstream yet: how many of its commits no remote has, once counted
+    public int? Unpublished { get; set; }
+
     public override string ToString()
     {
         return Name;
+    }
+
+    private int TrackingCount(string word)
+    {
+        if (Tracking == null)
+            return 0;
+        int at = Tracking.IndexOf(word, StringComparison.Ordinal);
+        if (at < 0)
+            return 0;
+        string digits = new string(Tracking[(at + word.Length)..].TakeWhile(char.IsDigit).ToArray());
+        return int.TryParse(digits, out int count) ? count : 0;
     }
 }
 

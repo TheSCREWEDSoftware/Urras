@@ -376,7 +376,9 @@
     "MATCHING": "Ramas que coinciden",
     "DEFAULT_BRANCH": "Rama predeterminada",
     "RECENT": "Ramas recientes",
-    "OTHER": "Otras ramas"
+    "OTHER": "Otras ramas",
+    "GONE": "eliminada",
+    "GONE_TIP": "Su rama en el remoto se eliminó"
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",
@@ -1777,7 +1779,11 @@
       "other": "{{count}} archivos cambiados, aún sin confirmar"
     },
     "SHOWN_CLICK_FOR_ALL": "Solo se muestran estos; haz clic para mostrar todos",
-    "CLICK_FOR_THESE": "Haz clic para mostrar solo estos"
+    "CLICK_FOR_THESE": "Haz clic para mostrar solo estos",
+    "COMMITS_TO_PUBLISH": {
+      "one": "{{count}} commit sin publicar",
+      "other": "{{count}} commits sin publicar"
+    }
   },
   "CHANGE": {
     "MODIFIED": "Modificado",

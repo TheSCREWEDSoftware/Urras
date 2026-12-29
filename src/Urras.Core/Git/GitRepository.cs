@@ -345,6 +345,30 @@ public sealed partial class GitRepository
         return GitParsers.ParseBranches(result.Output);
     }
 
+    // For local branches without an upstream: how many of their commits no remote has, four at a time
+    public async Task CountUnpublishedAsync(IEnumerable<BranchInfo> branches)
+    {
+        const int AT_ONCE = 4;
+        using SemaphoreSlim gate = new SemaphoreSlim(AT_ONCE);
+        await Task.WhenAll(branches.Where(branch => !branch.IsRemote && branch.Upstream == null)
+                                   .Select(async branch =>
+        {
+            await gate.WaitAsync();
+            try
+            {
+                GitResult count = await Run("rev-list", "--count", "refs/heads/" + branch.Name, "--not",
+                                            "--remotes");
+                branch.Unpublished = count.Success && int.TryParse(count.Output.Trim(), out int commits)
+                    ? commits
+                    : null;
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }));
+    }
+
     public Task<GitResult> SwitchAsync(string branch)
     {
         return Run("switch", branch);

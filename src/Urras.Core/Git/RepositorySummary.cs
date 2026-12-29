@@ -36,6 +36,8 @@ public sealed class RepositorySummary
     public bool IsDetached { get; init; }
     public string? Upstream { get; init; }
     public int Ahead { get; init; }
+    // Commits on a branch with no upstream yet that no remote has: they go up when it's published
+    public int Unpublished { get; init; }
     public int Behind { get; init; }
     public int Changes { get; init; }
     public int Conflicts { get; init; }
@@ -46,7 +48,7 @@ public sealed class RepositorySummary
 
     public RepositoryNeeds Needs =>
         State == RepositoryState.Missing ? RepositoryNeeds.Missing
-        : (Ahead > 0 ? RepositoryNeeds.Push : 0) | (Behind > 0 ? RepositoryNeeds.Pull : 0) |
+        : (Ahead > 0 || Unpublished > 0 ? RepositoryNeeds.Push : 0) | (Behind > 0 ? RepositoryNeeds.Pull : 0) |
           (Changes > Conflicts ? RepositoryNeeds.Changes : 0) | (Conflicts > 0 ? RepositoryNeeds.Conflicts : 0) |
           (State != RepositoryState.Published && !PinnedSubmodule ? RepositoryNeeds.Unpublished : 0);
 
@@ -85,6 +87,13 @@ public sealed class RepositorySummary
                                 status.Upstream == null ? RepositoryState.NotPublished :
                                                           RepositoryState.Published;
 
+        int unpublished = 0;
+        if (state == RepositoryState.NotPublished && !status.IsDetached && !status.IsUnborn)
+        {
+            GitResult count = await GitRunner.RunAsync(path, "rev-list", "--count", "HEAD", "--not", "--remotes");
+            unpublished = count.Success && int.TryParse(count.Output.Trim(), out int commits) ? commits : 0;
+        }
+
         int changes = status.Staged.Select(change => change.Path)
             .Concat(status.Unstaged.Select(change => change.Path))
             .Distinct(StringComparer.Ordinal)
@@ -97,6 +106,7 @@ public sealed class RepositorySummary
             IsDetached = status.IsDetached,
             Upstream = status.Upstream,
             Ahead = status.Ahead,
+            Unpublished = unpublished,
             Behind = status.Behind,
             Changes = changes,
             Conflicts = status.Unstaged.Count(change => change.Kind == ChangeKind.Conflicted),

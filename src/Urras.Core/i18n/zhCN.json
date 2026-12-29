@@ -374,7 +374,9 @@
     "MATCHING": "匹配的分支",
     "DEFAULT_BRANCH": "默认分支",
     "RECENT": "最近的分支",
-    "OTHER": "其他分支"
+    "OTHER": "其他分支",
+    "GONE": "已删除",
+    "GONE_TIP": "远程上的分支已被删除"
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} 磅",
@@ -1727,7 +1729,10 @@
       "other": "{{count}} 个已更改的文件，尚未提交"
     },
     "SHOWN_CLICK_FOR_ALL": "只显示这些；点击显示全部",
-    "CLICK_FOR_THESE": "点击只显示这些"
+    "CLICK_FOR_THESE": "点击只显示这些",
+    "COMMITS_TO_PUBLISH": {
+      "other": "{{count}} 个提交尚未发布"
+    }
   },
   "CHANGE": {
     "MODIFIED": "已修改",

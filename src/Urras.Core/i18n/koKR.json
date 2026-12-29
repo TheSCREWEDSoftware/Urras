@@ -374,7 +374,9 @@
     "MATCHING": "일치하는 브랜치",
     "DEFAULT_BRANCH": "기본 브랜치",
     "RECENT": "최근 브랜치",
-    "OTHER": "다른 브랜치"
+    "OTHER": "다른 브랜치",
+    "GONE": "삭제됨",
+    "GONE_TIP": "원격의 브랜치가 삭제되었습니다"
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}}pt",
@@ -1727,7 +1729,10 @@
       "other": "아직 커밋하지 않은 변경 파일 {{count}}개"
     },
     "SHOWN_CLICK_FOR_ALL": "이것들만 표시 중입니다. 클릭하면 모두 표시",
-    "CLICK_FOR_THESE": "클릭하면 이것들만 표시"
+    "CLICK_FOR_THESE": "클릭하면 이것들만 표시",
+    "COMMITS_TO_PUBLISH": {
+      "other": "아직 게시되지 않은 커밋 {{count}}개"
+    }
   },
   "CHANGE": {
     "MODIFIED": "수정됨",

@@ -376,7 +376,9 @@
     "MATCHING": "Matching branches",
     "DEFAULT_BRANCH": "Default branch",
     "RECENT": "Recent branches",
-    "OTHER": "Other branches"
+    "OTHER": "Other branches",
+    "GONE": "gone",
+    "GONE_TIP": "Its branch on the remote was deleted"
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",
@@ -1777,7 +1779,11 @@
       "other": "{{count}} changed files, not committed yet"
     },
     "SHOWN_CLICK_FOR_ALL": "Only these are shown; click to show all",
-    "CLICK_FOR_THESE": "Click to show only those"
+    "CLICK_FOR_THESE": "Click to show only those",
+    "COMMITS_TO_PUBLISH": {
+      "one": "{{count}} commit not published yet",
+      "other": "{{count}} commits not published yet"
+    }
   },
   "CHANGE": {
     "MODIFIED": "Modified",

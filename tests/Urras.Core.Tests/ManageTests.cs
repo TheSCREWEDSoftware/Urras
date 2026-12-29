@@ -201,5 +201,12 @@ public static class ManageTests
         RepositoryStatus status = await local.Repository.GetStatusAsync();
         Assert.Equal(null, status.Upstream, "not published");
         Assert.Equal(3, status.Unpublished, "the three new commits, not main's");
+
+        RepositorySummary summary = await RepositorySummary.LoadAsync(local.Path);
+        Assert.True(summary.Unpublished == 3 && summary.Needs.HasFlag(RepositoryNeeds.Push),
+                    "the list counts them as commits to push");
+        List<BranchInfo> branches = await local.Repository.GetBranchesAsync();
+        await local.Repository.CountUnpublishedAsync(branches);
+        Assert.Equal(3, branches.Single(branch => branch.Name == "port/tc434").Unpublished, "the picker too");
     }
 }

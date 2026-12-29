@@ -376,7 +376,9 @@
     "MATCHING": "Branches correspondantes",
     "DEFAULT_BRANCH": "Branche par défaut",
     "RECENT": "Branches récentes",
-    "OTHER": "Autres branches"
+    "OTHER": "Autres branches",
+    "GONE": "supprimée",
+    "GONE_TIP": "Sa branche sur le dépôt distant a été supprimée"
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",
@@ -1777,7 +1779,11 @@
       "other": "{{count}} fichiers modifiés, pas encore validés"
     },
     "SHOWN_CLICK_FOR_ALL": "Seuls ceux-ci sont affichés ; cliquez pour tout afficher",
-    "CLICK_FOR_THESE": "Cliquez pour n'afficher que ceux-ci"
+    "CLICK_FOR_THESE": "Cliquez pour n'afficher que ceux-ci",
+    "COMMITS_TO_PUBLISH": {
+      "one": "{{count}} commit pas encore publié",
+      "other": "{{count}} commits pas encore publiés"
+    }
   },
   "CHANGE": {
     "MODIFIED": "Modifié",

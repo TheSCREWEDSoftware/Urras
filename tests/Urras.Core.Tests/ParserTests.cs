@@ -78,5 +78,10 @@ public static class ParserTests
         Assert.Equal("[ahead 1]", branches[0].Tracking, "tracking");
         Assert.True(!branches[1].IsCurrent, "dev not current");
         Assert.True(branches[2].IsRemote, "remote branch");
+        Assert.Equal(1, branches[0].Ahead, "commits to push");
+
+        BranchInfo both = new BranchInfo("x", false, false, "origin/x", "[ahead 12, behind 3]");
+        Assert.True(both.Ahead == 12 && both.Behind == 3 && !both.IsGone, "ahead and behind");
+        Assert.True(new BranchInfo("y", false, false, "origin/y", "[gone]").IsGone, "remote branch deleted");
     }
 }
