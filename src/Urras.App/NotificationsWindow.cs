@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -20,6 +21,9 @@ public sealed class NotificationsWindow : Window
     private const double WINDOW_HEIGHT = 600;
     private const double MARGIN = 14;
     private const double ROW_SPACING = 2;
+
+    private static readonly FontFamily CodeFont =
+        new FontFamily("Cascadia Mono,Consolas,DejaVu Sans Mono,Liberation Mono,monospace");
 
     private readonly Func<Task<IReadOnlyList<NotificationEntry>>> _load;
     private readonly Func<NotificationEntry, Task<bool>> _markRead;
@@ -178,7 +182,7 @@ public sealed class NotificationsWindow : Window
         ShowEntries();
     }
 
-    // The title, then what it is, where, why and when, dimmed
+    // Like the website: what it is, where, its number, why and when, dimmed; then the title
     private static Control Row(NotificationEntry? entry)
     {
         // A list recycling its rows can ask for a row with no item
@@ -186,14 +190,6 @@ public sealed class NotificationsWindow : Window
             return new Panel();
 
         PlatformNotification notification = entry.Notification;
-        TextBlock title = new TextBlock
-        {
-            Text = notification.Title,
-            FontWeight = FontWeight.SemiBold,
-            TextTrimming = TextTrimming.CharacterEllipsis
-        };
-        ToolTip.SetTip(title, notification.Title);
-
         StackPanel details = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         details.Children.Add(new Border
         {
@@ -203,7 +199,7 @@ public sealed class NotificationsWindow : Window
             Child = new TextBlock { Text = notification.KindText, FontSize = 11,
                                     VerticalAlignment = VerticalAlignment.Center }
         });
-        List<string> parts = new List<string> { notification.Repository };
+        List<string> parts = new List<string> { notification.Repository + Number(notification.Url) };
         if (notification.ReasonText.Length > 0)
             parts.Add(notification.ReasonText);
         if (notification.Updated is { } updated)
@@ -217,9 +213,51 @@ public sealed class NotificationsWindow : Window
             TextTrimming = TextTrimming.CharacterEllipsis
         });
 
-        StackPanel row = new StackPanel { Spacing = ROW_SPACING, Margin = new Thickness(0, 2) };
-        row.Children.Add(title);
+        TextBlock title = new TextBlock
+        {
+            FontSize = 14,
+            FontWeight = FontWeight.SemiBold,
+            TextTrimming = TextTrimming.CharacterEllipsis
+        };
+        AddTitle(title, notification.Title);
+        ToolTip.SetTip(title, notification.Title);
+
+        StackPanel row = new StackPanel { Spacing = ROW_SPACING, Margin = new Thickness(0, 3) };
         row.Children.Add(details);
+        row.Children.Add(title);
         return row;
+    }
+
+    // " #518" from a page such as .../issues/518 or .../pull/518; empty for releases and the like
+    private static string Number(string? url)
+    {
+        string last = url?.TrimEnd('/').Split('/')[^1] ?? string.Empty;
+        return last.Length > 0 && last.All(char.IsDigit) ? " #" + last : string.Empty;
+    }
+
+    // Titles are Markdown on the website: `code` shows in a code font on a faint background, like there
+    private static void AddTitle(TextBlock title, string text)
+    {
+        string[] pieces = text.Split('`');
+        // An odd backtick has no partner, so the text is shown as it is
+        if (pieces.Length % 2 == 0)
+        {
+            title.Text = text;
+            return;
+        }
+
+        for (int i = 0; i < pieces.Length; ++i)
+        {
+            if (pieces[i].Length == 0)
+                continue;
+            title.Inlines!.Add(i % 2 == 0
+                ? new Run(pieces[i])
+                : new Run(pieces[i])
+                {
+                    FontFamily = CodeFont,
+                    FontWeight = FontWeight.Normal,
+                    Background = ThemeBrushes.Get(ThemeColours.BADGE)
+                });
+        }
     }
 }
