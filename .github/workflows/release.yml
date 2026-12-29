@@ -15,6 +15,10 @@ on:
         description: Mark the release as a pre-release
         type: boolean
         default: false
+      mandatory:
+        description: Required update (older versions ask to update, and close if not)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -115,5 +119,8 @@ jobs:
         run: |
           prerelease=""
           if [[ "${{ inputs.prerelease }}" == "true" || "$VERSION" == *-* ]]; then prerelease="--prerelease"; fi
+          # A required release says so on its first line; Urras reads it and hides the line
+          notes=""
+          if [[ "${{ inputs.mandatory }}" == "true" ]]; then notes="Mandatory: yes"; fi
           gh release create "v$VERSION" downloads/* --target "$GITHUB_SHA" --title "Urras $VERSION" \
-            --generate-notes $prerelease
+            --notes "$notes" --generate-notes $prerelease

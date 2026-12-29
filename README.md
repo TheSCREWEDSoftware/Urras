@@ -544,7 +544,10 @@ demo repository with branches, beside Urras's own projects.
 - Git log panel showing the commands that change something, and any that fail, with Git's output
 - Failed commands open a window with Git's error, like GitHub Desktop (can be turned off)
 - Commit signing with an SSH or GPG key (Options > Git), for GitHub's Verified badge
-- A daily check for a new Urras on GitHub, offered from the title bar; Help > Check for updates asks at once
+- A check for a new Urras on GitHub at each start, offered from the title bar, with every release's notes: what
+  was added, fixed and improved, with #123 linked. The first time, Urras asks whether to keep telling you (Options
+  changes it); Help > Check for updates always looks and says when it last did. A required release has to be
+  installed: Update now opens its download, Later closes Urras
 - Keyboard shortcuts listed under Help (F1); starting Urras again brings the open one forward
 - Discarded files are copied first and kept for a week, since Git can't undo a discard
 - Themes: built-in Dark and Light, twelve ready-made ones (Frost, Fel, Horde, Alliance, Parchment, Anarres,
@@ -677,6 +680,11 @@ The workflow tests Urras, builds the Windows and Linux downloads, tags the commi
 with notes made from the changes since the last one. Tick **pre-release**, or use a version with a hyphen such as
 `0.2.0-beta.1`, to mark it as a pre-release. A version that is already released stops the run before anything is
 built.
+
+Tick **mandatory** for a release everyone has to install: its notes start with `Mandatory: yes`, and older versions
+ask to update and close if not. The release text can be edited on GitHub afterwards, and Urras reads it each time:
+lines starting `Added:`, `Fixed:`, `Improved:`, `New:`, `Changed:` or `Removed:`, or commit titles such as
+`feat(UI): …`, get a badge, and `#123` links to that issue or pull request.
 
 </details>
 
