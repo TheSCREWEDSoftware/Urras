@@ -27,6 +27,14 @@ public partial class MainWindow
         _branchPicker.NewBranchRequested += () => AfterClosing(CreateBranchAsync);
         _branchPicker.MergeRequested += () => AfterClosing(MergeBranchAsync);
         _branchPicker.PullRequestsRequested += () => _ = LoadPickerPullRequestsAsync();
+        _branchPicker.OptionsChanged += async () =>
+        {
+            _settings.Save();
+            if (_settings.BranchPicker.CompareWithDefault && _repository != null &&
+                _branchPicker.DefaultBranch is { } shownDefault)
+                await CountNotInDefaultAsync(_repository, _branchPicker.Branches, shownDefault);
+            _branchPicker.Refresh();
+        };
         _branchPicker.CreatePullRequestRequested += () => AfterClosing(OpenNewPullRequestAsync);
         _branchPicker.PullRequestChosen += pull => AfterClosing(async () =>
         {
@@ -48,17 +56,39 @@ public partial class MainWindow
             return;
 
         GitRepository repository = _repository;
+        // Counted on this list, so a refresh meanwhile can't swap in one without the counts
+        IReadOnlyList<BranchInfo> branches = _branches;
         Task<string> defaultBranch = repository.GetDefaultBranchAsync();
         Task<List<string>> recent = repository.GetRecentBranchesAsync();
         Task<Dictionary<string, DateTimeOffset>> dates = repository.GetBranchDatesAsync();
         // Branches not published yet show how many commits they'd send, as the repository list does
-        Task unpublished = repository.CountUnpublishedAsync(_branches);
+        Task unpublished = repository.CountUnpublishedAsync(branches);
         await Task.WhenAll(defaultBranch, recent, dates, unpublished);
+        await CountNotInDefaultAsync(repository, branches, defaultBranch.Result);
         if (!ReferenceEquals(repository, _repository))
             return;
 
-        _branchPicker.Show(_branches, defaultBranch.Result, recent.Result, dates.Result);
+        _branchPicker.Options = _settings.BranchPicker;
+        _branchPicker.Show(branches, defaultBranch.Result, recent.Result, dates.Result);
         _branchFlyout.ShowAt(BranchButton);
+    }
+
+    // What merging each branch into the default would bring in; compared with the local default when there is one
+    private async Task CountNotInDefaultAsync(GitRepository repository, IReadOnlyList<BranchInfo> branches,
+                                              string defaultBranch)
+    {
+        if (!_settings.BranchPicker.CompareWithDefault)
+            return;
+        bool local = branches.Any(branch => !branch.IsRemote && branch.Name == defaultBranch);
+        string baseName = local ? defaultBranch : "origin/" + defaultBranch;
+        Dictionary<string, int> counts = await repository.CountNotInAsync(baseName);
+        foreach (BranchInfo branch in branches)
+        {
+            string name = branch.IsRemote ? BranchLists.LocalName(branch.Name) : branch.Name;
+            if (branch.Name != baseName && name != defaultBranch &&
+                counts.TryGetValue(branch.Name, out int count))
+                branch.NotInDefault = count;
+        }
     }
 
     // Pull requests of the repository changes go to (a fork's parent, unless chosen otherwise)

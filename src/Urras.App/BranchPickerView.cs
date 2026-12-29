@@ -53,9 +53,12 @@ public sealed class BranchPickerView : UserControl
         newBranch.Click += (_, _) => NewBranchRequested?.Invoke();
         _merge.Click += (_, _) => MergeRequested?.Invoke();
 
+        Button options = OptionsButton();
         DockPanel top = new DockPanel { Margin = new Thickness(0, 8, 0, 8) };
         DockPanel.SetDock(newBranch, Dock.Right);
+        DockPanel.SetDock(options, Dock.Right);
         top.Children.Add(newBranch);
+        top.Children.Add(options);
         top.Children.Add(_filter);
 
         DockPanel branches = new DockPanel();
@@ -86,7 +89,7 @@ public sealed class BranchPickerView : UserControl
         {
             if (e.Key != Key.Enter)
                 return;
-            BranchInfo? first = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text, _dates)
+            BranchInfo? first = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text, _dates, Options)
                                            .SelectMany(section => section.Branches)
                                            .FirstOrDefault(branch => !branch.IsCurrent);
             if (first != null)
@@ -97,6 +100,13 @@ public sealed class BranchPickerView : UserControl
         Content = new Border { Width = PICKER_WIDTH, Padding = new Thickness(8), Child = _tabs };
     }
 
+    // What the list shows; the window keeps them in the settings
+    public BranchPickerOptions Options { get; set; } = new BranchPickerOptions();
+
+    public IReadOnlyList<BranchInfo> Branches => _branches;
+    public string? DefaultBranch => _defaultBranch;
+
+    public event Action? OptionsChanged;
     public event Action<BranchInfo>? BranchChosen;
     public event Action? NewBranchRequested;
     public event Action? MergeRequested;
@@ -149,10 +159,64 @@ public sealed class BranchPickerView : UserControl
         }
     }
 
+    public void Refresh()
+    {
+        Rebuild();
+    }
+
+    // A funnel button whose menu ticks what the list shows
+    private Button OptionsButton()
+    {
+        Avalonia.Controls.Shapes.Path funnel = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Geometry.Parse("M1,2 L13,2 L8.5,7.5 L8.5,12 L5.5,10.5 L5.5,7.5 Z"),
+            StrokeThickness = 1.4,
+            StrokeJoin = PenLineJoin.Round,
+            Width = 14,
+            Height = 14
+        };
+        funnel.Bind(Avalonia.Controls.Shapes.Shape.StrokeProperty,
+                    funnel.GetResourceObservable(ThemeBrushes.RESOURCE_PREFIX + ThemeColours.TEXT));
+        Button button = new Button
+        {
+            Content = funnel,
+            Margin = new Thickness(8, 0, 0, 0),
+            Padding = new Thickness(9)
+        };
+        ToolTip.SetTip(button, Tr.T("BRANCH_PICKER.OPTIONS"));
+        MenuFlyout menu = new MenuFlyout();
+        button.Click += (_, _) =>
+        {
+            menu.Items.Clear();
+            menu.Items.Add(Toggle(Tr.T("BRANCH_PICKER.COMPARE_DEFAULT",
+                                       ("branch", _defaultBranch ?? Tr.T("BRANCH_PICKER.DEFAULT_BRANCH"))),
+                                  Options.CompareWithDefault, on => Options.CompareWithDefault = on));
+            menu.Items.Add(Toggle(Tr.T("BRANCH_PICKER.ONLY_WORK"), Options.OnlyWithWork,
+                                  on => Options.OnlyWithWork = on));
+            menu.Items.Add(Toggle(Tr.T("BRANCH_PICKER.SHOW_REMOTE"), Options.ShowRemote,
+                                  on => Options.ShowRemote = on));
+            menu.Items.Add(Toggle(Tr.T("BRANCH_PICKER.BY_NAME"), Options.ByName, on => Options.ByName = on));
+            menu.ShowAt(button);
+        };
+        return button;
+    }
+
+    private MenuItem Toggle(string header, bool on, Action<bool> set)
+    {
+        MenuItem item = new MenuItem { Header = header, ToggleType = MenuItemToggleType.CheckBox, IsChecked = on };
+        item.Click += (_, _) =>
+        {
+            set(!on);
+            OptionsChanged?.Invoke();
+        };
+        return item;
+    }
+
     private void Rebuild()
     {
         _rows.Children.Clear();
-        List<BranchSection> sections = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text, _dates);
+        List<BranchSection> sections = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text, _dates,
+                                                            Options);
         if (sections.Count == 0)
             _rows.Children.Add(Muted(Tr.T("BRANCH_PICKER.NO_BRANCHES_MATCH")));
 
@@ -190,7 +254,7 @@ public sealed class BranchPickerView : UserControl
     }
 
     // Commits to push and pull, or not published yet, as the repository list's badges show them
-    private static StackPanel Counts(BranchInfo branch)
+    private StackPanel Counts(BranchInfo branch)
     {
         StackPanel counts = new StackPanel
         {
@@ -199,10 +263,7 @@ public sealed class BranchPickerView : UserControl
             Margin = new Thickness(8, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center
         };
-        if (branch.IsRemote)
-            return counts;
-
-        int push = branch.Upstream == null ? branch.Unpublished ?? 0 : branch.Ahead;
+        int push = branch.IsRemote ? 0 : branch.Upstream == null ? branch.Unpublished ?? 0 : branch.Ahead;
         if (push > 0)
             counts.Children.Add(Chip(StatusChip.Of(RepositoryNeeds.Push, push.ToString(Tr.Culture),
                                                    branch.Upstream == null
@@ -211,6 +272,17 @@ public sealed class BranchPickerView : UserControl
         if (branch.Behind > 0)
             counts.Children.Add(Chip(StatusChip.Of(RepositoryNeeds.Pull, branch.Behind.ToString(Tr.Culture),
                                                    Tr.Count("NEEDS.COMMITS_TO_PULL", branch.Behind))));
+        if (branch.NotInDefault > 0)
+        {
+            int adds = branch.NotInDefault.Value;
+            Border chip = Chip(new StatusChip(RepositoryNeeds.None, "+" + adds.ToString(Tr.Culture),
+                                              Tr.Count("BRANCH_PICKER.NOT_IN_DEFAULT", adds,
+                                                       ("branch", _defaultBranch ?? string.Empty)),
+                                              Accent, ThemeBrushes.Get(ThemeColours.ACCENT + ThemeBrushes.FAINT_SUFFIX),
+                                              Accent), withIcon: false);
+            counts.Children.Add(chip);
+        }
+
         if (branch.IsGone)
         {
             TextBlock gone = Muted(Tr.T("BRANCH_PICKER.GONE"));
@@ -221,8 +293,21 @@ public sealed class BranchPickerView : UserControl
         return counts;
     }
 
-    private static Border Chip(StatusChip chip)
+    private static IBrush Accent => ThemeBrushes.Get(ThemeColours.ACCENT);
+
+    private static Border Chip(StatusChip chip, bool withIcon = true)
     {
+        StackPanel content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 3 };
+        if (withIcon)
+            content.Children.Add(chip.IconControl());
+        content.Children.Add(new TextBlock
+        {
+            Text = chip.Text,
+            Foreground = chip.Foreground,
+            FontSize = 11,
+            FontWeight = FontWeight.SemiBold,
+            VerticalAlignment = VerticalAlignment.Center
+        });
         Border badge = new Border
         {
             Background = chip.Background,
@@ -231,23 +316,7 @@ public sealed class BranchPickerView : UserControl
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(5, 0),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 3,
-                Children =
-                {
-                    chip.IconControl(),
-                    new TextBlock
-                    {
-                        Text = chip.Text,
-                        Foreground = chip.Foreground,
-                        FontSize = 11,
-                        FontWeight = FontWeight.SemiBold,
-                        VerticalAlignment = VerticalAlignment.Center
-                    }
-                }
-            }
+            Child = content
         };
         ToolTip.SetTip(badge, chip.Tip);
         return badge;
