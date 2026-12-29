@@ -22,7 +22,6 @@ public sealed class MissingScanWindow : Window
     private const double MEGABYTE = 1024d * 1024;
     private const double GIGABYTE = MEGABYTE * 1024;
     private const double TERABYTE = GIGABYTE * 1024;
-    private static readonly TimeSpan PROGRESS_STEP = TimeSpan.FromMilliseconds(150);
 
     private static IBrush MutedBrush => ThemeBrushes.MutedText;
 
@@ -85,15 +84,16 @@ public sealed class MissingScanWindow : Window
         StackPanel page = new StackPanel { Spacing = 8 };
         page.Children.Add(Heading(Count(_missing.Count, "repository", "repositories") +
                                   " in the list can't be found"));
-        page.Children.Add(Hint("Urras can look through these drives for them, by folder name and by their remote. " +
-                               "Each one found is shown so you can pick the right one."));
+        page.Children.Add(Hint("Urras looks near your other repositories first, then through these drives, by " +
+                               "folder name and by remote. When one turns up somewhere new, the others moved the " +
+                               "same way are checked at once. Each one found is shown so you can pick the right one."));
         page.Children.Add(_places);
         page.Children.Add(addFolder);
         page.Children.Add(_onStart);
         _body.Content = page;
 
         Button scan = new Button { Content = "Scan", IsDefault = true, Classes = { "accent" } };
-        scan.Click += async (_, _) => await ScanAsync();
+        scan.Click += async (_, _) => await ScanAsync(false);
         SetButtons(scan, CancelButton());
     }
 
@@ -122,7 +122,8 @@ public sealed class MissingScanWindow : Window
         AddPlace(folder, folder, "added folder");
     }
 
-    private async Task ScanAsync()
+    // thorough: every ticked drive to the end, not stopping once each has a good match
+    private async Task ScanAsync(bool thorough)
     {
         RememberPlaces();
         List<string> roots = _placeBoxes.Where(place => place.Box.IsChecked == true).Select(place => place.Path)
@@ -130,10 +131,13 @@ public sealed class MissingScanWindow : Window
         if (roots.Count == 0)
             return;
 
+        TextBlock stage = Hint(string.Empty);
         TextBlock where = Hint(string.Empty);
+        ProgressBar bar = new ProgressBar { Minimum = 0, Maximum = _missing.Count };
         StackPanel page = new StackPanel { Spacing = 8 };
         page.Children.Add(Heading("Looking for " + Count(_missing.Count, "repository", "repositories") + "…"));
-        page.Children.Add(new ProgressBar { IsIndeterminate = true });
+        page.Children.Add(bar);
+        page.Children.Add(stage);
         page.Children.Add(where);
         _body.Content = page;
         Button stop = new Button { Content = "Stop" };
@@ -142,22 +146,23 @@ public sealed class MissingScanWindow : Window
 
         _scan = new CancellationTokenSource();
         CancellationToken cancellation = _scan.Token;
-        DateTime shown = DateTime.MinValue;
-        Progress<string> progress = new Progress<string>(folder =>
+        Progress<ScanProgress> progress = new Progress<ScanProgress>(report =>
         {
-            if (DateTime.UtcNow - shown < PROGRESS_STEP)
-                return;
-            shown = DateTime.UtcNow;
-            where.Text = folder;
+            bar.Value = report.Matched;
+            stage.Text = (report.Drives ? "Looking through the drives" : "Looking near your other repositories") +
+                         " · found " + report.Matched + " of " + _missing.Count + " so far";
+            where.Text = report.Folder;
         });
-        List<FoundRepository> found = await Task.Run(() => RepositoryScan.Find(roots, progress, cancellation));
+        List<string> known = _settings.Repositories.Where(Directory.Exists).ToList();
+        ScanResult result = await Task.Run(() => RepositoryScan.Search(_missing, _addresses, known, roots, thorough,
+                                                                         progress, cancellation));
         if (!IsVisible)
             return;
-        ShowResults(RepositoryScan.Match(_missing, _addresses, found));
+        ShowResults(result.Matches, result.Early);
     }
 
     // Each repository with the folders that may be it; the ones nothing was found for can be removed or made again
-    private void ShowResults(List<MissingMatch> matches)
+    private void ShowResults(List<MissingMatch> matches, bool early = false)
     {
         _choices.Clear();
         _notFound.Clear();
@@ -173,12 +178,21 @@ public sealed class MissingScanWindow : Window
 
         if (lost.Count > 0)
             page.Children.Add(NotFoundPart(lost));
+        if (early)
+            page.Children.Add(Hint("The search stopped once each one had a match by name and remote. Look " +
+                                   "everywhere goes through the rest of the drives too, for other copies."));
         _body.Content = new ScrollViewer { Content = page, MaxHeight = LIST_HEIGHT };
 
         Button apply = new Button { Content = "Apply", IsDefault = true, Classes = { "accent" } };
         apply.Click += (_, _) => Close(Result());
-        Button again = new Button { Content = "Scan again" };
-        again.Click += (_, _) => ShowPlaces();
+        Button again = new Button { Content = early ? "Look everywhere" : "Scan again" };
+        again.Click += async (_, _) =>
+        {
+            if (early)
+                await ScanAsync(true);
+            else
+                ShowPlaces();
+        };
         SetButtons(apply, again, CancelButton());
     }
 

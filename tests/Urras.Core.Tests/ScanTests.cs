@@ -52,4 +52,49 @@ public static class ScanTests
         Assert.Equal(0, matches[1].Candidates.Count, "nothing found for a name no folder has");
         Assert.Equal("github.com/a/b", RepositoryScan.SameRemote("ssh://git@GitHub.com/a/b.git/"), "ssh with a scheme");
     }
+
+    public static void FollowsAFolderThatMoved()
+    {
+        string moved = string.Join("|", RepositoryScan.MovedTheSameWay(
+            Path.Combine("/old", "Echo", "A", "Game"), Path.Combine("/new", "Work", "Echo", "A", "Game"),
+            new[] { Path.Combine("/old", "Echo", "B"), Path.Combine("/elsewhere", "C") }));
+        Assert.Equal(Path.Combine("/new", "Work", "Echo", "B"), moved, "the same move, only for those inside it");
+    }
+
+    public static void SearchesNearbyAndStopsOnceAllAreFound()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "urras-search-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string now = Path.Combine(root, "new", "Echo");
+            foreach (string folder in new[] { "A/Game/.git", "B/.git", "Kept/.git" })
+                Directory.CreateDirectory(Path.Combine(now, folder));
+            File.WriteAllText(Path.Combine(now, "A", "Game", ".git", "config"),
+                              "[remote \"origin\"]\n\turl = https://github.com/me/game.git\n");
+            string was = Path.Combine(root, "old", "Echo");
+            List<string> missing = new List<string>
+            {
+                Path.Combine(was, "A", "Game"), Path.Combine(was, "B")
+            };
+            Dictionary<string, string> addresses = new Dictionary<string, string>
+            {
+                [missing[0]] = "git@github.com:me/game"
+            };
+            List<string> known = new List<string> { Path.Combine(now, "Kept") };
+
+            ScanResult result = RepositoryScan.Search(missing, addresses, known, new[] { root }, false);
+            Assert.True(result.Early, "both found near the repository still there");
+            Assert.Equal(Path.Combine(now, "A", "Game"), result.Matches[0].Candidates[0].Path, "by name and remote");
+            Assert.Equal(Path.Combine(now, "B"), result.Matches[1].Candidates[0].Path, "moved the same way");
+
+            missing.Add(Path.Combine(was, "Gone"));
+            result = RepositoryScan.Search(missing, addresses, known, new[] { root }, false);
+            Assert.True(!result.Early, "one never turns up, so the drives are walked to the end");
+            Assert.Equal(0, result.Matches[2].Candidates.Count, "nothing for it");
+        }
+        finally
+        {
+            TestFolders.Delete(root);
+        }
+    }
 }

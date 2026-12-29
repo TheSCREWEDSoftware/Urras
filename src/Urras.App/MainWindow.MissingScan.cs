@@ -67,8 +67,9 @@ public partial class MainWindow
             .Concat(_settings.ScanExtraFolders.Where(Directory.Exists))
             .Where(path => !_settings.ScanSkippedDrives.Contains(path, StringComparer.OrdinalIgnoreCase)).ToList();
         Dictionary<string, string> addresses = MissingAddresses(missing);
+        List<string> known = _settings.Repositories.Where(Directory.Exists).ToList();
         List<MissingMatch> matches = await Task.Run(() =>
-            RepositoryScan.Match(missing, addresses, RepositoryScan.Find(roots)));
+            RepositoryScan.Search(missing, addresses, known, roots, false).Matches);
         _scanning = false;
         if (matches.Any(match => match.Candidates.Count > 0))
             await ScanForMissingAsync(matches);
