@@ -101,6 +101,21 @@ public static class ForkTests
         Assert.Equal("vmangos", (await repository.GetForkSettingsAsync()).Parent?.Owner, "cleared");
     }
 
+    public static async Task NoticesAnUpstreamPointingElsewhere()
+    {
+        using TempRepository temp = await TempRepository.CreateAsync();
+        GitRepository repository = new GitRepository(temp.Path);
+        Assert.Success(await GitRunner.RunAsync(temp.Path, "remote", "add", "upstream",
+                                                "https://github.com/FrontlineOps/FLOPS_FLO.git"), "upstream");
+        RemoteIdentity parent = new RemoteIdentity("FrontlineOps", "Frontline-Operations", "github.com");
+        Assert.Equal("https://github.com/FrontlineOps/FLOPS_FLO.git", await repository.WrongUpstreamAsync(parent),
+                     "not the fork's parent");
+        Assert.Equal(null, await repository.WrongUpstreamAsync(new RemoteIdentity("FrontlineOps", "FLOPS_FLO",
+                                                                                  "github.com")), "the parent");
+        Assert.Success(await repository.KeepUpstreamAsync(parent), "kept");
+        Assert.Equal(null, await repository.WrongUpstreamAsync(parent), "not asked again once kept");
+    }
+
     public static async Task FindsTheFirstCommits()
     {
         using TempRepository temp = await TempRepository.CreateAsync();

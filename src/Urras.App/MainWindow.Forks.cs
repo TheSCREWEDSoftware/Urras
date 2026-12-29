@@ -17,6 +17,7 @@ public partial class MainWindow
     private readonly Dictionary<string, ForkAccess> _forkAccess =
         new Dictionary<string, ForkAccess>(RepositoryLayout.PathComparer);
     private readonly HashSet<string> _forkAsked = new HashSet<string>(RepositoryLayout.PathComparer);
+    private readonly HashSet<string> _upstreamAsked = new HashSet<string>(RepositoryLayout.PathComparer);
 
     private void InitializeForks()
     {
@@ -77,6 +78,8 @@ public partial class MainWindow
             return;
 
         UpdateViewOnlineButton();
+        if (ask && access is { IsFork: true } && fork.Parent != null && _upstreamAsked.Add(path))
+            await OfferUpstreamFixAsync(repository, origin, fork.Parent);
         if (!ask || access is not { IsFork: true } || fork.Target != ForkTarget.Unset || !_forkAsked.Add(path))
             return;
 
@@ -92,6 +95,26 @@ public partial class MainWindow
         }
 
         await SaveForkTargetAsync(path, answer.Target);
+    }
+
+    // Like GitHub Desktop: a fork whose upstream remote points elsewhere is offered the parent's address
+    private async Task OfferUpstreamFixAsync(GitRepository repository, RemoteIdentity origin, RemoteIdentity parent)
+    {
+        if (await repository.WrongUpstreamAsync(parent) is not { } current || parent.WebUrl is not { } web)
+            return;
+
+        string expected = web + ".git";
+        int choice = await Dialogs.PickActionAsync(
+            this, "Upstream points elsewhere",
+            origin.Name + " is a fork of " + parent.Owner + "/" + parent.Name + ", but its upstream remote points " +
+            "elsewhere.\n\nCurrent: " + current + "\nExpected: " + expected +
+            "\n\nPoint upstream at the expected address?",
+            null, "Update", "Keep it");
+        if (choice == 0)
+            ReportResult(await repository.SetRemoteUrlAsync(ForkSettings.UPSTREAM, expected),
+                         "Upstream now points at " + expected + ".");
+        else if (choice == 1)
+            await repository.KeepUpstreamAsync(parent);
     }
 
     // A fork without a choice of its own follows the one made for all forks, if any

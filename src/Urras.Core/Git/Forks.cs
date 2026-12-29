@@ -17,6 +17,7 @@ public sealed record ForkSettings(RemoteIdentity? Parent, ForkTarget Target, boo
     public const string PARENT_KEY = "urras.forkParent";
     public const string TARGET_KEY = "urras.forkTarget";
     public const string UPSTREAM = "upstream";
+    public const string UPSTREAM_IGNORED_KEY = "urras.upstreamKept";
 
     // The repository pull requests and "View on…" go to; a guessed parent only when chosen
     public RemoteIdentity? ContributionTarget(RemoteIdentity? origin)
@@ -86,6 +87,23 @@ public partial class GitRepository
     {
         await SetOrUnset(ForkSettings.PARENT_KEY, parent == null ? null : parent.Owner + "/" + parent.Name);
         await SetOrUnset(ForkSettings.TARGET_KEY, ForkSettings.TargetText(target));
+    }
+
+    // An upstream remote that points somewhere other than the fork's parent, unless that was waved through
+    public async Task<string?> WrongUpstreamAsync(RemoteIdentity parent)
+    {
+        Dictionary<string, RemoteIdentity> remotes = RemoteIdentity.ReadAll(Path);
+        if (!remotes.TryGetValue(ForkSettings.UPSTREAM, out RemoteIdentity? upstream) || upstream.Key == parent.Key)
+            return null;
+        GitResult ignored = await Run("config", "--get", ForkSettings.UPSTREAM_IGNORED_KEY);
+        GitResult url = await Run("remote", "get-url", ForkSettings.UPSTREAM);
+        return ignored.Success && ignored.Output.Trim() == parent.Key || !url.Success ? null : url.Output.Trim();
+    }
+
+    // Leaves upstream as it is for this parent, so the question isn't asked again
+    public Task<GitResult> KeepUpstreamAsync(RemoteIdentity parent)
+    {
+        return Run("config", ForkSettings.UPSTREAM_IGNORED_KEY, parent.Key);
     }
 
     private async Task SetOrUnset(string key, string? value)
