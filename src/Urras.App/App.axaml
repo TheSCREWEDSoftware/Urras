@@ -37,6 +37,11 @@
     <Style Selector="ListBoxItem, TreeViewItem">
       <Setter Property="CornerRadius" Value="6" />
     </Style>
+    <!-- The branch picker sets its own width, so the flyout neither caps it nor adds a sideways scrollbar -->
+    <Style Selector="FlyoutPresenter.picker">
+      <Setter Property="MaxWidth" Value="1200" />
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
     <!-- Code shown line by line, as in an editor: no gaps between rows -->
     <Style Selector="ListBox.code ListBoxItem">
       <Setter Property="Padding" Value="8,0" />

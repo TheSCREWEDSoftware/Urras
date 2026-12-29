@@ -11,7 +11,11 @@ namespace Urras.App;
 public partial class MainWindow
 {
     private readonly BranchPickerView _branchPicker = new BranchPickerView();
-    private readonly Flyout _branchFlyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
+    private readonly Flyout _branchFlyout = new Flyout
+    {
+        Placement = PlacementMode.BottomEdgeAlignedLeft,
+        FlyoutPresenterClasses = { "picker" }
+    };
     private (PlatformClient Client, RemoteIdentity Remote)? _pullSource;
 
     private void InitializeBranchPicker()
@@ -47,7 +51,9 @@ public partial class MainWindow
         Task<string> defaultBranch = repository.GetDefaultBranchAsync();
         Task<List<string>> recent = repository.GetRecentBranchesAsync();
         Task<Dictionary<string, DateTimeOffset>> dates = repository.GetBranchDatesAsync();
-        await Task.WhenAll(defaultBranch, recent, dates);
+        // Branches not published yet show how many commits they'd send, as the repository list does
+        Task unpublished = repository.CountUnpublishedAsync(_branches);
+        await Task.WhenAll(defaultBranch, recent, dates, unpublished);
         if (!ReferenceEquals(repository, _repository))
             return;
 

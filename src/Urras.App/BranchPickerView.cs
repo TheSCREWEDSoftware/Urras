@@ -162,7 +162,7 @@ public sealed class BranchPickerView : UserControl
             _rows.Children.Add(Header(section.Title));
             foreach (BranchInfo branch in section.Branches)
             {
-                Grid content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+                Grid content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
                 content.Children.Add(new TextBlock
                 {
                     Text = branch.Name + (branch.IsCurrent ? Tr.T("WORKTREES.CURRENT") : string.Empty),
@@ -173,9 +173,13 @@ public sealed class BranchPickerView : UserControl
                 {
                     TextBlock when = Muted(RelativeTime.Describe(date, now));
                     when.Margin = new Thickness(12, 0, 0, 0);
-                    Grid.SetColumn(when, 1);
+                    Grid.SetColumn(when, 2);
                     content.Children.Add(when);
                 }
+
+                StackPanel counts = Counts(branch);
+                Grid.SetColumn(counts, 1);
+                content.Children.Add(counts);
 
                 Button row = RowButton(content);
                 row.IsEnabled = !branch.IsCurrent;
@@ -183,6 +187,70 @@ public sealed class BranchPickerView : UserControl
                 _rows.Children.Add(row);
             }
         }
+    }
+
+    // Commits to push and pull, or not published yet, as the repository list's badges show them
+    private static StackPanel Counts(BranchInfo branch)
+    {
+        StackPanel counts = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            Margin = new Thickness(8, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        if (branch.IsRemote)
+            return counts;
+
+        int push = branch.Upstream == null ? branch.Unpublished ?? 0 : branch.Ahead;
+        if (push > 0)
+            counts.Children.Add(Chip(StatusChip.Of(RepositoryNeeds.Push, push.ToString(Tr.Culture),
+                                                   branch.Upstream == null
+                                                       ? Tr.Count("NEEDS.COMMITS_TO_PUBLISH", push)
+                                                       : Tr.Count("NEEDS.COMMITS_TO_PUSH", push))));
+        if (branch.Behind > 0)
+            counts.Children.Add(Chip(StatusChip.Of(RepositoryNeeds.Pull, branch.Behind.ToString(Tr.Culture),
+                                                   Tr.Count("NEEDS.COMMITS_TO_PULL", branch.Behind))));
+        if (branch.IsGone)
+        {
+            TextBlock gone = Muted(Tr.T("BRANCH_PICKER.GONE"));
+            ToolTip.SetTip(gone, Tr.T("BRANCH_PICKER.GONE_TIP"));
+            counts.Children.Add(gone);
+        }
+
+        return counts;
+    }
+
+    private static Border Chip(StatusChip chip)
+    {
+        Border badge = new Border
+        {
+            Background = chip.Background,
+            BorderBrush = chip.Border,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(5, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 3,
+                Children =
+                {
+                    chip.IconControl(),
+                    new TextBlock
+                    {
+                        Text = chip.Text,
+                        Foreground = chip.Foreground,
+                        FontSize = 11,
+                        FontWeight = FontWeight.SemiBold,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                }
+            }
+        };
+        ToolTip.SetTip(badge, chip.Tip);
+        return badge;
     }
 
     private static Button RowButton(Control content)

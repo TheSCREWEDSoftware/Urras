@@ -86,6 +86,9 @@ public sealed record StatusChip(RepositoryNeeds Need, string Text, string Tip, I
         if (summary.Ahead > 0)
             chips.Add(Of(RepositoryNeeds.Push, summary.Ahead.ToString(Tr.Culture),
                          Tr.Count("NEEDS.COMMITS_TO_PUSH", summary.Ahead)));
+        if (summary.Unpublished > 0)
+            chips.Add(Of(RepositoryNeeds.Push, summary.Unpublished.ToString(Tr.Culture),
+                         Tr.Count("NEEDS.COMMITS_TO_PUBLISH", summary.Unpublished)));
         if (summary.Behind > 0)
             chips.Add(Of(RepositoryNeeds.Pull, summary.Behind.ToString(Tr.Culture),
                          Tr.Count("NEEDS.COMMITS_TO_PULL", summary.Behind)));
