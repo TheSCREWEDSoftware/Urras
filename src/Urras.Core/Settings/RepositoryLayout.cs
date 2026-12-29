@@ -389,13 +389,22 @@ public static class RepositoryLayout
                                                               : StringComparison.Ordinal);
     }
 
-    private static RepositoryTreeNode ToNode(FolderTrie folder, bool pinned = false)
+    private static RepositoryTreeNode ToNode(FolderTrie folder, bool pinned = false, bool compact = false)
     {
+        // A chain of folders holding only the next folder shows as one group, such as steamapps/common/Game
+        string name = FolderName(folder.Folder);
+        while (compact && folder.Repositories.Count == 0 && folder.Children.Count == 1 &&
+               !RepositoryImport.IsRepository(folder.Folder))
+        {
+            folder = folder.Children[0];
+            name += Path.DirectorySeparatorChar + FolderName(folder.Folder);
+        }
+
         // A folder that is itself a repository, such as a server holding its modules, opens as one
         string? repository = folder.Repositories.Count == 0 && RepositoryImport.IsRepository(folder.Folder)
             ? folder.Folder
             : null;
-        RepositoryTreeNode node = new RepositoryTreeNode(FolderName(folder.Folder), repository, folder.Folder, null)
+        RepositoryTreeNode node = new RepositoryTreeNode(name, repository, folder.Folder, null)
         {
             IsPinned = pinned
         };
@@ -412,7 +421,7 @@ public static class RepositoryLayout
             string? owner = folder.Repositories.FirstOrDefault(path => PathComparer.Equals(path, child.Folder));
             if (owner == null)
             {
-                node.Children.Add(ToNode(child));
+                node.Children.Add(ToNode(child, compact: true));
                 continue;
             }
 

@@ -520,7 +520,7 @@
                           CornerRadius="6" Padding="6,2" Opacity="{Binding ItemOpacity}">
                     <StackPanel>
                       <TextBlock Text="{Binding Name}" FontWeight="{Binding NameWeight}"
-                                 TextTrimming="CharacterEllipsis" />
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
                       <!-- Badges first, so what a repository waits on is the first thing read -->
                       <WrapPanel>
                         <ItemsControl ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}"

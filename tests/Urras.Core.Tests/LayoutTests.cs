@@ -48,6 +48,17 @@ public static class LayoutTests
             P("SteamLibrary", "steamapps", "common", "Command & Conquer Renegade", "CnC_Renegade-main")
         });
         Assert.Equal("Command & Conquer Renegade", deep.Single().Name, "single-folder chains are skipped");
+
+        // Inside a group, a chain of folders that only lead on shows as one group named by the whole chain
+        List<RepositoryTreeNode> nested = RepositoryLayout.BuildByFolder(new[]
+        {
+            P("Mods", "First"),
+            P("Mods", "SteamLibrary", "steamapps", "common", "GarrysMod", "addons", "darkrp")
+        });
+        RepositoryTreeNode chain = nested.Single().Children.Single(child => child.IsGroup);
+        Assert.Equal(string.Join(Path.DirectorySeparatorChar, "SteamLibrary", "steamapps", "common", "GarrysMod",
+                                 "addons"), chain.Name, "a folder chain is one group");
+        Assert.Equal("darkrp", chain.Children.Single().Name, "the repository sits right inside it");
     }
 
     public static void RepositoryHoldingOthersOpensAsOne()
