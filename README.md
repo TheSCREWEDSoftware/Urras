@@ -102,14 +102,9 @@ dotnet test tests/Urras.App.Tests
 <summary><b>More about the tests</b></summary>
 
 The Git layer (`Urras.Core`) has tests that run against real temporary repositories. Each line shows its place in
-the run, PASS in green or FAIL in red, and a failure stays on one line with line endings written out (`\r\n`):
+the run, PASS in green or FAIL in red, and a failure stays on one line with line endings written out (`\r\n`).
 
-<img src="docs/screenshots/tests-core.png" alt="Screenshot: the core tests running"><br>
-<img src="docs/screenshots/tests-core-summary.png" alt="Screenshot: the core tests' summary">
-
-The interface tests open every window and dialog without showing them (Avalonia headless) and fail on any error:
-
-<img src="docs/screenshots/tests-interface.png" alt="Screenshot: the interface tests passing">
+The interface tests open every window and dialog without showing them (Avalonia headless) and fail on any error.
 
 Both use their own settings and Git configuration in a temporary folder, so they never touch yours.
 
@@ -149,7 +144,6 @@ demo repository with branches, beside Urras's own projects.
   removed or re-created (a fresh clone or an empty repository, not the lost files). It can also run quietly
   each time Urras starts
 
-
 <table>
   <tr>
     <td width="50%">
@@ -158,64 +152,9 @@ demo repository with branches, beside Urras's own projects.
       The list grouped by folder, each repository's badges in colour and a summary to filter by
     </td>
     <td width="50%">
-      <img src="docs/screenshots/several-repositories.png"
-           alt="Screenshot: Several repositories at once: fetch, or pull and push only those that need it"><br>
-      Several repositories picked at once: fetch them, or pull and push only those that need it
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/missing.png"
-           alt="Screenshot: A repository whose folder is gone: Locate, Scan drives, Clone again or Remove"><br>
-      A repository whose folder is gone: Locate, Scan drives, Clone again or Remove
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/missing-scan.png"
-           alt="Screenshot: Scan drives: a moved repository found by its remote, the rest to remove or re-create"><br>
-      Scan drives: a moved repository found by its remote, the rest to remove or re-create
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
       <img src="docs/screenshots/quick-launch.png"
            alt="Screenshot: Quick Launch (Ctrl+P): a repository, branch or command in a few letters"><br>
       Quick Launch (Ctrl+P): a repository, branch or command in a few letters
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/repository-menu.png"
-           alt="Screenshot: A repository's menu, also on its name at the top"><br>
-      A repository's menu, also on its name at the top: open it elsewhere, fetch, pull, push, pin and group
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/import-menu.png"
-           alt="Screenshot: import menu"><br>
-      Import: everything in a folder, GitHub Desktop's list and fork choices, or your accounts
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/import-dialog.png"
-           alt="Screenshot: Choosing which of the repositories found to add"><br>
-      Choosing which of the repositories found to add
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/new-repository.png"
-           alt="Screenshot: New repository, with a README, a .gitignore template and a licence"><br>
-      New repository, with a README, a .gitignore template and a licence
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/clone.png"
-           alt="Screenshot: Clone: an address or a page of it, the branch, where it goes, its name, progress"><br>
-      Clone: an address or a page of it, the branch, where it goes, its name, progress
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/repository-tabs.png"
-           alt="Screenshot: Repository tabs: each one keeps its page, commit, file and scroll"><br>
-      Repository tabs: each one keeps its page, commit, file and scroll
     </td>
   </tr>
 </table>
@@ -237,40 +176,12 @@ demo repository with branches, beside Urras's own projects.
 - Commit message helpers: summary length counter, recent messages, and the repository's commit template
 - Uncommitted changes can stay with their branch: put away when you switch, back when you return
 
-
 <table>
   <tr>
     <td width="50%">
       <img src="docs/screenshots/changes.png"
            alt="Screenshot: changes"><br>
       Changes: the files, a diff with word-level colours, its count and change marks, and the commit message
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/stage-lines.png"
-           alt="Screenshot: Staging, unstaging or discarding the selected lines or their hunk"><br>
-      Staging, unstaging or discarding the selected lines or their hunk
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/co-authors.png"
-           alt="Screenshot: Co-authors on a commit, from the history, an address or a GitHub @username"><br>
-      Co-authors on a commit, from the history, an address or a GitHub @username
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/file-filter.png" alt="Screenshot: Filtering the changes by name"><br>
-      Filtering the changes by name
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/stashes.png" alt="Screenshot: Stashes: apply, pop, show or drop"><br>
-      Stashes: apply, pop, show or drop
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/undo-commit.png"
-           alt="Screenshot: Undo right after committing: the changes go back to staged, the message to the boxes"><br>
-      Undo right after committing: the changes go back to staged, the message to the boxes
     </td>
   </tr>
 </table>
@@ -295,52 +206,12 @@ demo repository with branches, beside Urras's own projects.
 - Commits shown per file (a list of changed files) or combined; images compared side by side, as a swipe or
   as an onion skin
 
-
 <table>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/split-diff.png" alt="Screenshot: The split (side by side) diff"><br>
-      The split (side by side) diff
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/image-swipe.png"
-           alt="Screenshot: Images compared as a swipe (or side by side, or as an onion skin)"><br>
-      Images compared as a swipe (or side by side, or as an onion skin)
-    </td>
-  </tr>
   <tr>
     <td width="50%">
       <img src="docs/screenshots/markdown-preview.png"
            alt="Screenshot: Markdown rendered, pictures and the HTML in it included (Preview)"><br>
       Markdown rendered, pictures and the HTML in it included (Preview)
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/html-preview.png"
-           alt="Screenshot: HTML as a reading view, with Open in browser for the real page"><br>
-      HTML as a reading view, with Open in browser for the real page
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/csv-preview.png"
-           alt="Screenshot: CSV and TSV as tables, with just the changed rows marked"><br>
-      CSV and TSV as tables, with just the changed rows marked
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/notebook-preview.png"
-           alt="Screenshot: Jupyter notebooks with their code, output and charts"><br>
-      Jupyter notebooks with their code, output and charts
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/rst-preview.png" alt="Screenshot: reStructuredText (and AsciiDoc) rendered"><br>
-      reStructuredText (and AsciiDoc) rendered
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/code-colours.png"
-           alt="Screenshot: Code coloured with Visual Studio Code's grammars, here in the Monokai scheme"><br>
-      Code coloured with Visual Studio Code's grammars, here in the Monokai scheme
     </td>
   </tr>
 </table>
@@ -359,7 +230,6 @@ demo repository with branches, beside Urras's own projects.
   finding lost commits
 - Statistics: contributors, when commits happen and which files change most
 
-
 <table>
   <tr>
     <td width="50%">
@@ -368,47 +238,8 @@ demo repository with branches, beside Urras's own projects.
       The graph: lanes, branch labels in their lane's colour, authors and commits not pushed yet
     </td>
     <td width="50%">
-      <img src="docs/screenshots/compare.png" alt="Screenshot: Two commits selected (Ctrl+click) are compared"><br>
-      Two commits selected (Ctrl+click) are compared
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/history-search.png"
-           alt="Screenshot: Searching the history by message, author, file or content"><br>
-      Searching the history by message, author, file or content
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/file-history.png" alt="Screenshot: The history of one file or folder"><br>
-      The history of one file or folder
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
       <img src="docs/screenshots/blame.png" alt="Screenshot: Blame: who changed each line, and when"><br>
       Blame: who changed each line, and when
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/browse-files.png" alt="Screenshot: Browsing the files at any commit"><br>
-      Browsing the files at any commit
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/statistics.png"
-           alt="Screenshot: Statistics: contributors, when commits happen and which files change most"><br>
-      Statistics: contributors, when commits happen and which files change most
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/reflog.png" alt="Screenshot: The reflog, for finding lost commits"><br>
-      The reflog, for finding lost commits
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/commit-details.png"
-           alt="Screenshot: A commit's details: its message, author and co-authors, hash, parent and CI result"><br>
-      A commit's details: its message, author and co-authors, hash, parent and CI result
     </td>
   </tr>
 </table>
@@ -442,7 +273,6 @@ demo repository with branches, beside Urras's own projects.
 - Repository settings: line-ending rules written to `.gitattributes` and `.editorconfig`, and normalizing
   existing files after previewing them
 
-
 <table>
   <tr>
     <td width="50%">
@@ -451,21 +281,9 @@ demo repository with branches, beside Urras's own projects.
       The branch box: the default and recent branches, a filter, New branch and pull requests
     </td>
     <td width="50%">
-      <img src="docs/screenshots/branch-menu.png"
-           alt="Screenshot: The Branch menu: merge, rebase, compare, pull requests, tags, reflog and more"><br>
-      The Branch menu: merge, rebase, compare, pull requests, tags, reflog and more
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
       <img src="docs/screenshots/interactive-rebase.png"
            alt="Screenshot: Interactive rebase: reorder, reword, edit, squash, fix up or drop"><br>
       Interactive rebase: reorder, reword, edit, squash, fix up or drop
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/conflict-banner.png"
-           alt="Screenshot: A stopped merge: the banner with Continue and Abort, and the conflicted files"><br>
-      A stopped merge: the banner with Continue and Abort, and the conflicted files
     </td>
   </tr>
   <tr>
@@ -473,39 +291,6 @@ demo repository with branches, beside Urras's own projects.
       <img src="docs/screenshots/conflict-view.png"
            alt="Screenshot: The conflict view: both sides of every conflict, a choice for each, and the result"><br>
       The conflict view: both sides of every conflict, a choice for each, and the result
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/bisect.png" alt="Screenshot: Bisect: the banner to mark commits good or bad"><br>
-      Bisect: the banner to mark commits good or bad
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/tags.png" alt="Screenshot: Tags: create, push and delete"><br>
-      Tags: create, push and delete
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/worktrees.png" alt="Screenshot: Worktrees: open, add and remove"><br>
-      Worktrees: open, add and remove
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/reset.png"
-           alt="Screenshot: Resetting to a commit: keep the changes staged or unstaged, or throw them away"><br>
-      Resetting to a commit: keep the changes staged or unstaged, or throw them away
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/branch-cleanup.png"
-           alt="Screenshot: Cleaning up branches merged into main or gone from the remote"><br>
-      Cleaning up branches merged into main or gone from the remote
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/remotes.png"
-           alt="Screenshot: Remotes: add, rename, change the address of or remove"><br>
-      Remotes: add, rename, change the address of or remove
     </td>
   </tr>
 </table>
@@ -524,7 +309,6 @@ demo repository with branches, beside Urras's own projects.
 - View a repository on GitHub, GitLab, Bitbucket or Codeberg; forks ask once, like GitHub Desktop, whether they
   contribute to the parent or are for your own purposes, and say what you can push to; a push refused for
   lack of access offers to fork and push there, and a fork whose upstream points elsewhere is offered the fix
-
 
 <img src="docs/screenshots/notifications.png" alt="Screenshot: Notifications: what each is, where, why and when">
 
@@ -559,7 +343,6 @@ demo repository with branches, beside Urras's own projects.
   size set for every theme or just one
 - Its own title bar on Windows, with minimise, maximise and close in the theme's colours
 
-
 <table>
   <tr>
     <td width="50%">
@@ -568,75 +351,9 @@ demo repository with branches, beside Urras's own projects.
       Ready-made themes: Fel, GitHub Light, Horde and Parchment of the twelve
     </td>
     <td width="50%">
-      <img src="docs/screenshots/theme-editor.png"
-           alt="Screenshot: Editing a theme, ready-made ones included; Restore defaults brings back the original"><br>
-      Editing a theme, ready-made ones included; Restore defaults brings back the original
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
       <img src="docs/screenshots/options-appearance.png"
            alt="Screenshot: Options: themes, the text size and font for every theme or one, and diffs"><br>
       Options: themes, the text size and font for every theme or one, and diffs
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/options-git.png"
-           alt="Screenshot: Options: your Git name, email, default branch and commit signing"><br>
-      Options: your Git name, email, default branch and commit signing
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/options-accounts.png"
-           alt="Screenshot: Options: sign in to GitHub, GitLab, Gitea or Bitbucket, and what forks do"><br>
-      Options: sign in to GitHub, GitLab, Gitea or Bitbucket, and what forks do
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/options-integrations.png" alt="Screenshot: Options: your editor and shell for "Open
-      in…""><br>
-      Options: your editor and shell for "Open in…"
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/options-prompts.png"
-           alt="Screenshot: Options: which questions to ask, and what happens to changes when switching branch"><br>
-      Options: which questions to ask, and what happens to changes when switching branch
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/options-advanced.png"
-           alt="Screenshot: Options: the close button, update checks, background fetch and commit checks"><br>
-      Options: the close button, update checks, background fetch and commit checks
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/options-ai.png"
-           alt="Screenshot: Options: an AI assistant for commit messages, off unless you choose one"><br>
-      Options: an AI assistant for commit messages, off unless you choose one
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/commands.png"
-           alt="Screenshot: commands"><br>
-      Custom commands, run from the menus with the repository, branch, file or commit filled in
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/repository-settings.png"
-           alt="Screenshot: Repository settings: line endings in .gitattributes and .editorconfig"><br>
-      Repository settings: line endings in .gitattributes and .editorconfig
-    </td>
-    <td width="50%">
-      <img src="docs/screenshots/git-log.png"
-           alt="Screenshot: The Git log: commands that change something, and any that fail"><br>
-      The Git log: commands that change something, and any that fail
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <img src="docs/screenshots/shortcuts.png" alt="Screenshot: Keyboard shortcuts (F1)"><br>
-      Keyboard shortcuts (F1)
     </td>
   </tr>
 </table>
