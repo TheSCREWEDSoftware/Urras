@@ -61,16 +61,19 @@ public partial class MainWindow
         Task<string> defaultBranch = repository.GetDefaultBranchAsync();
         Task<List<string>> recent = repository.GetRecentBranchesAsync();
         Task<Dictionary<string, DateTimeOffset>> dates = repository.GetBranchDatesAsync();
-        // Branches not published yet show how many commits they'd send, as the repository list does
-        Task unpublished = repository.CountUnpublishedAsync(branches);
-        await Task.WhenAll(defaultBranch, recent, dates, unpublished);
-        await CountNotInDefaultAsync(repository, branches, defaultBranch.Result);
+        await Task.WhenAll(defaultBranch, recent, dates);
         if (!ReferenceEquals(repository, _repository))
             return;
 
         _branchPicker.Options = _settings.BranchPicker;
         _branchPicker.Show(branches, defaultBranch.Result, recent.Result, dates.Result);
         _branchFlyout.ShowAt(BranchButton);
+
+        // Counting can take seconds on a big repository, so the badges join the open list when they're ready
+        await Task.WhenAll(repository.CountUnpublishedAsync(branches),
+                           CountNotInDefaultAsync(repository, branches, defaultBranch.Result));
+        if (ReferenceEquals(repository, _repository) && ReferenceEquals(_branchPicker.Branches, branches))
+            _branchPicker.Refresh();
     }
 
     // What merging each branch into the default would bring in; compared with the local default when there is one

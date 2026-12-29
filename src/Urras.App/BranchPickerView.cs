@@ -278,8 +278,8 @@ public sealed class BranchPickerView : UserControl
             Border chip = Chip(new StatusChip(RepositoryNeeds.None, "+" + adds.ToString(Tr.Culture),
                                               Tr.Count("BRANCH_PICKER.NOT_IN_DEFAULT", adds,
                                                        ("branch", _defaultBranch ?? string.Empty)),
-                                              Accent, ThemeBrushes.Get(ThemeColours.ACCENT + ThemeBrushes.FAINT_SUFFIX),
-                                              Accent), withIcon: false);
+                                              Adds, ThemeBrushes.Get(ThemeColours.ADDED + ThemeBrushes.FAINT_SUFFIX),
+                                              Adds), withIcon: false);
             counts.Children.Add(chip);
         }
 
@@ -293,7 +293,8 @@ public sealed class BranchPickerView : UserControl
         return counts;
     }
 
-    private static IBrush Accent => ThemeBrushes.Get(ThemeColours.ACCENT);
+    // Green like added lines, which reads on every theme where a dark accent may not
+    private static IBrush Adds => ThemeBrushes.Get(ThemeColours.ADDED);
 
     private static Border Chip(StatusChip chip, bool withIcon = true)
     {

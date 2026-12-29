@@ -350,7 +350,8 @@ public sealed partial class GitRepository
     {
         Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.Ordinal);
         GitResult result = await Run("for-each-ref", "--format=%(refname:short)" + GitParsers.FIELD_SEPARATOR +
-                                                     "%(ahead-behind:" + baseRef + ")", "refs/heads", "refs/remotes");
+                                                     "%(ahead-behind:" + baseRef + ")", "refs/heads",
+                                     "refs/remotes/origin", "refs/remotes/upstream");
         if (!result.Success)
             return counts;
         foreach (string line in result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
