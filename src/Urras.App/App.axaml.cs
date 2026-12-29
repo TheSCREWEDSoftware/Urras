@@ -4,12 +4,15 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
 
 public partial class App : Application
 {
+    public const string LANGUAGE_VARIABLE = "URRAS_LANGUAGE";
+
     private AskPass.Server? _askPass;
 
     // Git and SSH questions shown inside Urras; only as Urras's own program, which Git starts to ask
@@ -88,6 +91,10 @@ public partial class App : Application
 
     public override void Initialize()
     {
+        // Before any window, as their texts are read when they're made; URRAS_LANGUAGE overrides the setting
+        Tr.Use(Environment.GetEnvironmentVariable(LANGUAGE_VARIABLE) is { Length: > 0 } language
+                   ? language
+                   : AppSettings.Load().Language);
         AvaloniaXamlLoader.Load(this);
         // Colours exist from the start; Options' choice replaces them once the settings are read
         ThemeBrushes.Use(Urras.Core.Settings.Theme.BuiltIn(ThemeBase.Dark), Resources);

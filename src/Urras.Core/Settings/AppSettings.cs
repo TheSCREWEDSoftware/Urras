@@ -210,6 +210,9 @@ public sealed class AppSettings
     // History lists every branch, remote branch and tag, with the commit graph beside it
     public bool HistoryAllBranches { get; set; } = true;
 
+    // The interface language by its code, such as deDE; empty follows the system
+    public string Language { get; set; } = string.Empty;
+
     // Asks GitHub once a day whether a newer Urras is out
     public bool CheckForUpdates { get; set; } = true;
     public DateTimeOffset? LastUpdateCheck { get; set; }

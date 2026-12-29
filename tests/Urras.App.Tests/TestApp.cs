@@ -23,6 +23,7 @@ public static class TestApp
     public static AppBuilder BuildAvaloniaApp()
     {
         Environment.SetEnvironmentVariable(AppSettings.FOLDER_VARIABLE, SettingsFolder);
+        Environment.SetEnvironmentVariable(App.LANGUAGE_VARIABLE, "enUS");
 
         // Git uses its own settings here, so the machine's (core.autocrlf on Windows, for one) can't change results
         Directory.CreateDirectory(SettingsFolder);

@@ -12,4 +12,9 @@
     <PackageReference Include="TextMateSharp.Grammars" Version="2.0.5" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The interface texts, one file per language; an i18n folder beside the program takes their place -->
+    <EmbeddedResource Include="i18n\*.json" LogicalName="Urras.Core.i18n.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

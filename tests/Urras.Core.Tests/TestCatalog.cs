@@ -1,10 +1,17 @@
 using System.Reflection;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Tests;
 
 // Every public static method of a class ending in "Tests" is a test; both runners find them here
 public static class TestCatalog
 {
+    // Tests check English texts, whatever the machine's language
+    static TestCatalog()
+    {
+        Tr.Use(Languages.ENGLISH);
+    }
+
     public static IEnumerable<MethodInfo> All()
     {
         return typeof(TestCatalog).Assembly.GetTypes()
