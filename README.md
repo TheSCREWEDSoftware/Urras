@@ -1,9 +1,4 @@
-<table width="100%">
-  <tr>
-    <td align="left"><a href="https://thescrewedsoftware.github.io/">← Back to the main page</a></td>
-    <td align="right"><a href="https://github.com/TheSCREWEDSoftware/Anarres">Anarres, the twin →</a></td>
-  </tr>
-</table>
+<a href="https://thescrewedsoftware.github.io/"><b>&lt;- Back to the main page</b></a>
 
 # Urras
 
@@ -13,6 +8,12 @@ A fast, native Git client for Windows and Linux. No Electron: C# on .NET with an
 you already have installed.
 
 **Status:** early development. First version with the basic Git workflow.
+
+> [!NOTE]
+> <a href="https://github.com/azerothcore/azerothcore-wotlk"><img src="https://raw.githubusercontent.com/azerothcore/azerothcore.github.io/master/images/logo-github.png" alt="AzerothCore" height="32"></a>
+>
+> Made for, but not only for, [AzerothCore](https://github.com/azerothcore/azerothcore-wotlk). Nothing in Urras is
+> specific to it; it works with any Git repository.
 
 ![Urras: grouped repositories with search, the history graph and a diff](docs/screenshots/main-window.png)
 
