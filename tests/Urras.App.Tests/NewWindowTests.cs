@@ -95,6 +95,39 @@ public sealed class NewWindowTests
         owner.Close();
     }
 
+    // Found repositories come with the first match picked; the rest can be removed or re-created
+    [AvaloniaFact]
+    public void MissingScanAppliesTheChoices()
+    {
+        Window owner = Owner();
+        List<string> missing = new List<string> { "/old/Z_Urras", "/old/Gone", "/old/Lost" };
+        List<Urras.Core.Git.MissingMatch> found = new List<Urras.Core.Git.MissingMatch>
+        {
+            new Urras.Core.Git.MissingMatch("/old/Z_Urras", new List<Urras.Core.Git.FoundRepository>
+            {
+                new Urras.Core.Git.FoundRepository("/new/Z_Urras", null)
+            }),
+            new Urras.Core.Git.MissingMatch("/old/Gone", new List<Urras.Core.Git.FoundRepository>()),
+            new Urras.Core.Git.MissingMatch("/old/Lost", new List<Urras.Core.Git.FoundRepository>())
+        };
+        MissingScanWindow window = new MissingScanWindow(new AppSettings(), missing,
+                                                         new Dictionary<string, string>(), found);
+        Task<MissingScanResult?> task = window.ShowDialog<MissingScanResult?>(owner);
+        Ui.Pump(() => window.IsVisible);
+        Assert.NotNull(Ui.Find<TextBlock>(window, text => text.Text == "No repositories were found for:"));
+        List<ComboBox> actions = window.GetVisualDescendants().OfType<ComboBox>().ToList();
+        Assert.Equal(2, actions.Count);
+        actions[0].SelectedIndex = 1;
+        actions[1].SelectedIndex = 2;
+        Ui.Find<Button>(window, button => button.Content as string == "Apply")
+          .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Ui.Pump(() => task.IsCompleted);
+        Assert.Equal("/new/Z_Urras", task.Result?.Moves["/old/Z_Urras"]);
+        Assert.Equal("/old/Gone", Assert.Single(task.Result!.Removes));
+        Assert.Equal("/old/Lost", Assert.Single(task.Result!.Recreates));
+        owner.Close();
+    }
+
     [AvaloniaFact]
     public void ThemeEditorAndUnsavedChangesOpenAndClose()
     {

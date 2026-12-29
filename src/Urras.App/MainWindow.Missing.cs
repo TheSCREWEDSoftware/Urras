@@ -29,8 +29,9 @@ public partial class MainWindow
         string? address = CloneAddressOf(path);
         MissingTitle.Text = "Can't find \"" + name + "\"";
         MissingText.Text = "It was last seen at " + path + ". It may have been moved, renamed or deleted. " +
-                           (address != null ? "Locate it where it is now, or clone it again from " + address + "."
-                                            : "Locate it where it is now, or remove it from the list.");
+                           (address != null ? "Locate it, scan your drives for it, or clone it again from " + address +
+                                              "."
+                                            : "Locate it, scan your drives for it, or remove it from the list.");
         CloneAgainButton.IsVisible = address != null;
         ShowEmptyState();
         RepositoryTitle.Text = name + " (missing)";

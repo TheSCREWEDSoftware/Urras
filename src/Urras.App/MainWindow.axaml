@@ -307,6 +307,7 @@
           <MenuItem x:Name="NewRepositoryItem" Header="New repository…" InputGesture="Ctrl+N" />
           <MenuItem x:Name="AddLocalRepositoryItem" Header="Add local repository…" InputGesture="Ctrl+O" />
           <MenuItem x:Name="CloneRepositoryItem" Header="Clone repository…" InputGesture="Ctrl+Shift+O" />
+          <MenuItem x:Name="FindMissingItem" Header="Find missing repositories…" />
           <Separator />
           <MenuItem x:Name="OptionsItem" Header="Options…   Ctrl+," />
           <Separator />
@@ -537,6 +538,8 @@ Esc clears it" />
                     ToolTip.Tip="Point Urras at where the repository is now" />
             <Button x:Name="CloneAgainButton" Content="Clone again"
                     ToolTip.Tip="Clone it again into the same folder" />
+            <Button x:Name="ScanMissingButton" Content="Scan drives…"
+                    ToolTip.Tip="Look through your drives for this and any other missing repository" />
             <Button x:Name="RemoveMissingButton" Content="Remove" ToolTip.Tip="Take it off the list" />
           </StackPanel>
         </StackPanel>
