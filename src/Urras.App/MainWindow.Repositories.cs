@@ -67,7 +67,8 @@ public partial class MainWindow
                 return;
 
             _contextNode = (e.Source as Control)?.DataContext as RepositoryNode;
-            if (_contextNode != null)
+            // Right-clicking one of several selected keeps them all, so the menu can act on every one
+            if (_contextNode != null && !RepositoryTree.SelectedItems.Contains(_contextNode))
                 RepositoryTree.SelectedItem = _contextNode;
         }, RoutingStrategies.Tunnel);
 
@@ -188,7 +189,9 @@ public partial class MainWindow
 
     private async Task OnTreeSelectionChangedAsync()
     {
-        if (_suppressSelection || RepositoryTree.SelectedItem is not RepositoryNode { Path: string path })
+        // Ctrl- or Shift-clicking more picks them for the menu without switching repository
+        if (_suppressSelection || RepositoryTree.SelectedItems.Count > 1 ||
+            RepositoryTree.SelectedItem is not RepositoryNode { Path: string path })
             return;
 
         if (_repository != null && RepositoryLayout.PathComparer.Equals(_repository.Path, path))
@@ -413,6 +416,22 @@ public partial class MainWindow
         await ForgetTabAsync(node.Path);
     }
 
+    private async Task RemoveRepositoriesAsync(List<RepositoryNode> nodes)
+    {
+        string names = string.Join("\n", nodes.Select(node => "• " + node.Name));
+        if (!await Dialogs.ConfirmAsync(this, "Remove repositories",
+                                        "Remove these from the list? Files on disk are not touched.\n\n" + names,
+                                        "Remove"))
+            return;
+
+        foreach (RepositoryNode node in nodes)
+            _settings.RemoveRepository(node.Path!);
+        _settings.Save();
+        BuildRepositoryTree();
+        foreach (RepositoryNode node in nodes)
+            await ForgetTabAsync(node.Path!);
+    }
+
     // Context menu
 
     private void FillContextMenu(ContextMenu menu)
@@ -428,15 +447,19 @@ public partial class MainWindow
             return;
         }
 
+        List<RepositoryNode> selected = RepositoryTree.SelectedItems.OfType<RepositoryNode>().ToList();
+        if (selected.Count > 1 && selected.Contains(node))
+        {
+            FillSelectionMenu(menu, selected);
+            return;
+        }
+
         if (node.Path != null)
             AddMenuItem(menu, "Open in a new tab", () => OpenInNewTabAsync(node.Path));
         AddOpenItems(menu, node);
 
         string scope = node.IsGroup ? " all" : string.Empty;
-        AddMenuItem(menu, "Fetch" + scope, () => RunOnRepositoriesAsync(node, "Fetched", "Fetching",
-                                                                        repository => repository.FetchAsync()));
-        AddMenuItem(menu, "Pull" + scope, () => RunOnRepositoriesAsync(node, "Pulled", "Pulling",
-                                                                       repository => repository.PullAsync()));
+        AddSyncItems(menu, new[] { node }, "Fetch" + scope, "Pull" + scope, "Push" + scope);
         menu.Items.Add(new Separator());
 
         if (node.IsGroup)
@@ -454,6 +477,51 @@ public partial class MainWindow
             AddMenuItem(menu, "Repository settings…", () => RepositorySettingsAsync(node.Path));
         AddMenuItem(menu, node.IsGroup ? "Remove group" : "Remove from list",
                     () => node.IsGroup ? RemoveGroupAsync(node) : RemoveRepositoryAsync(node));
+    }
+
+    // Several repositories or groups picked with Ctrl or Shift: the same action on every repository in them
+    private void FillSelectionMenu(ContextMenu menu, List<RepositoryNode> selected)
+    {
+        string what = Count(Repositories(selected).Count);
+        AddSyncItems(menu, selected, "Fetch " + what, "Pull " + what, "Push " + what);
+        menu.Items.Add(new Separator());
+        List<RepositoryNode> listed = selected.Where(node => node.Path != null).ToList();
+        if (listed.Count > 0)
+            AddMenuItem(menu, "Remove " + Count(listed.Count) + " from the list…",
+                        () => RemoveRepositoriesAsync(listed));
+    }
+
+    // Pull and push say how many need it, and push leaves out those with nothing to send
+    private void AddSyncItems(ContextMenu menu, IReadOnlyList<RepositoryNode> nodes, string fetch, string pull,
+                              string push)
+    {
+        List<string> paths = Repositories(nodes);
+        int behind = paths.Count(path => SummaryOf(path)?.Behind > 0);
+        AddMenuItem(menu, fetch, () => RunOnRepositoriesAsync(paths, "Fetched", "Fetching",
+                                                              repository => repository.FetchAsync()));
+        AddMenuItem(menu, pull + (paths.Count > 1 && behind > 0 ? "  (" + behind + " behind)" : string.Empty),
+                    () => RunOnRepositoriesAsync(paths, "Pulled", "Pulling", repository => repository.PullAsync()));
+        List<string> pushable = paths.Where(path => SummaryOf(path) is { Ahead: > 0, Upstream: not null }).ToList();
+        if (pushable.Count > 0)
+            AddMenuItem(menu, paths.Count > 1 ? "Push the " + Count(pushable.Count) + " with commits to push" : push,
+                        () => RunOnRepositoriesAsync(pushable, "Pushed", "Pushing",
+                                                     repository => repository.PushAsync()));
+    }
+
+    private static string Count(int repositories)
+    {
+        return repositories + (repositories == 1 ? " repository" : " repositories");
+    }
+
+    private static List<string> Repositories(IEnumerable<RepositoryNode> nodes)
+    {
+        return nodes.SelectMany(node => RepositoryLayout.AllRepositories(node.Source))
+            .Distinct(RepositoryLayout.PathComparer).ToList();
+    }
+
+    private RepositorySummary? SummaryOf(string path)
+    {
+        return _summaries.GetValueOrDefault(RepositoryLayout.Normalize(path));
     }
 
     // Menus and buttons treat _ as an Alt shortcut marker (so 0_Engine showed as 0Engine); doubling it shows it
@@ -735,16 +803,16 @@ public partial class MainWindow
 
     // Group actions
 
-    private async Task RunOnRepositoriesAsync(RepositoryNode node, string doneVerb, string busyVerb,
+    private async Task RunOnRepositoriesAsync(IEnumerable<string> repositories, string doneVerb, string busyVerb,
                                               Func<GitRepository, Task<GitResult>> action)
     {
         if (_busy)
             return;
 
-        List<string> paths = RepositoryLayout.AllRepositories(node.Source).Where(Directory.Exists).ToList();
+        List<string> paths = repositories.Where(Directory.Exists).ToList();
         if (paths.Count == 0)
         {
-            SetStatus("No repositories to update in " + node.Name + ".", false);
+            SetStatus("No repositories to update there.", false);
             return;
         }
 

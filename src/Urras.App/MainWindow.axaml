@@ -479,7 +479,8 @@ Esc clears it" />
         </WrapPanel>
         <Panel>
           <!-- Room on the right for the scroll bar, so it never covers a row -->
-          <TreeView x:Name="RepositoryTree" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="0,0,14,0">
+          <TreeView x:Name="RepositoryTree" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="0,0,14,0"
+                    SelectionMode="Multiple">
             <TreeView.Styles>
               <Style Selector="TreeViewItem">
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
