@@ -41,11 +41,17 @@ public sealed class RepositorySummary
     public int Conflicts { get; init; }
     public IReadOnlyList<string> Remotes { get; init; } = Array.Empty<string>();
 
+    // Set when this is another repository's submodule, which normally sits at a pinned commit, not on a branch
+    public SubmoduleParent? Submodule { get; init; }
+
     public RepositoryNeeds Needs =>
         State == RepositoryState.Missing ? RepositoryNeeds.Missing
         : (Ahead > 0 ? RepositoryNeeds.Push : 0) | (Behind > 0 ? RepositoryNeeds.Pull : 0) |
           (Changes > Conflicts ? RepositoryNeeds.Changes : 0) | (Conflicts > 0 ? RepositoryNeeds.Conflicts : 0) |
-          (State != RepositoryState.Published ? RepositoryNeeds.Unpublished : 0);
+          (State != RepositoryState.Published && !PinnedSubmodule ? RepositoryNeeds.Unpublished : 0);
+
+    // A submodule at its parent's commit isn't on a branch, and that's how it should be, not unpublished work
+    public bool PinnedSubmodule => Submodule != null && IsDetached;
 
     // "origin" for an upstream of "origin/main"
     public string? UpstreamRemote
@@ -94,7 +100,8 @@ public sealed class RepositorySummary
             Behind = status.Behind,
             Changes = changes,
             Conflicts = status.Unstaged.Count(change => change.Kind == ChangeKind.Conflicted),
-            Remotes = remotes
+            Remotes = remotes,
+            Submodule = SubmoduleParent.Find(path)
         };
     }
 }

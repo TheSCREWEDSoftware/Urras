@@ -52,6 +52,17 @@ public static class ModuleTests
         }
     }
 
+    public static async Task ReadsASubmodulesBranch()
+    {
+        using TempRepository temp = await TempRepository.CreateAsync();
+        string file = Path.Combine(temp.Path, ".gitmodules");
+        File.WriteAllText(file, "[submodule \"deps/a\"]\n\tpath = deps/a\n\turl = x\n\tbranch = develop\n" +
+                                "[submodule \"b\"]\n\tpath = b\n\tbranch = .\n");
+        Assert.Equal("develop", SubmoduleParent.BranchIn(file, "deps/a"), "its branch = line");
+        Assert.Equal(null, SubmoduleParent.BranchIn(file, "b"), "a dot means the parent's branch");
+        Assert.Equal(null, SubmoduleParent.BranchIn(file, "c"), "not listed");
+    }
+
     public static async Task AddsAndUpdatesSubmodules()
     {
         // Local file URLs are blocked for submodules by default
@@ -75,5 +86,15 @@ public static class ModuleTests
                      "not checked out after deinit");
         Assert.Success(await temp.Repository.UpdateSubmodulesAsync(), "update");
         Assert.True(File.Exists(Path.Combine(temp.Path, "libs", "lib", "lib.txt")), "checked out again");
+
+        // The list tells a submodule from an ordinary repository and names whose it is
+        string module = Path.Combine(temp.Path, "libs", "lib");
+        SubmoduleParent? parent = SubmoduleParent.Find(module);
+        Assert.Equal(Path.GetFileName(temp.Path), parent?.Name, "the parent repository");
+        Assert.Equal("libs/lib", parent?.ModulePath, "where it sits");
+        Assert.True(SubmoduleParent.Find(temp.Path) == null, "the parent itself isn't a submodule");
+        RepositorySummary summary = await RepositorySummary.LoadAsync(module);
+        Assert.True(summary.PinnedSubmodule, "checked out at the recorded commit, so pinned");
+        Assert.True(!summary.Needs.HasFlag(RepositoryNeeds.Unpublished), "a pinned submodule isn't unpublished");
     }
 }
