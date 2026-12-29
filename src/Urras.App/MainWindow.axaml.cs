@@ -34,6 +34,8 @@ public partial class MainWindow : Window
     private RepositoryStatus? _status;
     // What the status bar last said about the branch, so another repository's replaces it but a message doesn't
     private string? _describedStatus;
+    // The repository open when the status bar was last set; a message about another one is out of date
+    private string? _statusRepository;
     private List<BranchInfo> _branches = new List<BranchInfo>();
     private bool _busy;
     private bool _refreshing;
@@ -273,7 +275,8 @@ public partial class MainWindow : Window
             await LoadTemplateAsync();
             UpdateHints();
 
-            if (!_busy && (StatusText.Text == Tr.T("MAIN.READY") || StatusText.Text == _describedStatus))
+            if (!_busy && (StatusText.Text == Tr.T("MAIN.READY") || StatusText.Text == _describedStatus ||
+                           _statusRepository != _repository.Path))
             {
                 _describedStatus = DescribeStatus(status);
                 SetStatus(_describedStatus, false);
@@ -995,6 +998,7 @@ public partial class MainWindow : Window
     {
         StatusText.Text = text;
         StatusText.Foreground = isError ? ErrorBrush : NormalBrush;
+        _statusRepository = _repository?.Path;
         _statusFolder = null;
         StatusText.Cursor = null;
         ToolTip.SetTip(StatusText, null);
