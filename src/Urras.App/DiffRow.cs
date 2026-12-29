@@ -12,6 +12,9 @@ public sealed class DiffRow
     private const int MAX_ROWS = 20000;
     // Spaces shown for a tab; set from Options
     public static int TabWidth { get; set; } = 4;
+
+    // How much of a changed line is marked, from Options
+    public static InlineHighlight Highlight { get; set; } = InlineHighlight.Characters;
     // A blank row before every file's header but the first, so files in one diff stand apart; set from Options
     public static bool FileGap { get; set; } = true;
 
@@ -262,7 +265,7 @@ public sealed class DiffRow
                 continue;
 
             (List<InlineSegment> oldWords, List<InlineSegment> newWords) =
-                IntralineDiff.Compare(row.Left.Text, row.Right.Text);
+                IntralineDiff.Compare(row.Left.Text, row.Right.Text, Highlight);
             words[row.Left] = oldWords;
             words[row.Right] = newWords;
         }

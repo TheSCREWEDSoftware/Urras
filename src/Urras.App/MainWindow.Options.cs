@@ -121,6 +121,7 @@ public partial class MainWindow
         DisplayFormats.Relative = _settings.RelativeDates;
         LiveDate.RefreshAll();
         DiffRow.TabWidth = Math.Clamp(_settings.TabSize, 1, 16);
+        DiffRow.Highlight = _settings.InlineHighlight;
         DiffRow.FileGap = _settings.CombinedFileGap;
         if (Application.Current != null)
         {

@@ -31,6 +31,24 @@ public static class DiffViewTests
         Assert.Equal("int total = 10;", string.Concat(newSegments.Select(segment => segment.Text)), "text kept whole");
     }
 
+    public static void IntralineCanMarkOnlyChangedCharacters()
+    {
+        Assert.Equal("637|519", Changed("SetHomebind(Aloc, 1637);", "SetHomebind(Aloc, 1519);"),
+                     "the shared 1 isn't marked");
+        Assert.Equal("0,Dis|1,En", Changed("#    Default:    0 - (Disabled)", "#    Default:    1 - (Enabled)"),
+                     "the number and the word's start, not everything between");
+        Assert.Equal("count|total", Changed("int count = 10;", "int total = 10;"),
+                     "the lone shared t inside the word is marked with it");
+    }
+
+    private static string Changed(string oldText, string newText)
+    {
+        (List<InlineSegment> oldSegments, List<InlineSegment> newSegments) =
+            IntralineDiff.Compare(oldText, newText, InlineHighlight.Characters);
+        return string.Join(",", oldSegments.Where(segment => segment.Changed).Select(segment => segment.Text)) + "|" +
+               string.Join(",", newSegments.Where(segment => segment.Changed).Select(segment => segment.Text));
+    }
+
     public static void IntralineSkipsUnrelatedLines()
     {
         (List<InlineSegment> oldSegments, List<InlineSegment> newSegments) =

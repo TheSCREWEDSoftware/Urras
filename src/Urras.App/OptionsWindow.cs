@@ -103,6 +103,7 @@ public sealed class OptionsWindow : Window
     private readonly ComboBox _dateFormat;
     private readonly ComboBox _timeFormat;
     private readonly ComboBox _tabSize;
+    private readonly ComboBox _inlineHighlight;
     private readonly CheckBox _jumpToChange;
     private readonly CheckBox _fileGap;
     private readonly CheckBox _relativeDates;
@@ -189,6 +190,8 @@ public sealed class OptionsWindow : Window
                                                                                         : size.ToString()).ToList(),
                          null);
         _tabSize.SelectedIndex = Math.Max(0, Array.IndexOf(TabSizes, settings.TabSize));
+        _inlineHighlight = Combo(new List<string> { "Only the characters that changed", "Whole words" }, null);
+        _inlineHighlight.SelectedIndex = settings.InlineHighlight == InlineHighlight.Words ? 1 : 0;
         _jumpToChange = Check("Scroll to the first change when opening a file's diff", settings.JumpToFirstChange);
         _fileGap = Check("Leave a gap before each file in the Combined view", settings.CombinedFileGap);
         _codeColours = Combo(CodeColourer.Schemes.Select(CodeColourer.Describe).Prepend(FOLLOW_THEME_LABEL).ToList(),
@@ -355,6 +358,7 @@ public sealed class OptionsWindow : Window
         _tracker.Track(APPEARANCE, "Time format", () => Selected(_timeFormat));
         _tracker.Track(APPEARANCE, "How long ago", () => OnOff(_relativeDates));
         _tracker.Track(APPEARANCE, "Tab size", () => Selected(_tabSize));
+        _tracker.Track(APPEARANCE, "Marked in changed lines", () => Selected(_inlineHighlight));
         _tracker.Track(APPEARANCE, "Scroll to the first change", () => OnOff(_jumpToChange));
         _tracker.Track(APPEARANCE, "Gap before each file", () => OnOff(_fileGap));
         _tracker.Track(APPEARANCE, "Code colours", () => _codeColours.SelectedItem as string ?? string.Empty);
@@ -717,7 +721,10 @@ public sealed class OptionsWindow : Window
                          "the other themes' own choices. Fonts are the ones installed on this computer."),
                     Heading("Formatting"), Label("Date format"), _dateFormat, Label("Time format"), _timeFormat,
                     _relativeDates,
-                    Heading("Diffs"), Label("Tab size"), _tabSize,
+                    Heading("Diffs"), Label("Tab size"), _tabSize, Label("Marked in changed lines"),
+                    _inlineHighlight,
+                    Note("In a line that changed, the part that differs from the old line is marked. Whole words " +
+                         "marks every word holding a change; only the characters marks just what differs."),
                     _jumpToChange, _fileGap, Label("Code colours"), _codeColours,
                     Note("Code in diffs is coloured with Visual Studio Code's language grammars. \"" +
                          FOLLOW_THEME_LABEL + "\" uses the theme's colours (or a scheme the theme names); a " +
@@ -998,6 +1005,8 @@ public sealed class OptionsWindow : Window
         _settings.TimeFormat = DisplayFormats.Times[Math.Max(0, _timeFormat.SelectedIndex)];
         _settings.RelativeDates = _relativeDates.IsChecked == true;
         _settings.TabSize = TabSizes[Math.Max(0, _tabSize.SelectedIndex)];
+        _settings.InlineHighlight = _inlineHighlight.SelectedIndex == 1 ? InlineHighlight.Words
+                                                                        : InlineHighlight.Characters;
         _settings.JumpToFirstChange = _jumpToChange.IsChecked == true;
         _settings.CombinedFileGap = _fileGap.IsChecked == true;
         _settings.CodeColours = _codeColours.SelectedIndex > 0 ? CodeColourer.Schemes[_codeColours.SelectedIndex - 1]

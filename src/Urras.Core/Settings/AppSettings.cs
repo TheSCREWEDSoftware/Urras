@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Urras.Core.Git;
 
 namespace Urras.Core.Settings;
 
@@ -168,6 +169,10 @@ public sealed class AppSettings
 
     // Long diff lines wrap instead of scrolling sideways
     public bool WrapDiffLines { get; set; }
+
+    // A changed line marks only the characters that differ, like GitHub Desktop; Words marks whole words
+    [JsonConverter(typeof(JsonStringEnumConverter<InlineHighlight>))]
+    public InlineHighlight InlineHighlight { get; set; } = InlineHighlight.Characters;
 
     [JsonConverter(typeof(JsonStringEnumConverter<FileListMode>))]
     public FileListMode FileListMode { get; set; } = FileListMode.PerFile;
