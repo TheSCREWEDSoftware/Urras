@@ -37,7 +37,9 @@ public static partial class ReleaseNotes
     [GeneratedRegex(@"https://github\.com/[^/\s]+/[^/\s]+/(?:pull|issues)/(?<number>\d+)")]
     private static partial Regex IssueAddress();
 
-    [GeneratedRegex(@"(?<link>https?://\S+)|(?<issue>#\d+)|(?<user>@[A-Za-z0-9-]+)")]
+    // An address stops before closing punctuation; #12 and @name only count on their own, not in "C#1" or an email
+    [GeneratedRegex(@"(?<link>https?://\S+?)(?=[.,;:!?)\]]*(?:\s|$))" +
+                    @"|(?<![\w&])(?<issue>#\d+)\b|(?<![\w.])(?<user>@[A-Za-z0-9-]+)")]
     private static partial Regex Linkable();
 
     public static bool IsMandatory(string body)

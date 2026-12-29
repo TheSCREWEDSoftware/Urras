@@ -57,7 +57,6 @@ public sealed class StatisticsWindow : Window
         Button close = new Button
         {
             Content = Tr.T("MAIN.CLOSE"),
-            IsDefault = true,
             IsCancel = true,
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 12, 0, 0)

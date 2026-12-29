@@ -338,6 +338,7 @@ public partial class MainWindow
     {
         _shownSource = null;
         CommitFilesList.ItemsSource = null;
+        CommitFilesHeader.Text = string.Empty;
         CommitDetails.IsVisible = false;
     }
 
