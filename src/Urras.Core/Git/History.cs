@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 public enum HistorySearch
@@ -24,10 +26,10 @@ public sealed class HistoryFilter
 
     public string Description => Search switch
     {
-        HistorySearch.Message => "Commits whose message contains \"" + Text + "\"",
-        HistorySearch.Author => "Commits by \"" + Text + "\"",
-        HistorySearch.Path => "History of " + Text,
-        _ => "Commits that add or remove \"" + Text + "\""
+        HistorySearch.Message => Tr.T("HISTORY.SEARCH_MESSAGE", ("text", Text)),
+        HistorySearch.Author => Tr.T("HISTORY.SEARCH_AUTHOR", ("text", Text)),
+        HistorySearch.Path => Tr.T("HISTORY.SEARCH_PATH", ("text", Text)),
+        _ => Tr.T("HISTORY.SEARCH_CODE", ("text", Text))
     };
 
     public IEnumerable<string> ToArguments(string repositoryPath)

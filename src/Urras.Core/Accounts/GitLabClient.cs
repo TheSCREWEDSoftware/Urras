@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Accounts;
 
@@ -102,7 +103,7 @@ public sealed class GitLabClient : PlatformClient
         JsonElement item = result.RootElement;
         return new PlatformRepository(Text(item, "path_with_namespace") ?? repository.Name,
                                       Text(item, "http_url_to_repo") ??
-                                          throw new PlatformException("GitLab didn't say where the project is."),
+                                          throw new PlatformException(Tr.T("PLATFORM.GITLAB_NO_PROJECT")),
                                       Text(item, "description"), Text(item, "visibility") != "public", false);
     }
 

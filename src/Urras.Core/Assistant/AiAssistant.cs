@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Urras.Core.Commands;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Assistant;
 
@@ -43,7 +44,7 @@ public sealed class AiAssistant
             AssistantKind.OpenAiCompatible => await OpenAiAsync(instructions, request, cancellation),
             AssistantKind.Anthropic => await AnthropicAsync(instructions, request, cancellation),
             AssistantKind.CommandLine => await CommandLineAsync(instructions, request, cancellation),
-            _ => throw new AssistantException("Choose an AI service in Options first.")
+            _ => throw new AssistantException(Tr.T("ASSISTANT.CHOOSE_SERVICE"))
         };
         return answer.Trim();
     }
@@ -96,7 +97,7 @@ public sealed class AiAssistant
                                                CancellationToken cancellation)
     {
         if (string.IsNullOrWhiteSpace(_settings.Model))
-            throw new AssistantException("Enter the model to use in Options.");
+            throw new AssistantException(Tr.T("ASSISTANT.ENTER_MODEL"));
 
         using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, url)
         {
@@ -108,14 +109,14 @@ public sealed class AiAssistant
             using HttpResponseMessage response = await _http.SendAsync(request, cancellation);
             string text = await response.Content.ReadAsStringAsync(cancellation);
             if (!response.IsSuccessStatusCode)
-                throw new AssistantException("The AI service answered " + (int)response.StatusCode + ": " +
-                                             FirstLine(text));
+                throw new AssistantException(Tr.T("ASSISTANT.SERVICE_ANSWERED", ("status", (int)response.StatusCode),
+                                                  ("text", FirstLine(text))));
             return JsonDocument.Parse(text);
         }
         catch (Exception exception) when (exception is HttpRequestException or JsonException or
                                               KeyNotFoundException or InvalidOperationException)
         {
-            throw new AssistantException("Couldn't get an answer from the AI service: " + exception.Message);
+            throw new AssistantException(Tr.T("ASSISTANT.NO_ANSWER", ("error", exception.Message)));
         }
     }
 
@@ -123,7 +124,7 @@ public sealed class AiAssistant
     {
         List<string> parts = CustomCommand.Split(_settings.Command);
         if (parts.Count == 0)
-            throw new AssistantException("Enter the command to run in Options, such as: claude -p");
+            throw new AssistantException(Tr.T("ASSISTANT.ENTER_COMMAND"));
 
         ProcessStartInfo start = new ProcessStartInfo(parts[0])
         {
@@ -147,12 +148,14 @@ public sealed class AiAssistant
             Task<string> error = process.StandardError.ReadToEndAsync(cancellation);
             await process.WaitForExitAsync(cancellation);
             if (process.ExitCode != 0)
-                throw new AssistantException(parts[0] + " failed: " + FirstLine(await error));
+                throw new AssistantException(Tr.T("ASSISTANT.COMMAND_FAILED", ("program", parts[0]),
+                                                  ("error", FirstLine(await error))));
             return await output;
         }
         catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
         {
-            throw new AssistantException("Couldn't start " + parts[0] + ": " + exception.Message);
+            throw new AssistantException(Tr.T("ASSISTANT.COULDNT_START", ("program", parts[0]),
+                                              ("error", exception.Message)));
         }
     }
 

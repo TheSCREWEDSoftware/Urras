@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 // Interactive rebase: rewrite the commits after a base commit
@@ -39,7 +41,7 @@ public partial class GitRepository
         RemoveOldRebaseFolders(temp);
         string folder = System.IO.Path.Combine(temp, "urras-rebase-" + Guid.NewGuid().ToString("N"));
         if (folder.IndexOfAny(SHELL_SPECIAL) >= 0)
-            return new GitResult(-1, string.Empty, "The temporary folder can't be passed to git safely: " + folder);
+            return new GitResult(-1, string.Empty, Tr.T("REBASE.UNSAFE_FOLDER", ("folder", folder)));
 
         if (OperatingSystem.IsWindows())
             Directory.CreateDirectory(folder);

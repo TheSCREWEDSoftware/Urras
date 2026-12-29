@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 public sealed partial class GitRepository
@@ -39,13 +41,13 @@ public sealed partial class GitRepository
     {
         string? parent = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(targetFolder));
         if (parent == null)
-            return new GitResult(-1, string.Empty, "Invalid target folder: " + targetFolder);
+            return new GitResult(-1, string.Empty, Tr.T("GIT.INVALID_FOLDER", ("folder", targetFolder)));
 
         // A URL or branch starting with - would be read as an option (such as --upload-pack, which runs a program)
         if (url.TrimStart().StartsWith('-'))
-            return new GitResult(-1, string.Empty, "That doesn't look like a repository address: " + url);
+            return new GitResult(-1, string.Empty, Tr.T("GIT.NOT_ADDRESS", ("address", url)));
         if (branch?.StartsWith('-') == true)
-            return new GitResult(-1, string.Empty, "That doesn't look like a branch name: " + branch);
+            return new GitResult(-1, string.Empty, Tr.T("GIT.NOT_BRANCH", ("branch", branch)));
 
         Directory.CreateDirectory(parent);
         List<string> arguments = new List<string> { "clone", "--progress" };
@@ -423,9 +425,9 @@ public sealed partial class GitRepository
     {
         RepositoryStatus status = await GetStatusAsync();
         if (status.IsDetached)
-            return new GitResult(-1, string.Empty, "Cannot push: no branch is checked out.");
+            return new GitResult(-1, string.Empty, Tr.T("GIT.PUSH_NO_BRANCH"));
         if (force && status.Upstream == null)
-            return new GitResult(-1, string.Empty, "Cannot force push: this branch isn't published yet.");
+            return new GitResult(-1, string.Empty, Tr.T("GIT.FORCE_PUSH_UNPUBLISHED"));
         if (force)
             return await RunWithProgress(progress, "push", "--force-with-lease");
         if (status.Upstream != null)
@@ -434,7 +436,7 @@ public sealed partial class GitRepository
         List<string> remotes = await GetRemotesAsync();
         if (remotes.Count == 0)
             return new GitResult(-1, string.Empty,
-                                 "Cannot push: this repository has no remote yet. Publish repository puts it online.");
+                                 Tr.T("GIT.PUSH_NO_REMOTE"));
 
         string remote = remotes.Contains("origin") ? "origin" : remotes[0];
         return await RunWithProgress(progress, "push", "--set-upstream", remote, status.Branch!);
@@ -445,7 +447,7 @@ public sealed partial class GitRepository
     {
         RepositoryStatus status = await GetStatusAsync();
         if (status.IsDetached)
-            return new GitResult(-1, string.Empty, "Cannot push: no branch is checked out.");
+            return new GitResult(-1, string.Empty, Tr.T("GIT.PUSH_NO_BRANCH"));
         return RefNames.Refuse(remote) is { } refused
             ? refused
             : await RunWithProgress(progress, "push", "--set-upstream", remote, status.Branch!);

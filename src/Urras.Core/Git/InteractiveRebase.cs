@@ -1,4 +1,5 @@
 using System.Text;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Git;
 
@@ -35,11 +36,11 @@ public static class RebaseTodo
     {
         List<RebaseStep> kept = steps.Where(step => step.Action != RebaseAction.Drop).ToList();
         if (kept.Count == 0)
-            return "Every commit would be dropped. Keep at least one, or reset the branch instead.";
+            return Tr.T("REBASE.ALL_DROPPED");
         if (kept[0].JoinsPrevious)
-            return "The first kept commit can't be squashed or fixed up: there is no commit before it to join.";
+            return Tr.T("REBASE.FIRST_SQUASHED");
         if (steps.Any(step => step.Action == RebaseAction.Reword && string.IsNullOrWhiteSpace(step.Message)))
-            return "Write a new message for every commit marked Reword.";
+            return Tr.T("REBASE.REWORD_MESSAGES");
         return null;
     }
 

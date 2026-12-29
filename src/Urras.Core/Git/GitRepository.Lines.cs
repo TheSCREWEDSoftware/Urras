@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 // Staging, unstaging and discarding single lines and hunks
@@ -28,7 +30,7 @@ public partial class GitRepository
     private async Task<GitResult> ApplyAsync(string? patch, params string[] options)
     {
         if (patch == null)
-            return new GitResult(1, string.Empty, "Select changed lines (+ or -) first.");
+            return new GitResult(1, string.Empty, Tr.T("LINES.SELECT_FIRST"));
 
         // --recount lets git count the lines of each hunk itself
         List<string> arguments = Arguments("apply", "--recount", "--whitespace=nowarn");

@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 // Tags, stashes, revert, cherry-pick, merge, rebase and conflict handling
@@ -284,7 +286,7 @@ public sealed partial class GitRepository
 
     private static GitResult NoRemote()
     {
-        return new GitResult(-1, string.Empty, "This repository has no remote.");
+        return new GitResult(-1, string.Empty, Tr.T("GIT.NO_REMOTE"));
     }
 
     private Task<GitResult> RunWithoutEditor(params string[] arguments)

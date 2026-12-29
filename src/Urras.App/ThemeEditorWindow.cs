@@ -125,7 +125,7 @@ public sealed class ThemeEditorWindow : Window
         _rows[colour.Key] = (value, swatch);
 
         StackPanel names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(new TextBlock { Text = colour.Description, TextWrapping = TextWrapping.Wrap });
+        names.Children.Add(new TextBlock { Text = colour.Text, TextWrapping = TextWrapping.Wrap });
         names.Children.Add(new TextBlock { Text = colour.Key, FontSize = 11, Foreground = ThemeBrushes.MutedText });
 
         DockPanel row = new DockPanel();

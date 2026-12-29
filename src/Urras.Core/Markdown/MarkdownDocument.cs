@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Markdown;
 
@@ -231,8 +232,8 @@ public static partial class MarkdownDocument
     private static string TaskBox(string text)
     {
         if (text.StartsWith("[x] ", StringComparison.OrdinalIgnoreCase))
-            return "[done] " + text[4..];
-        return text.StartsWith("[ ] ") ? "[to do] " + text[4..] : text;
+            return Tr.T("PREVIEW.DONE", ("text", text[4..]));
+        return text.StartsWith("[ ] ") ? Tr.T("PREVIEW.TO_DO", ("text", text[4..])) : text;
     }
 
     private static int ReadTable(string[] lines, int start, List<MarkdownBlock> blocks)

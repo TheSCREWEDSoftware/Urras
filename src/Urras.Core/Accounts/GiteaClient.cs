@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Accounts;
 
@@ -102,7 +103,7 @@ public sealed class GiteaClient : PlatformClient
         });
         JsonElement item = result.RootElement;
         return new PlatformRepository(Text(item, "full_name") ?? repository.Name, Text(item, "clone_url") ??
-                                          throw new PlatformException("Gitea didn't say where the repository is."),
+                                          throw new PlatformException(Tr.T("PLATFORM.GITEA_NO_REPOSITORY")),
                                       Text(item, "description"), Flag(item, "private"), false);
     }
 

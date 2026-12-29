@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 // How far a reset goes: keep the changes staged, keep them unstaged, or throw them away
@@ -52,7 +54,7 @@ public sealed partial class GitRepository
             return refused;
         GitResult valid = await Run("check-ref-format", "--branch", newName);
         if (!valid.Success)
-            return new GitResult(-1, string.Empty, "\"" + newName + "\" can't be a branch name.");
+            return new GitResult(-1, string.Empty, Tr.T("GIT.CANT_BE_BRANCH", ("name", newName)));
 
         string? upstream = (await Run("rev-parse", "--abbrev-ref", oldName + "@{upstream}")).Output.Trim();
         GitResult renamed = await Run("branch", "-m", oldName, newName);
@@ -85,7 +87,8 @@ public sealed partial class GitRepository
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return new GitResult(-1, string.Empty, "Couldn't write " + GITIGNORE + ": " + exception.Message);
+            return new GitResult(-1, string.Empty,
+                                 Tr.T("GIT.COULDNT_WRITE", ("file", GITIGNORE), ("error", exception.Message)));
         }
     }
 
@@ -118,7 +121,7 @@ public sealed partial class GitRepository
     public Task<GitResult> AddRemoteAsync(string name, string url)
     {
         return RefNames.Refuse(name) != null || url.TrimStart().StartsWith('-')
-            ? Task.FromResult(new GitResult(-1, string.Empty, "That isn't a usable remote name or address."))
+            ? Task.FromResult(new GitResult(-1, string.Empty, Tr.T("GIT.NOT_USABLE_REMOTE")))
             : Run("remote", "add", "--", name, url.Trim());
     }
 
@@ -131,7 +134,7 @@ public sealed partial class GitRepository
     public Task<GitResult> SetRemoteUrlAsync(string name, string url)
     {
         return url.TrimStart().StartsWith('-')
-            ? Task.FromResult(new GitResult(-1, string.Empty, "That isn't a usable address: " + url))
+            ? Task.FromResult(new GitResult(-1, string.Empty, Tr.T("GIT.NOT_USABLE_ADDRESS", ("address", url))))
             : Run("remote", "set-url", "--", name, url.Trim());
     }
 
@@ -196,7 +199,7 @@ public sealed partial class GitRepository
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException
                                               or InvalidOperationException)
         {
-            return new GitResult(-1, string.Empty, "Couldn't save the patch: " + exception.Message);
+            return new GitResult(-1, string.Empty, Tr.T("GIT.COULDNT_SAVE_PATCH", ("error", exception.Message)));
         }
         finally
         {
@@ -270,7 +273,7 @@ public sealed record BranchCleanup(string Name, bool Merged, bool Gone)
 {
     public override string ToString()
     {
-        string why = Merged && Gone ? "merged, gone from the remote" : Merged ? "merged" : "gone from the remote";
+        string why = Merged && Gone ? Tr.T("GIT.MERGED_GONE") : Merged ? Tr.T("GIT.MERGED") : Tr.T("GIT.GONE");
         return Name + "  (" + why + ")";
     }
 }

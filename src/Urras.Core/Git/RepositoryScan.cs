@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Git;
 
@@ -64,7 +65,7 @@ public static class RepositoryScan
         {
             string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             if (home.Length > 0)
-                places.Add(new ScanPlace(home, "Home folder (" + home + ")",
+                places.Add(new ScanPlace(home, Tr.T("MISSING.HOME_FOLDER", ("folder", home)),
                                          Space(home, drive => drive.AvailableFreeSpace),
                                          Space(home, drive => drive.TotalSize)));
         }
@@ -509,9 +510,9 @@ public static class RepositoryScan
     {
         return type switch
         {
-            DriveType.Removable => "Removable Disk",
-            DriveType.Network => "Network Drive",
-            _ => "Local Disk"
+            DriveType.Removable => Tr.T("MISSING.REMOVABLE_DISK"),
+            DriveType.Network => Tr.T("MISSING.NETWORK_DRIVE"),
+            _ => Tr.T("MISSING.LOCAL_DISK")
         };
     }
 

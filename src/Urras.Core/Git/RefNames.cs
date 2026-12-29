@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 public static class RefNames
@@ -6,7 +8,7 @@ public static class RefNames
     public static GitResult? Refuse(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name.TrimStart().StartsWith('-'))
-            return new GitResult(-1, string.Empty, "That isn't a usable name: " + name);
+            return new GitResult(-1, string.Empty, Tr.T("GIT.NOT_USABLE_NAME", ("name", name)));
 
         return null;
     }

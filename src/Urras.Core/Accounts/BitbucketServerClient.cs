@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Accounts;
 
@@ -42,7 +43,7 @@ public sealed class BitbucketServerClient : PlatformClient
     {
         string slug = (await SendTextAsync(HttpMethod.Get, WebUrl + "/plugins/servlet/applinks/whoami", null)).Trim();
         if (slug.Length == 0)
-            throw new PlatformException("The token was refused; it may have expired or been revoked.");
+            throw new PlatformException(Tr.T("PLATFORM.TOKEN_REFUSED"));
         return slug;
     }
 

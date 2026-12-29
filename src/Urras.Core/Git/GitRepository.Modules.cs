@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 public enum SubmoduleState
@@ -12,10 +14,10 @@ public sealed record SubmoduleInfo(string Path, string Commit, SubmoduleState St
 {
     public string StateText => State switch
     {
-        SubmoduleState.NotInitialized => "not checked out",
-        SubmoduleState.DifferentCommit => "at a different commit than recorded",
-        SubmoduleState.Conflicted => "conflicted",
-        _ => "up to date"
+        SubmoduleState.NotInitialized => Tr.T("MODULES.NOT_CHECKED_OUT"),
+        SubmoduleState.DifferentCommit => Tr.T("MODULES.DIFFERENT_COMMIT"),
+        SubmoduleState.Conflicted => Tr.T("MODULES.CONFLICTED"),
+        _ => Tr.T("MODULES.UP_TO_DATE")
     };
 
     public override string ToString()
@@ -29,9 +31,11 @@ public sealed record WorktreeInfo(string Path, string? Head, string? Branch, boo
 {
     public override string ToString()
     {
-        string where = Branch ?? (Head == null ? "bare" : "detached at " + Hashes.Short(Head));
-        return Path + "  ·  " + where + (IsMain ? "  ·  main" : string.Empty)
-               + (IsLocked ? "  ·  locked" : string.Empty) + (IsPrunable ? "  ·  missing" : string.Empty);
+        string where = Branch ?? (Head == null ? Tr.T("WORKTREES.BARE")
+                                               : Tr.T("WORKTREES.DETACHED_AT", ("commit", Hashes.Short(Head))));
+        return Path + "  ·  " + where + (IsMain ? "  ·  " + Tr.T("WORKTREES.MAIN") : string.Empty)
+               + (IsLocked ? "  ·  " + Tr.T("WORKTREES.LOCKED") : string.Empty)
+               + (IsPrunable ? "  ·  " + Tr.T("WORKTREES.MISSING") : string.Empty);
     }
 }
 

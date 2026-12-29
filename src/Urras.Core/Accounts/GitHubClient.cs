@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Accounts;
 
@@ -110,7 +111,7 @@ public sealed class GitHubClient : PlatformClient
         });
         JsonElement item = result.RootElement;
         return new PlatformRepository(Text(item, "full_name") ?? repository.Name, Text(item, "clone_url") ??
-                                          throw new PlatformException("GitHub didn't say where the repository is."),
+                                          throw new PlatformException(Tr.T("PLATFORM.GITHUB_NO_REPOSITORY")),
                                       Text(item, "description"), Flag(item, "private"), false);
     }
 
@@ -122,8 +123,8 @@ public sealed class GitHubClient : PlatformClient
                                                     new Dictionary<string, object>());
         JsonElement item = result.RootElement;
         PlatformRepository fork = new PlatformRepository(
-            Text(item, "full_name") ?? throw new PlatformException("GitHub didn't say where the fork is."),
-            Text(item, "clone_url") ?? throw new PlatformException("GitHub didn't say where the fork is."),
+            Text(item, "full_name") ?? throw new PlatformException(Tr.T("PLATFORM.GITHUB_NO_FORK")),
+            Text(item, "clone_url") ?? throw new PlatformException(Tr.T("PLATFORM.GITHUB_NO_FORK")),
             Text(item, "description"), Flag(item, "private"), true);
         for (int attempt = 0; attempt < FORK_WAITS; attempt++)
         {

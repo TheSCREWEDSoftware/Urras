@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Accounts;
 
@@ -21,8 +22,9 @@ public sealed record PlatformPullRequest(int Number, string Title, string Author
 {
     public override string ToString()
     {
-        return "#" + Number + "  " + Title + (IsDraft ? "  (draft)" : string.Empty) + "  ·  " + Author + "  ·  " +
-               SourceBranch + " into " + TargetBranch;
+        return Tr.T("PLATFORM.PULL_LINE", ("number", Number), ("title", Title),
+                    ("draft", IsDraft ? "  " + Tr.T("PLATFORM.DRAFT") : string.Empty), ("author", Author),
+                    ("source", SourceBranch), ("target", TargetBranch));
     }
 }
 
@@ -126,13 +128,13 @@ public abstract class PlatformClient
     // Makes an empty repository and returns it, with the address to push to
     public virtual Task<PlatformRepository> CreateRepositoryAsync(NewRemoteRepository repository)
     {
-        throw new PlatformException("Urras can't make repositories on " + PlatformName + " yet.");
+        throw new PlatformException(Tr.T("PLATFORM.CANT_MAKE_REPOSITORIES", ("platform", PlatformName)));
     }
 
     // A fork of someone else's repository on the signed-in account, with the address to push to
     public virtual Task<PlatformRepository> ForkAsync(string owner, string repository)
     {
-        throw new PlatformException("Urras can't make forks on " + PlatformName + " yet.");
+        throw new PlatformException(Tr.T("PLATFORM.CANT_MAKE_FORKS", ("platform", PlatformName)));
     }
 
     // The website, from the API address
@@ -159,7 +161,7 @@ public abstract class PlatformClient
         if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? target) ||
             (!string.Equals(target.Host, Host, StringComparison.OrdinalIgnoreCase) &&
              !string.Equals(target.Host, new Uri(WebUrl).Host, StringComparison.OrdinalIgnoreCase)))
-            throw new PlatformException("Refused to send the token to " + url);
+            throw new PlatformException(Tr.T("PLATFORM.REFUSED_TOKEN_TO", ("address", url)));
 
         using HttpRequestMessage request = new HttpRequestMessage(method, url);
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("Urras", "0.1"));
@@ -174,7 +176,7 @@ public abstract class PlatformClient
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
-            throw new PlatformException("Couldn't reach " + Host + ": " + exception.Message);
+            throw new PlatformException(Tr.T("PLATFORM.COULDNT_REACH", ("host", Host), ("error", exception.Message)));
         }
 
         using (response)
@@ -184,13 +186,14 @@ public abstract class PlatformClient
                 return text;
 
             if (response.StatusCode == HttpStatusCode.Unauthorized)
-                throw new PlatformException("The token was refused; it may have expired or been revoked.", true);
+                throw new PlatformException(Tr.T("PLATFORM.TOKEN_REFUSED"), true);
 
             throw new PlatformException(response.StatusCode switch
             {
-                HttpStatusCode.Forbidden => PlatformName + " refused the request (rate limit or missing permission).",
+                HttpStatusCode.Forbidden => Tr.T("PLATFORM.REFUSED_REQUEST", ("platform", PlatformName)),
                 HttpStatusCode.NotFound => "Not found.",
-                _ => PlatformName + " answered " + (int)response.StatusCode + ErrorDetail(text) + "."
+                _ => Tr.T("PLATFORM.ANSWERED", ("platform", PlatformName), ("status", (int)response.StatusCode),
+                          ("text", ErrorDetail(text)))
             });
         }
     }
@@ -241,7 +244,7 @@ public abstract class PlatformClient
         catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException or
                                               JsonException or FormatException or IndexOutOfRangeException)
         {
-            throw new PlatformException("The platform's answer wasn't what Urras expected: " + exception.Message);
+            throw new PlatformException(Tr.T("PLATFORM.UNEXPECTED_ANSWER", ("error", exception.Message)));
         }
     }
 

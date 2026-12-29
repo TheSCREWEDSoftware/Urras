@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 public enum ChangeKind
@@ -40,25 +42,26 @@ public sealed class FileChange
 
     public string KindName => Kind switch
     {
-        ChangeKind.Modified => "Modified",
-        ChangeKind.TypeChanged => "Type changed",
-        ChangeKind.Added => "Added",
-        ChangeKind.Deleted => "Deleted",
-        ChangeKind.Renamed => "Renamed",
-        ChangeKind.Copied => "Copied",
-        ChangeKind.Untracked => "Untracked",
-        ChangeKind.Conflicted => "Conflicted",
-        _ => "Unchanged"
+        ChangeKind.Modified => Tr.T("CHANGE.MODIFIED"),
+        ChangeKind.TypeChanged => Tr.T("CHANGE.TYPE_CHANGED"),
+        ChangeKind.Added => Tr.T("CHANGE.ADDED"),
+        ChangeKind.Deleted => Tr.T("CHANGE.DELETED"),
+        ChangeKind.Renamed => Tr.T("CHANGE.RENAMED"),
+        ChangeKind.Copied => Tr.T("CHANGE.COPIED"),
+        ChangeKind.Untracked => Tr.T("CHANGE.UNTRACKED"),
+        ChangeKind.Conflicted => Tr.T("CHANGE.CONFLICTED"),
+        _ => Tr.T("CHANGE.UNCHANGED")
     };
 
     // Shown when hovering the change icon
     public string KindDescription => Kind switch
     {
-        ChangeKind.Added => "New",
-        ChangeKind.Untracked => "New (not tracked yet)",
-        ChangeKind.TypeChanged => "Type changed (for example a file became a link)",
-        ChangeKind.Renamed or ChangeKind.Copied when OriginalPath != null => KindName + " from " + OriginalPath,
-        ChangeKind.Conflicted => "Conflicted (resolve before continuing)",
+        ChangeKind.Added => Tr.T("CHANGE.NEW"),
+        ChangeKind.Untracked => Tr.T("CHANGE.NEW_UNTRACKED"),
+        ChangeKind.TypeChanged => Tr.T("CHANGE.TYPE_CHANGED_LONG"),
+        ChangeKind.Renamed or ChangeKind.Copied when OriginalPath != null => Tr.T("CHANGE.FROM", ("kind", KindName),
+                                                                                  ("path", OriginalPath)),
+        ChangeKind.Conflicted => Tr.T("CHANGE.CONFLICTED_LONG"),
         _ => KindName
     };
 
@@ -119,11 +122,11 @@ public sealed class CommitInfo
     // The repository has no remote at all, so the mark says "Local only" instead
     public bool IsLocalOnly { get; set; }
 
-    public string UnpushedText => IsLocalOnly ? "Local only" : "Not pushed";
+    public string UnpushedText => IsLocalOnly ? Tr.T("HISTORY.LOCAL_ONLY") : Tr.T("HISTORY.NOT_PUSHED");
 
     public string UnpushedTip => IsLocalOnly
-        ? "Local only: this repository has no remote yet; Publish repository puts it online"
-        : "Not pushed: on this branch but not on the remote yet; Push sends it";
+        ? Tr.T("HISTORY.LOCAL_ONLY_TIP")
+        : Tr.T("HISTORY.NOT_PUSHED_TIP");
 
     // Branches and tags pointing at this commit, such as "HEAD -> main, tag: v0.1.0, origin/main"
     public string Refs { get; init; } = string.Empty;
@@ -145,7 +148,8 @@ public sealed class CommitInfo
                                      committer.Name != Author;
 
     // "committed by GitHub"
-    public string CommitterText => HasOtherCommitter ? "committed by " + Committer!.Name : string.Empty;
+    public string CommitterText => HasOtherCommitter ? Tr.T("HISTORY.COMMITTED_BY",
+                                                            ("committer", Committer!.Name)) : string.Empty;
 
     // The parent commits, short and full, for the links in the commit's details
     public IReadOnlyList<ParentLink> ParentLinks => Parents.Select(parent => new ParentLink(parent)).ToList();
@@ -170,9 +174,8 @@ public sealed class CommitInfo
 
     // Everyone by name and address, author first
     public string PeopleTip => CoAuthors.Count == 0
-        ? "Open their profile, or this commit when the profile isn't known"
-        : "Authored by " + People[0] + "\n\nCo-authored by\n" + string.Join("\n", CoAuthors) +
-          "\n\nClick to open the author's profile";
+        ? Tr.T("HISTORY.PROFILE_TIP")
+        : Tr.T("HISTORY.AUTHORED_BY", ("author", People[0]), ("coAuthors", string.Join("\n", CoAuthors)));
 
     // Full hashes of the parent commits: none for the first commit, two or more for a merge
     public IReadOnlyList<string> Parents { get; init; } = Array.Empty<string>();
@@ -244,7 +247,7 @@ public sealed record RefBadge(string Name, RefKind Kind)
             if (part.StartsWith("HEAD -> ", StringComparison.Ordinal))
                 badges.Add(new RefBadge(Short(part["HEAD -> ".Length..]), RefKind.Head));
             else if (part == "HEAD")
-                badges.Add(new RefBadge("HEAD (detached)", RefKind.Head));
+                badges.Add(new RefBadge(Tr.T("HISTORY.HEAD_DETACHED"), RefKind.Head));
             else if (part.StartsWith("tag: ", StringComparison.Ordinal))
                 badges.Add(new RefBadge(Short(part["tag: ".Length..]), RefKind.Tag));
             else if (part.StartsWith("stash@{", StringComparison.Ordinal))

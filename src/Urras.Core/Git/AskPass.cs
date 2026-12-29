@@ -1,6 +1,7 @@
 using System.IO.Pipes;
 using System.Security.Cryptography;
 using System.Text;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Git;
 
@@ -35,7 +36,7 @@ public static class AskPass
         token ??= System.Environment.GetEnvironmentVariable(TOKEN_VARIABLE);
         if (string.IsNullOrEmpty(pipe) || string.IsNullOrEmpty(token))
         {
-            report?.Invoke("No Urras to ask: the pipe or token variable is missing.");
+            report?.Invoke(Tr.T("ASK_PASS.NO_URRAS"));
             return NOT_ANSWERED;
         }
 
@@ -51,7 +52,7 @@ public static class AskPass
             writer.Flush();
             if (!reader.ReadBoolean())
             {
-                report?.Invoke("Cancelled in Urras.");
+                report?.Invoke(Tr.T("ASK_PASS.CANCELLED"));
                 return NOT_ANSWERED;
             }
 

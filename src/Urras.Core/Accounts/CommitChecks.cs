@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Accounts;
 
 public enum CheckState
@@ -22,10 +24,11 @@ public sealed record CommitChecks(int Passed, int Failed, int Running, int Skipp
     // "12 checks passed", "2 of 12 checks failed", "3 of 12 checks running"
     public string Summary => State switch
     {
-        CheckState.Failed => Failed + " of " + Total + Checks(Total) + " failed",
-        CheckState.Running => Running + " of " + Total + Checks(Total) + " running",
-        CheckState.Passed => Passed + Checks(Passed) + " passed" + (Skipped > 0 ? ", " + Skipped + " skipped" : ""),
-        _ => Total + Checks(Total) + " skipped"
+        CheckState.Failed => Tr.Count("CHECKS.FAILED", Total, ("failed", Failed)),
+        CheckState.Running => Tr.Count("CHECKS.RUNNING", Total, ("running", Running)),
+        CheckState.Passed => Tr.Count("CHECKS.PASSED", Passed) +
+                             (Skipped > 0 ? Tr.T("CHECKS.AND_SKIPPED", ("skipped", Skipped)) : string.Empty),
+        _ => Tr.Count("CHECKS.SKIPPED", Total)
     };
 
     // Adds up the checks; null when there are none, so commits without CI show nothing
@@ -38,10 +41,5 @@ public sealed record CommitChecks(int Passed, int Failed, int Running, int Skipp
                                 all.Count(state => state == CheckState.Failed),
                                 all.Count(state => state == CheckState.Running),
                                 all.Count(state => state == CheckState.Skipped), webUrl);
-    }
-
-    private static string Checks(int count)
-    {
-        return count == 1 ? " check" : " checks";
     }
 }

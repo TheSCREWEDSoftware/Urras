@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 // Which branches the branch box offers; the rest stay a search away (Quick Launch, All branches…)
@@ -41,7 +43,8 @@ public static class BranchLists
                                                                       text, StringComparison.OrdinalIgnoreCase)),
                                                    dates);
             return matches.Count == 0 ? new List<BranchSection>()
-                                      : new List<BranchSection> { new BranchSection("Matching branches", matches) };
+                                      : new List<BranchSection> { new BranchSection(Tr.T("BRANCH_PICKER.MATCHING"),
+                                                                                    matches) };
         }
 
         List<BranchInfo> offered = ForPicker(branches);
@@ -49,19 +52,19 @@ public static class BranchLists
         BranchInfo? main = offered.FirstOrDefault(branch => !branch.IsRemote && branch.Name == defaultBranch) ??
                            offered.FirstOrDefault(branch => branch.IsRemote && LocalName(branch.Name) == defaultBranch);
         if (main != null)
-            sections.Add(new BranchSection("Default branch", new List<BranchInfo> { main }));
+            sections.Add(new BranchSection(Tr.T("BRANCH_PICKER.DEFAULT_BRANCH"), new List<BranchInfo> { main }));
 
         List<BranchInfo> recentBranches = recent.Select(name => offered.FirstOrDefault(branch => !branch.IsRemote &&
                                                                                            branch.Name == name))
                                                 .OfType<BranchInfo>().Where(branch => branch != main)
                                                 .Distinct().Take(RECENT_COUNT).ToList();
         if (recentBranches.Count > 0)
-            sections.Add(new BranchSection("Recent branches", recentBranches));
+            sections.Add(new BranchSection(Tr.T("BRANCH_PICKER.RECENT"), recentBranches));
 
         List<BranchInfo> others = NewestFirst(offered.Where(branch => branch != main &&
                                                                      !recentBranches.Contains(branch)), dates);
         if (others.Count > 0)
-            sections.Add(new BranchSection("Other branches", others));
+            sections.Add(new BranchSection(Tr.T("BRANCH_PICKER.OTHER"), others));
         return sections;
     }
 

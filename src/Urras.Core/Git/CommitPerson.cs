@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Git;
 
@@ -43,7 +44,7 @@ public sealed partial record CommitPerson(string Name, string Email)
             0 => string.Empty,
             1 => people[0].Name,
             2 => people[0].Name + ", " + people[1].Name,
-            _ => people.Count + " people"
+            _ => Tr.Count("HISTORY.PEOPLE", people.Count)
         };
     }
 

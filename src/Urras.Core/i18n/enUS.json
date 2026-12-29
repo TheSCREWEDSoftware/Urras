@@ -336,7 +336,11 @@
     "REMOVE": "Remove worktree",
     "REMOVE_QUESTION": "Remove {{folder}}? Its folder is deleted; the branch is kept. Uncommitted changes there are lost.",
     "REMOVING": "Removing worktree…",
-    "REMOVED": "Removed {{folder}}."
+    "REMOVED": "Removed {{folder}}.",
+    "BARE": "bare",
+    "DETACHED_AT": "detached at {{commit}}",
+    "MAIN": "main",
+    "LOCKED": "locked"
   },
   "BRANCH_PICKER": {
     "PULL_REQUESTS": "Pull requests",
@@ -355,7 +359,11 @@
     "NO_BRANCHES_MATCH": "No branches match.",
     "PULL_REQUESTS_COUNTED": "Pull requests ({{count}})",
     "PULL_BY": "#{{number}} by {{author}}",
-    "DRAFT": " · Draft"
+    "DRAFT": " · Draft",
+    "MATCHING": "Matching branches",
+    "DEFAULT_BRANCH": "Default branch",
+    "RECENT": "Recent branches",
+    "OTHER": "Other branches"
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",
@@ -524,14 +532,26 @@
     "ONLY_CHARACTERS_CHANGED": "Only the characters that changed",
     "WHOLE_WORDS": "Whole words",
     "MARKED_CHANGED_LINES": "Marked in changed lines",
-    "LINE_CHANGED_PART_DIFFERS": "In a line that changed, the part that differs from the old line is marked. Whole words marks every word holding a change; only the characters marks just what differs."
+    "LINE_CHANGED_PART_DIFFERS": "In a line that changed, the part that differs from the old line is marked. Whole words marks every word holding a change; only the characters marks just what differs.",
+    "CHANGED_FROM_TO": "Changed {{setting}} from {{before}} to {{after}} ({{page}})",
+    "EMPTY": "(empty)"
   },
   "SIGN_IN": {
     "SIGN": "Sign in to {{platform}}",
     "APPROVE_URRAS_YOUR_BROWSER": "Approve Urras in your browser: open the page, sign in if asked, and enter this code.",
     "WAITING_APPROVAL": "Waiting for approval…",
     "COPY_CODE_OPEN_PAGE": "Copy code and open the page",
-    "USE_TOKEN_INSTEAD": "Use a token instead"
+    "USE_TOKEN_INSTEAD": "Use a token instead",
+    "NOT_TURNED_ON": "Browser sign-in isn't turned on for this app.",
+    "COULDNT_RENEW": "The sign-in couldn't be renewed.",
+    "CANCELLED": "Sign-in was cancelled in the browser.",
+    "CODE_EXPIRED": "The code expired; start again.",
+    "FAILED": "Sign-in failed.",
+    "NO_BROWSER_SIGN_IN": "{{host}} doesn't offer browser sign-in (answered {{status}}); GitLab needs version 17.3 or later",
+    "COULDNT_REACH": "Couldn't reach {{host}}: {{error}}",
+    "HINT_CLIENT": "check the application id; on GitLab the application must not be Confidential",
+    "HINT_SCOPE": "on GitLab, tick the api and read_user scopes on the application",
+    "HINT_DEVICE_FLOW": "turn on the device flow for the app: GitHub's Enable Device Flow, or GitLab's Device authorization grant"
   },
   "CO_AUTHORS": {
     "TYPE_CO_AUTHOR_NAME": "Type a co-author as Name <email>, or pick someone from the list.",
@@ -607,7 +627,11 @@
     "LOOKING_NEAR_OTHERS": "Looking near your other repositories",
     "STOPPED_EARLY": "The search stopped once each one had a match by name and remote. Look everywhere goes through the rest of the drives too, for other copies.",
     "LOOK_EVERYWHERE": "Look everywhere",
-    "FOUND_SO_FAR": "found {{found}} of {{total}} so far"
+    "FOUND_SO_FAR": "found {{found}} of {{total}} so far",
+    "HOME_FOLDER": "Home folder ({{folder}})",
+    "REMOVABLE_DISK": "Removable Disk",
+    "NETWORK_DRIVE": "Network Drive",
+    "LOCAL_DISK": "Local Disk"
   },
   "UPDATES": {
     "URRAS_OUT": "Urras {{newer}} is out",
@@ -626,7 +650,8 @@
     "REPOSITORIES": {
       "one": "{{count}} repository",
       "other": "{{count}} repositories"
-    }
+    },
+    "NOT_PUBLISHED_SHORT": "not published"
   },
   "ASSISTANT": {
     "TURN_AI_ASSISTANT_OPTIONS": "Turn on the AI assistant in Options first.",
@@ -637,7 +662,14 @@
     "ASKING_AI_ASSISTANT_ABOUT": "Asking the AI assistant about {{commit}}…",
     "ABOUT": "About {{commit}}",
     "REPLACE_QUESTION": "Replace the message you've written?",
-    "REPLACE": "Replace"
+    "REPLACE": "Replace",
+    "CHOOSE_SERVICE": "Choose an AI service in Options first.",
+    "ENTER_MODEL": "Enter the model to use in Options.",
+    "SERVICE_ANSWERED": "The AI service answered {{status}}: {{text}}",
+    "NO_ANSWER": "Couldn't get an answer from the AI service: {{error}}",
+    "ENTER_COMMAND": "Enter the command to run in Options, such as: claude -p",
+    "COMMAND_FAILED": "{{program}} failed: {{error}}",
+    "COULDNT_START": "Couldn't start {{program}}: {{error}}"
   },
   "IMAGE": {
     "SIDE_SIDE": "Side by side",
@@ -663,7 +695,10 @@
     "PASTE_ACCESS_TOKEN_USERNAME": "Paste an access token, or username:app-password for an app password.",
     "PASTE_PERSONAL_ACCESS_TOKEN": "Paste a personal access token from the page that opened.",
     "SIGN": "Sign in to {{name}}",
-    "KEPT_YOUR_SYSTEM_CREDENTIAL": "{{hint}} It is kept in your system's credential store."
+    "KEPT_YOUR_SYSTEM_CREDENTIAL": "{{hint}} It is kept in your system's credential store.",
+    "COULDNT_SAVE_TOKEN": "Couldn't save the token in the system's credential store.",
+    "WINDOWS_ONLY": "Windows Credential Manager is Windows only.",
+    "INSTALL_SECRET_TOOL": "Install secret-tool (package libsecret-tools or libsecret) so Urras can keep tokens in your keyring."
   },
   "PREVIEW": {
     "NOT_PUSHED": "Not pushed",
@@ -677,7 +712,10 @@
     "REMOVED": "Removed: ",
     "PREVIEW": "Preview: {{path}}",
     "EMPTY": "(empty)",
-    "IMAGE_ALT": "[image: {{text}}]"
+    "IMAGE_ALT": "[image: {{text}}]",
+    "FIRST_ROWS": "Showing the first {{shown}} of {{total}} rows.",
+    "DONE": "[done] {{text}}",
+    "TO_DO": "[to do] {{text}}"
   },
   "THEME_EDITOR": {
     "DARK": "Dark",
@@ -746,7 +784,8 @@
     "DISCARD_CHANGES": "Discard changes",
     "DISCARD_QUESTION": "Discard the selected {{what}}? Git can't undo this, but Urras keeps a copy of the file for a week.",
     "DISCARDING_LINES": "Discarding lines…",
-    "LINES_DISCARDED": "Lines discarded."
+    "LINES_DISCARDED": "Lines discarded.",
+    "SELECT_FIRST": "Select changed lines (+ or -) first."
   },
   "ACTION": {
     "PUSH": "Push",
@@ -796,7 +835,11 @@
     "RUN_QUESTION": "Run {{program}} {{arguments}}?",
     "RUNNING": "Running {{command}}…",
     "FINISHED": "{{command}} finished.",
-    "FAILED_EXIT_CODE": "{{command}} failed (exit code {{code}})."
+    "FAILED_EXIT_CODE": "{{command}} failed (exit code {{code}}).",
+    "FILE_MENU": "file menu",
+    "COMMIT_MENU": "commit menu",
+    "COMMANDS_MENU": "Commands menu",
+    "COULDNT_START": "Couldn't start {{program}}: {{error}}"
   },
   "BISECT": {
     "BISECTING": {
@@ -863,7 +906,11 @@
     "CREATE_BACKUP_TAG_FIRST": "Create a backup tag first (urras-backup/…)",
     "START_REBASE": "Start rebase",
     "NEW_MESSAGE": "  (new message)",
-    "COMMIT_MESSAGE": "Commit message"
+    "COMMIT_MESSAGE": "Commit message",
+    "ALL_DROPPED": "Every commit would be dropped. Keep at least one, or reset the branch instead.",
+    "FIRST_SQUASHED": "The first kept commit can't be squashed or fixed up: there is no commit before it to join.",
+    "REWORD_MESSAGES": "Write a new message for every commit marked Reword.",
+    "UNSAFE_FOLDER": "The temporary folder can't be passed to git safely: {{folder}}"
   },
   "REMOTES": {
     "REMOTES": "Remotes",
@@ -913,7 +960,9 @@
     "CONFLICT_MARKERS_LEFT": "Conflict markers left",
     "REMOVE_MARKERS": "Remove every <<<<<<<, ======= and >>>>>>> line before saving.",
     "KEPT": "  (kept)",
-    "NOTHING": "(nothing)"
+    "NOTHING": "(nothing)",
+    "CHOOSE_EVERY": "Choose a side for every conflict first.",
+    "MARKERS_LEFT": "Conflict markers are still in the file; remove them first."
   },
   "STATISTICS": {
     "ALL_TIME": "All time",
@@ -1027,7 +1076,24 @@
     "COPY_RELATIVE_PATH": "Copy relative path",
     "COPY_FULL_PATH": "Copy full path",
     "BROWSE_FILES_COMMIT": "Browse files at this commit…",
-    "COMPARE_TWO_SELECTED_COMMITS": "Compare the two selected commits"
+    "COMPARE_TWO_SELECTED_COMMITS": "Compare the two selected commits",
+    "DATE": "Date",
+    "LOCAL_ONLY": "Local only",
+    "NOT_PUSHED": "Not pushed",
+    "LOCAL_ONLY_TIP": "Local only: this repository has no remote yet; Publish repository puts it online",
+    "NOT_PUSHED_TIP": "Not pushed: on this branch but not on the remote yet; Push sends it",
+    "COMMITTED_BY": "committed by {{committer}}",
+    "PROFILE_TIP": "Open their profile, or this commit when the profile isn't known",
+    "AUTHORED_BY": "Authored by {{author}}\n\nCo-authored by\n{{coAuthors}}\n\nClick to open the author's profile",
+    "HEAD_DETACHED": "HEAD (detached)",
+    "SEARCH_MESSAGE": "Commits whose message contains \"{{text}}\"",
+    "SEARCH_AUTHOR": "Commits by \"{{text}}\"",
+    "SEARCH_PATH": "History of {{text}}",
+    "SEARCH_CODE": "Commits that add or remove \"{{text}}\"",
+    "PEOPLE": {
+      "one": "{{count}} person",
+      "other": "{{count}} people"
+    }
   },
   "SHELL": {
     "FILES_ONLY": "{{editor}} opens files, not whole repositories: right-click a file and choose Open in {{editor}}, or pick another editor for repositories in Options.",
@@ -1045,7 +1111,9 @@
       "other": "{{count}} staged files have line-ending problems:"
     },
     "COMMIT_ANYWAY_QUESTION": "Commit anyway?",
-    "COMMIT_ANYWAY": "Commit anyway"
+    "COMMIT_ANYWAY": "Commit anyway",
+    "MIXED": "Mixed line endings",
+    "EXPECTS": "{{actual}} line endings, but this repository expects {{expected}}"
   },
   "BASICS": {
     "PREFILLED_MESSAGE": "Prefilled message:",
@@ -1110,7 +1178,23 @@
     "PUBLISH_BRANCH_OTHERS_SEE": "Publish this branch so others can see it",
     "MAKE_REPOSITORY_GITHUB_GITLAB": "Make this repository on GitHub, GitLab or Gitea and push it there",
     "YOUR_COMMITS_WERE_REWRITTEN": "Your commits were rewritten after pushing; replace the remote's old copies instead of pulling them back",
-    "FETCH_LATEST_CHANGES_REMOTE": "Fetch the latest changes from the remote"
+    "FETCH_LATEST_CHANGES_REMOTE": "Fetch the latest changes from the remote",
+    "CURRENT_BRANCH_CAPTION": "Current branch · {{fetched}}",
+    "FETCHED_WHEN": "fetched {{when}}",
+    "NEVER_FETCHED": "never fetched",
+    "PUBLISH_REPOSITORY": "Publish repository",
+    "PUBLISH_REPOSITORY_GITHUB": "Publish this repository to GitHub",
+    "PUBLISH_REPOSITORY_AGAIN": "Publish repository again",
+    "ONLINE_REPOSITORY_GONE": "Its online repository is gone",
+    "LAST_FETCHED": "Last fetched {{when}}",
+    "NEVER_FETCHED_CAPITAL": "Never fetched",
+    "PUBLISH_BRANCH_TO": "Publish this branch to {{remote}}",
+    "FORCE_PUSH_TO": "Force push {{remote}}",
+    "REPLACE_OLD_COPIES": "Replace the remote's old copies",
+    "PULL_FROM": "Pull {{remote}}",
+    "PUSH_TO": "Push {{remote}}",
+    "FETCH_FROM": "Fetch {{remote}}",
+    "UP_TO_DATE_SHORT": "up to date"
   },
   "LFS": {
     "GIT_LFS": "Git LFS",
@@ -1137,7 +1221,9 @@
     "FORCE_UNLOCK": "Force unlock",
     "REMOVE_LOCK": "Remove {{owner}}'s lock on {{file}}? They may lose work if they are still editing it.",
     "UNLOCKING": "Unlocking {{file}}…",
-    "UNLOCKED": "Unlocked {{file}}."
+    "UNLOCKED": "Unlocked {{file}}.",
+    "LOCKED_BY": "locked by {{owner}}",
+    "NOT_DOWNLOADED": "  ·  not downloaded"
   },
   "MODULES": {
     "REPOSITORY_HAS_NO_SUBMODULES": "This repository has no submodules.",
@@ -1149,7 +1235,11 @@
     "REPOSITORY_URL": "Repository URL:",
     "FOLDER_INSIDE": "Folder inside this repository (for example libs/{{name}}):",
     "ADDING_SUBMODULE": "Adding submodule {{path}}…",
-    "ADDED_COMMIT_RECORD_SUBMODULE": "Added {{path}}; commit it to record the submodule."
+    "ADDED_COMMIT_RECORD_SUBMODULE": "Added {{path}}; commit it to record the submodule.",
+    "NOT_CHECKED_OUT": "not checked out",
+    "DIFFERENT_COMMIT": "at a different commit than recorded",
+    "UP_TO_DATE": "up to date",
+    "CONFLICTED": "conflicted"
   },
   "REPOSITORIES": {
     "NOT_A_REPOSITORY": "Not a repository",
@@ -1260,7 +1350,8 @@
     },
     "REMOVE_REPOSITORIES": "Remove repositories",
     "REMOVE_THESE_QUESTION": "Remove these from the list? Files on disk are not touched.",
-    "NOTHING_TO_UPDATE_THERE": "No repositories to update there."
+    "NOTHING_TO_UPDATE_THERE": "No repositories to update there.",
+    "OTHER_OWNER": "Other"
   },
   "MANAGE": {
     "RESET_TO": "Reset to {{commit}}",
@@ -1572,6 +1663,36 @@
     "KEEP_IT": "Keep it",
     "UPSTREAM_NOW": "Upstream now points at {{address}}."
   },
+  "TIME": {
+    "JUST_NOW": "just now",
+    "SECONDS_AGO": {
+      "one": "{{count}} second ago",
+      "other": "{{count}} seconds ago"
+    },
+    "MINUTES_AGO": {
+      "one": "{{count}} minute ago",
+      "other": "{{count}} minutes ago"
+    },
+    "HOURS_AGO": {
+      "one": "{{count}} hour ago",
+      "other": "{{count}} hours ago"
+    },
+    "YESTERDAY": "yesterday",
+    "DAYS_AGO": {
+      "one": "{{count}} day ago",
+      "other": "{{count}} days ago"
+    },
+    "LAST_MONTH": "last month",
+    "MONTHS_AGO": {
+      "one": "{{count}} month ago",
+      "other": "{{count}} months ago"
+    },
+    "LAST_YEAR": "last year",
+    "YEARS_AGO": {
+      "one": "{{count}} year ago",
+      "other": "{{count}} years ago"
+    }
+  },
   "NEEDS": {
     "TO_PUSH": "to push",
     "TO_PULL": "to pull",
@@ -1621,5 +1742,128 @@
     },
     "SHOWN_CLICK_FOR_ALL": "Only these are shown; click to show all",
     "CLICK_FOR_THESE": "Click to show only those"
+  },
+  "CHANGE": {
+    "MODIFIED": "Modified",
+    "TYPE_CHANGED": "Type changed",
+    "ADDED": "Added",
+    "DELETED": "Deleted",
+    "RENAMED": "Renamed",
+    "COPIED": "Copied",
+    "UNTRACKED": "Untracked",
+    "CONFLICTED": "Conflicted",
+    "UNCHANGED": "Unchanged",
+    "NEW": "New",
+    "NEW_UNTRACKED": "New (not tracked yet)",
+    "TYPE_CHANGED_LONG": "Type changed (for example a file became a link)",
+    "FROM": "{{kind}} from {{path}}",
+    "CONFLICTED_LONG": "Conflicted (resolve before continuing)"
+  },
+  "GIT": {
+    "INVALID_FOLDER": "Invalid target folder: {{folder}}",
+    "NOT_ADDRESS": "That doesn't look like a repository address: {{address}}",
+    "NOT_BRANCH": "That doesn't look like a branch name: {{branch}}",
+    "PUSH_NO_BRANCH": "Cannot push: no branch is checked out.",
+    "FORCE_PUSH_UNPUBLISHED": "Cannot force push: this branch isn't published yet.",
+    "PUSH_NO_REMOTE": "Cannot push: this repository has no remote yet. Publish repository puts it online.",
+    "CANT_BE_BRANCH": "\"{{name}}\" can't be a branch name.",
+    "COULDNT_WRITE": "Couldn't write {{file}}: {{error}}",
+    "NOT_USABLE_REMOTE": "That isn't a usable remote name or address.",
+    "NOT_USABLE_ADDRESS": "That isn't a usable address: {{address}}",
+    "COULDNT_SAVE_PATCH": "Couldn't save the patch: {{error}}",
+    "MERGED_GONE": "merged, gone from the remote",
+    "GONE": "gone from the remote",
+    "MERGED": "merged",
+    "NO_REMOTE": "This repository has no remote.",
+    "ALREADY_REPOSITORY": "{{folder}} is already a repository.",
+    "COULDNT_START_GIT": "Could not start git: {{error}}",
+    "NOT_USABLE_NAME": "That isn't a usable name: {{name}}"
+  },
+  "PLATFORM": {
+    "GITHUB_NO_REPOSITORY": "GitHub didn't say where the repository is.",
+    "GITHUB_NO_FORK": "GitHub didn't say where the fork is.",
+    "DRAFT": "(draft)",
+    "PULL_LINE": "#{{number}}  {{title}}{{draft}}  ·  {{author}}  ·  {{source}} into {{target}}",
+    "CANT_MAKE_REPOSITORIES": "Urras can't make repositories on {{platform}} yet.",
+    "CANT_MAKE_FORKS": "Urras can't make forks on {{platform}} yet.",
+    "REFUSED_TOKEN_TO": "Refused to send the token to {{address}}",
+    "COULDNT_REACH": "Couldn't reach {{host}}: {{error}}",
+    "TOKEN_REFUSED": "The token was refused; it may have expired or been revoked.",
+    "REFUSED_REQUEST": "{{platform}} refused the request (rate limit or missing permission).",
+    "ANSWERED": "{{platform}} answered {{status}}{{text}}.",
+    "UNEXPECTED_ANSWER": "The platform's answer wasn't what Urras expected: {{error}}",
+    "GITLAB_NO_PROJECT": "GitLab didn't say where the project is.",
+    "GITEA_NO_REPOSITORY": "Gitea didn't say where the repository is.",
+    "PRIVATE": "  ·  private",
+    "FORK": "  ·  fork"
+  },
+  "CHECKS": {
+    "FAILED": {
+      "one": "{{failed}} of {{count}} check failed",
+      "other": "{{failed}} of {{count}} checks failed"
+    },
+    "RUNNING": {
+      "one": "{{running}} of {{count}} check running",
+      "other": "{{running}} of {{count}} checks running"
+    },
+    "PASSED": {
+      "one": "{{count}} check passed",
+      "other": "{{count}} checks passed"
+    },
+    "AND_SKIPPED": ", {{skipped}} skipped",
+    "SKIPPED": {
+      "one": "{{count}} check skipped",
+      "other": "{{count}} checks skipped"
+    }
+  },
+  "ASK_PASS": {
+    "NO_URRAS": "No Urras to ask: the pipe or token variable is missing.",
+    "CANCELLED": "Cancelled in Urras."
+  },
+  "THEME_COLOURS": {
+    "BACKGROUND": "Window, title bar and repository list",
+    "SURFACE": "The panel with changes, history and diffs",
+    "RAISED": "Buttons, boxes, menus and tooltips",
+    "HOVER": "Under the pointer",
+    "PRESSED": "Pressed buttons",
+    "BORDER": "Edges of buttons, boxes and panels",
+    "ACCENT_TEXT": "Text on accent-coloured buttons",
+    "TEXT": "Text",
+    "MUTED_TEXT": "Dimmed text: hints, dates, details",
+    "ERROR": "Errors and missing repositories",
+    "ATTENTION": "Commits to push or pull, changes waiting",
+    "WARNING": "Warnings, local-only branches, conflicts",
+    "STATUS_PUSH": "Repository list: commits to push",
+    "STATUS_PULL": "Repository list: commits to pull",
+    "STATUS_CHANGES": "Repository list: changed files",
+    "STATUS_CONFLICT": "Repository list: conflicted files",
+    "ADDED": "Added, in statistics",
+    "REMOVED": "Removed, in statistics",
+    "ACCENT": "Accent: selection, main buttons, checkboxes, bisect banner",
+    "INFO": "Bars in statistics",
+    "DIVIDER": "Lines between areas",
+    "BADGE": "Count badges",
+    "TREE_GUIDES": "The | - - guides in the repository list",
+    "DIFF_ADDED_TEXT": "Diff: added line's marker",
+    "DIFF_REMOVED_TEXT": "Diff: removed line's marker",
+    "DIFF_HUNK_TEXT": "Diff: @@ hunk headers",
+    "DIFF_WHITESPACE": "Diff: shown spaces and tabs",
+    "DIFF_ADDED_BACKGROUND": "Diff: added line",
+    "DIFF_REMOVED_BACKGROUND": "Diff: removed line",
+    "DIFF_ADDED_WORD": "Diff: added words",
+    "DIFF_REMOVED_WORD": "Diff: removed words",
+    "DIFF_TRAILING_WHITESPACE": "Diff: spaces at the end of a line",
+    "DIFF_HUNK_BACKGROUND": "Diff: hunk header line",
+    "DIFF_FILE_BACKGROUND": "Diff: file header line",
+    "DIFF_EMPTY_SIDE": "Diff: empty side in split view",
+    "SYNTAX_KEYWORD": "Code: keywords, tags, headings",
+    "SYNTAX_TYPE": "Code: types",
+    "SYNTAX_STRING": "Code: strings and inline code",
+    "SYNTAX_NUMBER": "Code: numbers",
+    "SYNTAX_COMMENT": "Code: comments",
+    "SYNTAX_PREPROCESSOR": "Code: preprocessor lines",
+    "SYNTAX_ATTRIBUTE": "Code: attributes",
+    "SYNTAX_EMPHASIS": "Code: emphasis in Markdown",
+    "SYNTAX_FUNCTION": "Code: function and method names"
   }
 }

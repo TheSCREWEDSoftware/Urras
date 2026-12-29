@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.Core.Accounts;
@@ -58,7 +59,7 @@ public sealed class AccountManager
         PlatformClient client = Client(kind, token.Trim(), api);
         Account account = await PlatformClient.SafelyAsync(client.GetAccountAsync);
         if (!await _tokens.SaveAsync(account.TokenKey, token.Trim()))
-            throw new PlatformException("Couldn't save the token in the system's credential store.");
+            throw new PlatformException(Tr.T("ACCOUNTS.COULDNT_SAVE_TOKEN"));
         if (refreshToken != null && await _tokens.SaveAsync(account.TokenKey + REFRESH_SUFFIX, refreshToken))
             account.TokenExpiresAt = expiresAt;
         else

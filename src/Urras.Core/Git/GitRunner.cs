@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Git;
 
@@ -161,7 +162,7 @@ public static class GitRunner
         }
         catch (System.ComponentModel.Win32Exception exception)
         {
-            result = new GitResult(-1, string.Empty, "Could not start git: " + exception.Message);
+            result = new GitResult(-1, string.Empty, Tr.T("GIT.COULDNT_START_GIT", ("error", exception.Message)));
         }
 
         CommandFinished?.Invoke(commandLine, result, quiet);

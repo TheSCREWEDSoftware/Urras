@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Git;
 
@@ -30,14 +31,14 @@ public sealed class LineEndingInfo
     public string? StagedWarning => Warning(Index);
 
     // The copy on disk; Git converts it on staging when .gitattributes asks for it, so only mixed endings matter
-    public string? WorkingTreeWarning => WorkingTree == LineEnding.Mixed ? "Mixed line endings" : null;
+    public string? WorkingTreeWarning => WorkingTree == LineEnding.Mixed ? Tr.T("LINE_ENDINGS.MIXED") : null;
 
     private string? Warning(LineEnding actual)
     {
         if (actual == LineEnding.Mixed)
-            return "Mixed line endings";
+            return Tr.T("LINE_ENDINGS.MIXED");
         if (Expected != LineEnding.None && actual != LineEnding.None && actual != Expected)
-            return Name(actual) + " line endings, but this repository expects " + Name(Expected);
+            return Tr.T("LINE_ENDINGS.EXPECTS", ("actual", Name(actual)), ("expected", Name(Expected)));
         return null;
     }
 

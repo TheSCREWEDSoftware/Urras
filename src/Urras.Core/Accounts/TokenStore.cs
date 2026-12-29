@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Accounts;
 
@@ -83,7 +84,7 @@ public sealed class WindowsCredentialStore : ITokenStore
     [DllImport("advapi32.dll")]
     private static extern void CredFree(IntPtr buffer);
 
-    public string? Unavailable => OperatingSystem.IsWindows() ? null : "Windows Credential Manager is Windows only.";
+    public string? Unavailable => OperatingSystem.IsWindows() ? null : Tr.T("ACCOUNTS.WINDOWS_ONLY");
 
     public Task<bool> SaveAsync(string key, string token)
     {
@@ -139,7 +140,7 @@ public sealed class SecretToolStore : ITokenStore
     private const string PROGRAM = "secret-tool";
 
     public string? Unavailable => Find() ? null
-        : "Install secret-tool (package libsecret-tools or libsecret) so Urras can keep tokens in your keyring.";
+        : Tr.T("ACCOUNTS.INSTALL_SECRET_TOOL");
 
     private static bool Find()
     {

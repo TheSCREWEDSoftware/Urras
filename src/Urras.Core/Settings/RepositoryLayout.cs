@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Settings;
 
@@ -273,10 +274,12 @@ public static class RepositoryLayout
     {
         List<RepositoryTreeNode> roots = new List<RepositoryTreeNode>();
         foreach (IGrouping<string, (string Path, RemoteIdentity? Remote)> group in Identify(repositories, identify)
-                     .GroupBy(entry => entry.Remote?.Owner ?? "Other", StringComparer.OrdinalIgnoreCase))
+                     .GroupBy(entry => entry.Remote?.Owner ?? Tr.T("REPOSITORIES.OTHER_OWNER"),
+                              StringComparer.OrdinalIgnoreCase))
         {
             List<(string Path, RemoteIdentity? Remote)> copies = group.ToList();
-            RepositoryTreeNode node = new RepositoryTreeNode(copies[0].Remote?.Owner ?? "Other", null,
+            RepositoryTreeNode node = new RepositoryTreeNode(copies[0].Remote?.Owner ??
+                                                             Tr.T("REPOSITORIES.OTHER_OWNER"), null,
                                                              "owner:" + group.Key.ToLowerInvariant(), null);
             foreach ((string path, string label) in Labels(copies,
                                                            copy => copy.Remote?.Name ?? Path.GetFileName(copy.Path)))

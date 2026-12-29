@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 // A file stored with Git LFS; Downloaded is false while only the small pointer file is checked out
@@ -5,7 +7,7 @@ public sealed record LfsFile(string Path, string Oid, bool Downloaded)
 {
     public override string ToString()
     {
-        return Path + (Downloaded ? string.Empty : "  ·  not downloaded");
+        return Path + (Downloaded ? string.Empty : Tr.T("LFS.NOT_DOWNLOADED"));
     }
 }
 
@@ -13,7 +15,8 @@ public sealed record LfsLock(string Id, string Path, string Owner, DateTimeOffse
 {
     public override string ToString()
     {
-        return Path + "  ·  locked by " + Owner + "  ·  " + Urras.Core.Settings.DisplayFormats.DateAndTime(LockedAt);
+        return Path + "  ·  " + Tr.T("LFS.LOCKED_BY", ("owner", Owner)) + "  ·  " +
+               Urras.Core.Settings.DisplayFormats.DateAndTime(LockedAt);
     }
 }
 

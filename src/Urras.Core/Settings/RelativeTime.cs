@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Settings;
 
 // "3 days ago", "last month": how long ago something happened, the way GitHub Desktop says it
@@ -15,31 +17,26 @@ public static class RelativeTime
     {
         double seconds = (now - when).TotalSeconds;
         if (seconds < JUST_NOW_SECONDS)
-            return "just now";
+            return Tr.T("TIME.JUST_NOW");
         if (seconds < MINUTE)
-            return Plural((int)seconds, "second");
+            return Tr.Count("TIME.SECONDS_AGO", (int)seconds);
         if (seconds < HOUR)
-            return Plural((int)(seconds / MINUTE), "minute");
+            return Tr.Count("TIME.MINUTES_AGO", (int)(seconds / MINUTE));
         if (seconds < DAY)
-            return Plural((int)(seconds / HOUR), "hour");
+            return Tr.Count("TIME.HOURS_AGO", (int)(seconds / HOUR));
 
         int days = (int)(seconds / DAY);
         if (days == 1)
-            return "yesterday";
+            return Tr.T("TIME.YESTERDAY");
         if (days < MONTH_DAYS)
-            return days + " days ago";
+            return Tr.Count("TIME.DAYS_AGO", days);
         if (days < YEAR_DAYS)
         {
             int months = days / MONTH_DAYS;
-            return months == 1 ? "last month" : months + " months ago";
+            return months == 1 ? Tr.T("TIME.LAST_MONTH") : Tr.Count("TIME.MONTHS_AGO", months);
         }
 
         int years = days / YEAR_DAYS;
-        return years == 1 ? "last year" : years + " years ago";
-    }
-
-    private static string Plural(int count, string unit)
-    {
-        return count + " " + unit + (count == 1 ? string.Empty : "s") + " ago";
+        return years == 1 ? Tr.T("TIME.LAST_YEAR") : Tr.Count("TIME.YEARS_AGO", years);
     }
 }

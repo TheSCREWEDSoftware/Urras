@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 // A new repository as GitHub Desktop makes one: the folder, git init, and a first commit with the chosen files
@@ -29,7 +31,7 @@ public static class RepositoryCreator
     {
         string folder = repository.Folder;
         if (Directory.Exists(folder) && Directory.Exists(Path.Combine(folder, ".git")))
-            return new GitResult(-1, string.Empty, folder + " is already a repository.");
+            return new GitResult(-1, string.Empty, Tr.T("GIT.ALREADY_REPOSITORY", ("folder", folder)));
 
         GitResult init = await GitRepository.InitAsync(folder);
         if (!init.Success)

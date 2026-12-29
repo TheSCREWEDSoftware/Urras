@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Accounts;
 
@@ -72,7 +73,7 @@ public sealed class DeviceSignIn
         });
         JsonElement root = answer.RootElement;
         if (!root.TryGetProperty("device_code", out JsonElement device))
-            throw new PlatformException(Error(root) ?? "Browser sign-in isn't turned on for this app.");
+            throw new PlatformException(Error(root) ?? Tr.T("SIGN_IN.NOT_TURNED_ON"));
 
         string url = Text(root, "verification_uri_complete") ?? Text(root, "verification_uri") ?? string.Empty;
         int interval = root.TryGetProperty("interval", out JsonElement every) ? every.GetInt32() : SLOW_DOWN_SECONDS;
@@ -97,7 +98,7 @@ public sealed class DeviceSignIn
             ["refresh_token"] = refreshToken
         });
         return Grant(answer.RootElement) ?? throw new PlatformException(Error(answer.RootElement) ??
-                                                                        "The sign-in couldn't be renewed.");
+                                                                        Tr.T("SIGN_IN.COULDNT_RENEW"));
     }
 
     // The token with its refresh token and expiry, when the platform gives them
@@ -125,15 +126,15 @@ public sealed class DeviceSignIn
                     interval += SLOW_DOWN_SECONDS;
                     break;
                 case "access_denied":
-                    throw new PlatformException("Sign-in was cancelled in the browser.");
+                    throw new PlatformException(Tr.T("SIGN_IN.CANCELLED"));
                 case "expired_token":
-                    throw new PlatformException("The code expired; start again.");
+                    throw new PlatformException(Tr.T("SIGN_IN.CODE_EXPIRED"));
                 default:
-                    throw new PlatformException(Error(root) ?? "Sign-in failed.");
+                    throw new PlatformException(Error(root) ?? Tr.T("SIGN_IN.FAILED"));
             }
         }
 
-        throw new PlatformException("The code expired; start again.");
+        throw new PlatformException(Tr.T("SIGN_IN.CODE_EXPIRED"));
     }
 
     private async Task<JsonDocument> PostAsync(string url, Dictionary<string, string> form)
@@ -155,13 +156,14 @@ public sealed class DeviceSignIn
             catch (JsonException)
             {
                 // A web page instead of an answer: the server has no device sign-in at this address
-                throw new PlatformException(new Uri(url).Host + " doesn't offer browser sign-in (answered " +
-                                            (int)response.StatusCode + "); GitLab needs version 17.3 or later");
+                throw new PlatformException(Tr.T("SIGN_IN.NO_BROWSER_SIGN_IN", ("host", new Uri(url).Host),
+                                                 ("status", (int)response.StatusCode)));
             }
         }
         catch (HttpRequestException exception)
         {
-            throw new PlatformException("Couldn't reach " + new Uri(url).Host + ": " + exception.Message);
+            throw new PlatformException(Tr.T("SIGN_IN.COULDNT_REACH", ("host", new Uri(url).Host),
+                                             ("error", exception.Message)));
         }
     }
 
@@ -182,10 +184,9 @@ public sealed class DeviceSignIn
         string? reason = Text(root, "error_description") ?? Text(root, "error");
         string? fix = Text(root, "error") switch
         {
-            "invalid_client" => "check the application id; on GitLab the application must not be Confidential",
-            "invalid_scope" => "on GitLab, tick the api and read_user scopes on the application",
-            "unauthorized_client" => "turn on the device flow for the app: GitHub's Enable Device Flow, or " +
-                                     "GitLab's Device authorization grant",
+            "invalid_client" => Tr.T("SIGN_IN.HINT_CLIENT"),
+            "invalid_scope" => Tr.T("SIGN_IN.HINT_SCOPE"),
+            "unauthorized_client" => Tr.T("SIGN_IN.HINT_DEVICE_FLOW"),
             _ => null
         };
         return fix == null ? reason : reason + " (" + fix + ")";

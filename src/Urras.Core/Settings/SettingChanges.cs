@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Settings;
 
 // A setting changed in a window but not saved yet
@@ -6,12 +8,13 @@ public sealed record SettingChange(string Page, string Name, string Before, stri
     // "Changed Theme from Dark to Light (Appearance)"
     public override string ToString()
     {
-        return "Changed " + Name + " from " + Shown(Before) + " to " + Shown(After) + " (" + Page + ")";
+        return Tr.T("OPTIONS.CHANGED_FROM_TO", ("setting", Name), ("before", Shown(Before)), ("after", Shown(After)),
+                    ("page", Page));
     }
 
     private static string Shown(string value)
     {
-        return value.Length == 0 ? "(empty)" : value;
+        return value.Length == 0 ? Tr.T("OPTIONS.EMPTY") : value;
     }
 }
 

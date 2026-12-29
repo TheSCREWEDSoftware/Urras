@@ -1,3 +1,5 @@
+using Urras.Core.Localization;
+
 namespace Urras.Core.Git;
 
 // Reading and saving a conflicted file for the conflict view
@@ -16,7 +18,7 @@ public partial class GitRepository
     public async Task<GitResult> SaveResolvedAsync(string path, ConflictFile file)
     {
         if (!file.IsResolved)
-            return new GitResult(1, string.Empty, "Choose a side for every conflict first.");
+            return new GitResult(1, string.Empty, Tr.T("CONFLICT.CHOOSE_EVERY"));
 
         await File.WriteAllTextAsync(System.IO.Path.Combine(Path, path), file.Render(),
                                      new System.Text.UTF8Encoding(false));
@@ -27,7 +29,7 @@ public partial class GitRepository
     public async Task<GitResult> SaveResolvedTextAsync(string path, string text)
     {
         if (ConflictFile.HasMarkers(text))
-            return new GitResult(1, string.Empty, "Conflict markers are still in the file; remove them first.");
+            return new GitResult(1, string.Empty, Tr.T("CONFLICT.MARKERS_LEFT"));
 
         await File.WriteAllTextAsync(System.IO.Path.Combine(Path, path), text, new System.Text.UTF8Encoding(false));
         return await MarkResolvedAsync(new[] { path });

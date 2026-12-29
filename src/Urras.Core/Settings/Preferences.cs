@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Settings;
 
@@ -65,7 +66,6 @@ public static class DisplayFormats
 {
     public const string DEFAULT_DATE = "yyyy-MM-dd";
     public const string DEFAULT_TIME = "HH:mm";
-    public const string RELATIVE_HEADING = "Date";
 
     public static readonly string[] Dates =
     {
@@ -111,7 +111,7 @@ public static class DisplayFormats
     public static string Heading()
     {
         if (Relative)
-            return RELATIVE_HEADING;
+            return Tr.T("HISTORY.DATE");
         return (DateFormat + " " + TimeFormat).Replace("tt", "AM").ToUpperInvariant();
     }
 

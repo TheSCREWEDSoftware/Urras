@@ -1,11 +1,17 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Settings;
 
 // One colour a theme sets: its key in theme files, what it colours, and its Dark and Light defaults
-public sealed record ThemeColour(string Key, string Description, string Dark, string Light);
+public sealed record ThemeColour(string Key, string Description, string Dark, string Light)
+{
+    // The description in the chosen language: THEME_COLOURS.DIFF_ADDED_TEXT for DiffAddedText
+    public string Text => Tr.T("THEME_COLOURS." + Regex.Replace(Key, "(?<=[a-z0-9])([A-Z])", "_$1").ToUpperInvariant());
+}
 
 // Every colour a theme can set; a new build adds keys here and theme files get them on the next start
 public static class ThemeColours

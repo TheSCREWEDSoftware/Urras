@@ -1,3 +1,4 @@
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.Core.Git;
@@ -22,28 +23,31 @@ public sealed record SyncState(SyncKind Kind, string Title, string Detail, int A
                                 bool hasRemote = true, bool rewritten = false, bool remoteMissing = false)
     {
         if (!hasRemote)
-            return new SyncState(SyncKind.PublishRepository, "Publish repository",
-                                 "Publish this repository to GitHub", 0, 0);
+            return new SyncState(SyncKind.PublishRepository, Tr.T("SYNC.PUBLISH_REPOSITORY"),
+                                 Tr.T("SYNC.PUBLISH_REPOSITORY_GITHUB"), 0, 0);
         if (remoteMissing)
-            return new SyncState(SyncKind.PublishRepository, "Publish repository again",
-                                 "Its online repository is gone", 0, 0);
+            return new SyncState(SyncKind.PublishRepository, Tr.T("SYNC.PUBLISH_REPOSITORY_AGAIN"),
+                                 Tr.T("SYNC.ONLINE_REPOSITORY_GONE"), 0, 0);
 
         string remote = Remote(status.Upstream) ?? DEFAULT_REMOTE;
         string fetched = lastFetched is { } when
-            ? "Last fetched " + RelativeTime.Describe(when, now)
-            : "Never fetched";
+            ? Tr.T("SYNC.LAST_FETCHED", ("when", RelativeTime.Describe(when, now)))
+            : Tr.T("SYNC.NEVER_FETCHED_CAPITAL");
 
         if (!status.IsDetached && status.Upstream == null)
-            return new SyncState(SyncKind.Publish, "Publish branch", "Publish this branch to " + remote,
+            return new SyncState(SyncKind.Publish, Tr.T("NO_CHANGES.PUBLISH_BRANCH"),
+                                 Tr.T("SYNC.PUBLISH_BRANCH_TO", ("remote", remote)),
                                  status.Unpublished, 0);
         if (rewritten && status.Ahead > 0 && status.Behind > 0)
-            return new SyncState(SyncKind.ForcePush, "Force push " + remote, "Replace the remote's old copies",
+            return new SyncState(SyncKind.ForcePush, Tr.T("SYNC.FORCE_PUSH_TO", ("remote", remote)),
+                                 Tr.T("SYNC.REPLACE_OLD_COPIES"),
                                  status.Ahead, status.Behind);
         if (status.Behind > 0)
-            return new SyncState(SyncKind.Pull, "Pull " + remote, fetched, status.Ahead, status.Behind);
+            return new SyncState(SyncKind.Pull, Tr.T("SYNC.PULL_FROM", ("remote", remote)), fetched, status.Ahead,
+                                 status.Behind);
         if (status.Ahead > 0)
-            return new SyncState(SyncKind.Push, "Push " + remote, fetched, status.Ahead, 0);
-        return new SyncState(SyncKind.Fetch, "Fetch " + remote, fetched, 0, 0);
+            return new SyncState(SyncKind.Push, Tr.T("SYNC.PUSH_TO", ("remote", remote)), fetched, status.Ahead, 0);
+        return new SyncState(SyncKind.Fetch, Tr.T("SYNC.FETCH_FROM", ("remote", remote)), fetched, 0, 0);
     }
 
     // Beside the branch name: "13 ↑  2 ↓" as on the push button, "up to date", "not published", or nothing
@@ -52,9 +56,9 @@ public sealed record SyncState(SyncKind Kind, string Title, string Detail, int A
         if (status.IsDetached)
             return string.Empty;
         if (status.Upstream == null)
-            return "not published";
+            return Tr.T("TREE.NOT_PUBLISHED_SHORT");
         if (status.Ahead == 0 && status.Behind == 0)
-            return "up to date";
+            return Tr.T("SYNC.UP_TO_DATE_SHORT");
         return Counts(status.Ahead, status.Behind);
     }
 
@@ -86,9 +90,9 @@ public sealed record SyncState(SyncKind Kind, string Title, string Detail, int A
     // Above the branch name: "Current branch · fetched 5 minutes ago"
     public static string BranchCaption(DateTimeOffset? lastFetched, DateTimeOffset now)
     {
-        return "Current branch · " + (lastFetched is { } when
-            ? "fetched " + RelativeTime.Describe(when, now)
-            : "never fetched");
+        return Tr.T("SYNC.CURRENT_BRANCH_CAPTION", ("fetched", lastFetched is { } when
+            ? Tr.T("SYNC.FETCHED_WHEN", ("when", RelativeTime.Describe(when, now)))
+            : Tr.T("SYNC.NEVER_FETCHED")));
     }
 
     // The remote part of an upstream: origin for origin/main

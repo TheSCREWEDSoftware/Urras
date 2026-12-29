@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json.Serialization;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Commands;
 
@@ -36,9 +37,9 @@ public sealed class CustomCommand
     {
         string where = Scope switch
         {
-            CommandScope.File => "file menu",
-            CommandScope.Commit => "commit menu",
-            _ => "Commands menu"
+            CommandScope.File => Tr.T("COMMANDS.FILE_MENU"),
+            CommandScope.Commit => Tr.T("COMMANDS.COMMIT_MENU"),
+            _ => Tr.T("COMMANDS.COMMANDS_MENU")
         };
         return Name + "  ·  " + Program + " " + Arguments + "  ·  " + where;
     }
@@ -139,7 +140,9 @@ public static class CommandRunner
         }
         catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
         {
-            return new CommandResult(-1, "Couldn't start " + command.Program + ": " + exception.Message);
+            return new CommandResult(-1,
+                                     Tr.T("COMMANDS.COULDNT_START", ("program", command.Program),
+                                          ("error", exception.Message)));
         }
     }
 }

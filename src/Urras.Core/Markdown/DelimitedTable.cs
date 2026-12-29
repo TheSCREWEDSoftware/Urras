@@ -1,4 +1,5 @@
 using System.Text;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Markdown;
 
@@ -37,7 +38,7 @@ public static class DelimitedTable
 
         if (rows.Count > MAX_ROWS)
         {
-            string note = $"Showing the first {MAX_ROWS} of {rows.Count} rows.";
+            string note = Tr.T("PREVIEW.FIRST_ROWS", ("shown", MAX_ROWS), ("total", rows.Count));
             blocks.Add(new MarkdownBlock
             {
                 Kind = BlockKind.Paragraph,

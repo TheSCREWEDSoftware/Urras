@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Urras.Core.Localization;
 
 namespace Urras.Core.Accounts;
 
@@ -151,7 +152,8 @@ public sealed record PlatformRepository(string FullName, string CloneUrl, string
 
     public override string ToString()
     {
-        return FullName + (IsPrivate ? "  ·  private" : string.Empty) + (IsFork ? "  ·  fork" : string.Empty) +
+        return FullName + (IsPrivate ? Tr.T("PLATFORM.PRIVATE") : string.Empty) +
+               (IsFork ? Tr.T("PLATFORM.FORK") : string.Empty) +
                (string.IsNullOrEmpty(Description) ? string.Empty : "  ·  " + Description);
     }
 }
