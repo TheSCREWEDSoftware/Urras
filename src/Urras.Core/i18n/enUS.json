@@ -124,7 +124,20 @@
     "SHOW_COMMIT": "Show this commit",
     "SHOW_WHOLE_MESSAGE": "Show the whole message",
     "PER_FILE_LIST_CHANGED": "Per file: a list of changed files. Combined: the whole commit in one diff",
-    "SELECT_COMMIT_SEE_CHANGES": "Select a commit to see its changes"
+    "SELECT_COMMIT_SEE_CHANGES": "Select a commit to see its changes",
+    "BY_NAME": "By name",
+    "BY_FOLDER": "By folder",
+    "BY_OWNER": "By owner",
+    "MANUAL": "Manual",
+    "UNIFIED": "Unified",
+    "SPLIT": "Split",
+    "RAW": "Raw (git output)",
+    "PER_FILE": "Per file",
+    "COMBINED": "Combined",
+    "SEARCH_IN_MESSAGE": "Message",
+    "SEARCH_IN_AUTHOR": "Author",
+    "SEARCH_IN_PATH": "File or folder",
+    "SEARCH_IN_CONTENT": "Content"
   },
   "MENU": {
     "FILE": "_File",

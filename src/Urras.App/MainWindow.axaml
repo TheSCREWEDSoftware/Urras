@@ -458,10 +458,10 @@
         <DockPanel DockPanel.Dock="Top">
           <ComboBox x:Name="GroupingBox" DockPanel.Dock="Right" Width="120"
                     ToolTip.Tip="{local:Tr MAIN.HOW_LIST_GROUPED_REPOSITORY}">
-            <ComboBoxItem>By name</ComboBoxItem>
-            <ComboBoxItem>By folder</ComboBoxItem>
-            <ComboBoxItem>By owner</ComboBoxItem>
-            <ComboBoxItem>Manual</ComboBoxItem>
+            <ComboBoxItem Content="{local:Tr MAIN.BY_NAME}"/>
+            <ComboBoxItem Content="{local:Tr MAIN.BY_FOLDER}"/>
+            <ComboBoxItem Content="{local:Tr MAIN.BY_OWNER}"/>
+            <ComboBoxItem Content="{local:Tr MAIN.MANUAL}"/>
           </ComboBox>
           <TextBlock Classes="header" Text="{local:Tr MAIN.REPOSITORIES}" />
         </DockPanel>
@@ -739,9 +739,9 @@
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                   <ComboBox x:Name="DiffModeBox" DockPanel.Dock="Right" Width="170"
                             ToolTip.Tip="{local:Tr MAIN.DIFF_VIEW}">
-                    <ComboBoxItem>Unified</ComboBoxItem>
-                    <ComboBoxItem>Split</ComboBoxItem>
-                    <ComboBoxItem>Raw (git output)</ComboBoxItem>
+                    <ComboBoxItem Content="{local:Tr MAIN.UNIFIED}"/>
+                    <ComboBoxItem Content="{local:Tr MAIN.SPLIT}"/>
+                    <ComboBoxItem Content="{local:Tr MAIN.RAW}"/>
                   </ComboBox>
                   <CheckBox x:Name="WrapBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.WRAP}" Margin="8,0"
                             ToolTip.Tip="{local:Tr MAIN.WRAP_LONG_LINES_INSTEAD}" />
@@ -753,8 +753,8 @@
                             ToolTip.Tip="{local:Tr MAIN.SHOW_SPACES_TABS_TRAILING}" />
                   <ComboBox x:Name="FileModeBox" DockPanel.Dock="Right" Width="130" Margin="0,0,8,0"
                             ToolTip.Tip="{local:Tr MAIN.PER_FILE_ONE_FILE}">
-                    <ComboBoxItem>Per file</ComboBoxItem>
-                    <ComboBoxItem>Combined</ComboBoxItem>
+                    <ComboBoxItem Content="{local:Tr MAIN.PER_FILE}"/>
+                    <ComboBoxItem Content="{local:Tr MAIN.COMBINED}"/>
                   </ComboBox>
                   <local:DiffStatView x:Name="DiffStats" DockPanel.Dock="Right" />
                   <TextBlock x:Name="DiffTitle" Classes="header" TextTrimming="CharacterEllipsis" />
@@ -783,10 +783,10 @@
             <!-- Search: Enter to search, Clear to show the whole history again -->
             <DockPanel Grid.Row="0" Margin="0,6,0,0">
               <ComboBox x:Name="SearchModeBox" DockPanel.Dock="Left" Width="150" Margin="0,0,6,0">
-                <ComboBoxItem>Message</ComboBoxItem>
-                <ComboBoxItem>Author</ComboBoxItem>
-                <ComboBoxItem>File or folder</ComboBoxItem>
-                <ComboBoxItem>Content</ComboBoxItem>
+                <ComboBoxItem Content="{local:Tr MAIN.SEARCH_IN_MESSAGE}"/>
+                <ComboBoxItem Content="{local:Tr MAIN.SEARCH_IN_AUTHOR}"/>
+                <ComboBoxItem Content="{local:Tr MAIN.SEARCH_IN_PATH}"/>
+                <ComboBoxItem Content="{local:Tr MAIN.SEARCH_IN_CONTENT}"/>
               </ComboBox>
               <CheckBox x:Name="AllBranchesBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.ALL_BRANCHES}"
                         Margin="8,0,0,0"
@@ -966,9 +966,9 @@
               <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                 <ComboBox x:Name="CommitDiffModeBox" DockPanel.Dock="Right" Width="170"
                           ToolTip.Tip="{local:Tr MAIN.DIFF_VIEW}">
-                  <ComboBoxItem>Unified</ComboBoxItem>
-                  <ComboBoxItem>Split</ComboBoxItem>
-                  <ComboBoxItem>Raw (git output)</ComboBoxItem>
+                  <ComboBoxItem Content="{local:Tr MAIN.UNIFIED}"/>
+                  <ComboBoxItem Content="{local:Tr MAIN.SPLIT}"/>
+                  <ComboBoxItem Content="{local:Tr MAIN.RAW}"/>
                 </ComboBox>
                 <CheckBox x:Name="CommitWrapBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.WRAP}" Margin="8,0"
                           ToolTip.Tip="{local:Tr MAIN.WRAP_LONG_LINES_INSTEAD}" />
@@ -980,8 +980,8 @@
                           ToolTip.Tip="{local:Tr MAIN.SHOW_SPACES_TABS_TRAILING}" />
                 <ComboBox x:Name="CommitFileModeBox" DockPanel.Dock="Right" Width="130" Margin="0,0,8,0"
                           ToolTip.Tip="{local:Tr MAIN.PER_FILE_LIST_CHANGED}">
-                  <ComboBoxItem>Per file</ComboBoxItem>
-                  <ComboBoxItem>Combined</ComboBoxItem>
+                  <ComboBoxItem Content="{local:Tr MAIN.PER_FILE}"/>
+                  <ComboBoxItem Content="{local:Tr MAIN.COMBINED}"/>
                 </ComboBox>
                 <local:DiffStatView x:Name="CommitDiffStats" DockPanel.Dock="Right" />
                 <TextBlock x:Name="CommitDiffTitle" Classes="header" TextTrimming="CharacterEllipsis" />
