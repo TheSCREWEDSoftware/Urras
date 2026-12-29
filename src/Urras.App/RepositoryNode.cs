@@ -57,6 +57,7 @@ public sealed class RepositoryNode : INotifyPropertyChanged
 
             _isExpanded = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(HasChips));
             _expandedChanged(this);
         }
     }
@@ -73,7 +74,8 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         }
     }
 
-    public bool HasChips => _chips.Count > 0;
+    // An open group's badges would repeat what the repositories below it show, so only closed ones have them
+    public bool HasChips => _chips.Count > 0 && (!IsGroup || !IsExpanded);
     private IReadOnlyList<StatusChip> _chips = Array.Empty<StatusChip>();
 
     // What the repository waits on, for the filters above the list
