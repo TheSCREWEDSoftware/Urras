@@ -693,7 +693,9 @@
       "one": "{{count}} Repository",
       "other": "{{count}} Repositorys"
     },
-    "NOT_PUBLISHED_SHORT": "nicht veröffentlicht"
+    "NOT_PUBLISHED_SHORT": "nicht veröffentlicht",
+    "SUBMODULE_PINNED": "Submodul, festgelegt von {{parent}}",
+    "SUBMODULE_OF": "Submodul von {{parent}}"
   },
   "ASSISTANT": {
     "TURN_AI_ASSISTANT_OPTIONS": "Schalten Sie zuerst den KI-Assistenten in den Optionen ein.",
@@ -1942,5 +1944,13 @@
     "REASON_OPEN": "Offen",
     "REASON_CLOSED": "Geschlossen",
     "REASON_MERGED": "Zusammengeführt"
+  },
+  "SUBMODULE": {
+    "PINNED": "Dies ist ein Submodul von {{parent}} (unter {{path}}), festgelegt auf Commit {{commit}} statt auf einen Branch. So erstellte Commits gehören zu keinem Branch und gehen leicht verloren; wechseln Sie daher zu {{branch}}, um es zu bearbeiten. Das setzt es auf den neuesten Commit des Branches, und {{parent}} zeigt das Submodul dann als geändert, bis Sie es dort committen.",
+    "ON_BRANCH": "Dies ist ein Submodul von {{parent}} (unter {{path}}), auf {{branch}}: Sie können hier committen und pushen. Committen Sie danach auch in {{parent}}, damit es auf den neuen Commit zeigt.",
+    "SWITCH": "Zu {{branch}} wechseln",
+    "OPEN_PARENT": "{{parent}} öffnen",
+    "SWITCHING": "Wechsle zu {{branch}}…",
+    "SWITCHED": "Auf {{branch}}; dieses Submodul kann jetzt bearbeitet werden."
   }
 }

@@ -693,7 +693,9 @@
       "one": "{{count}} repositorio",
       "other": "{{count}} repositorios"
     },
-    "NOT_PUBLISHED_SHORT": "no publicado"
+    "NOT_PUBLISHED_SHORT": "no publicado",
+    "SUBMODULE_PINNED": "submódulo, fijado por {{parent}}",
+    "SUBMODULE_OF": "submódulo de {{parent}}"
   },
   "ASSISTANT": {
     "TURN_AI_ASSISTANT_OPTIONS": "Activa primero el asistente de IA en Opciones.",
@@ -1942,5 +1944,13 @@
     "REASON_OPEN": "Abierta",
     "REASON_CLOSED": "Cerrada",
     "REASON_MERGED": "Fusionada"
+  },
+  "SUBMODULE": {
+    "PINNED": "Este es un submódulo de {{parent}} (en {{path}}), fijado en el commit {{commit}} y no en una rama. Los commits hechos así no pertenecen a ninguna rama y se pierden con facilidad, así que cambia a {{branch}} para editarlo. Eso lo lleva al último commit de la rama, y {{parent}} mostrará el submódulo como cambiado hasta que lo confirmes allí.",
+    "ON_BRANCH": "Este es un submódulo de {{parent}} (en {{path}}), en {{branch}}: puedes hacer commit y push aquí. Después haz commit también en {{parent}}, para que apunte al nuevo commit.",
+    "SWITCH": "Cambiar a {{branch}}",
+    "OPEN_PARENT": "Abrir {{parent}}",
+    "SWITCHING": "Cambiando a {{branch}}…",
+    "SWITCHED": "En {{branch}}; ahora se puede editar este submódulo."
   }
 }

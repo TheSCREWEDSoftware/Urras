@@ -693,7 +693,9 @@
       "one": "{{count}} dépôt",
       "other": "{{count}} dépôts"
     },
-    "NOT_PUBLISHED_SHORT": "non publié"
+    "NOT_PUBLISHED_SHORT": "non publié",
+    "SUBMODULE_PINNED": "sous-module, fixé par {{parent}}",
+    "SUBMODULE_OF": "sous-module de {{parent}}"
   },
   "ASSISTANT": {
     "TURN_AI_ASSISTANT_OPTIONS": "Activez d'abord l'assistant IA dans les options.",
@@ -1942,5 +1944,13 @@
     "REASON_OPEN": "Ouverte",
     "REASON_CLOSED": "Fermée",
     "REASON_MERGED": "Fusionnée"
+  },
+  "SUBMODULE": {
+    "PINNED": "Ceci est un sous-module de {{parent}} (dans {{path}}), fixé au commit {{commit}} et non à une branche. Les commits faits ainsi n'appartiennent à aucune branche et se perdent facilement : passez sur {{branch}} pour le modifier. Il passe alors au dernier commit de la branche, et {{parent}} indique le sous-module comme modifié jusqu'à ce que vous l'y validiez.",
+    "ON_BRANCH": "Ceci est un sous-module de {{parent}} (dans {{path}}), sur {{branch}} : vous pouvez valider et pousser ici. Validez ensuite aussi dans {{parent}}, pour qu'il pointe vers le nouveau commit.",
+    "SWITCH": "Passer sur {{branch}}",
+    "OPEN_PARENT": "Ouvrir {{parent}}",
+    "SWITCHING": "Passage sur {{branch}}…",
+    "SWITCHED": "Sur {{branch}} ; ce sous-module peut maintenant être modifié."
   }
 }

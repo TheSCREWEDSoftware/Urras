@@ -693,7 +693,9 @@
       "one": "{{count}} repository",
       "other": "{{count}} repositories"
     },
-    "NOT_PUBLISHED_SHORT": "not published"
+    "NOT_PUBLISHED_SHORT": "not published",
+    "SUBMODULE_PINNED": "submodule, pinned by {{parent}}",
+    "SUBMODULE_OF": "submodule of {{parent}}"
   },
   "ASSISTANT": {
     "TURN_AI_ASSISTANT_OPTIONS": "Turn on the AI assistant in Options first.",
@@ -1942,5 +1944,13 @@
     "REASON_OPEN": "Open",
     "REASON_CLOSED": "Closed",
     "REASON_MERGED": "Merged"
+  },
+  "SUBMODULE": {
+    "PINNED": "This is a submodule of {{parent}} (at {{path}}), pinned to commit {{commit}} rather than a branch. Commits made like this belong to no branch and are easily lost, so switch to {{branch}} to edit it. That moves it to the branch's latest commit, and {{parent}} then lists the submodule as changed until you commit it there.",
+    "ON_BRANCH": "This is a submodule of {{parent}} (at {{path}}), on {{branch}}: you can commit and push here. Then commit in {{parent}} as well, so it points at the new commit.",
+    "SWITCH": "Switch to {{branch}}",
+    "OPEN_PARENT": "Open {{parent}}",
+    "SWITCHING": "Switching to {{branch}}…",
+    "SWITCHED": "On {{branch}}; this submodule can be edited now."
   }
 }

@@ -152,6 +152,14 @@ public sealed class RepositoryNode : INotifyPropertyChanged
             }
         }
 
+        // A submodule says whose it is; pinned at its parent's commit, it isn't on a branch to edit
+        if (summary.Submodule is { } parent)
+        {
+            text = summary.PinnedSubmodule ? Tr.T("TREE.SUBMODULE_PINNED", ("parent", parent.Name))
+                                           : Tr.T("TREE.SUBMODULE_OF", ("parent", parent.Name)) + " · " + text;
+            brush = summary.PinnedSubmodule ? ThemeBrushes.Info : brush;
+        }
+
         Detail = text;
         DetailBrush = brush;
         Chips = StatusChip.ForRepository(summary);

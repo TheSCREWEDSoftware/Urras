@@ -685,7 +685,9 @@
     "REPOSITORIES": {
       "other": "저장소 {{count}}개"
     },
-    "NOT_PUBLISHED_SHORT": "게시되지 않음"
+    "NOT_PUBLISHED_SHORT": "게시되지 않음",
+    "SUBMODULE_PINNED": "하위 모듈, {{parent}}에 고정됨",
+    "SUBMODULE_OF": "{{parent}}의 하위 모듈"
   },
   "ASSISTANT": {
     "TURN_AI_ASSISTANT_OPTIONS": "먼저 옵션에서 AI 도우미를 켜세요.",
@@ -1887,5 +1889,13 @@
     "REASON_OPEN": "열림",
     "REASON_CLOSED": "닫힘",
     "REASON_MERGED": "병합됨"
+  },
+  "SUBMODULE": {
+    "PINNED": "{{parent}}의 하위 모듈({{path}})이며, 브랜치가 아닌 커밋 {{commit}}에 고정되어 있습니다. 이 상태에서 만든 커밋은 어느 브랜치에도 속하지 않아 잃어버리기 쉬우므로, 편집하려면 {{branch}}(으)로 전환하세요. 그러면 브랜치의 최신 커밋으로 이동하며, {{parent}}에서 커밋할 때까지 하위 모듈이 변경됨으로 표시됩니다.",
+    "ON_BRANCH": "{{parent}}의 하위 모듈({{path}})이며 {{branch}}에 있습니다. 여기서 커밋하고 푸시할 수 있습니다. 그런 다음 {{parent}}에서도 커밋해 새 커밋을 가리키게 하세요.",
+    "SWITCH": "{{branch}}(으)로 전환",
+    "OPEN_PARENT": "{{parent}} 열기",
+    "SWITCHING": "{{branch}}(으)로 전환하는 중…",
+    "SWITCHED": "{{branch}}에 있습니다. 이제 이 하위 모듈을 편집할 수 있습니다."
   }
 }

@@ -685,7 +685,9 @@
     "REPOSITORIES": {
       "other": "{{count}} 個儲存庫"
     },
-    "NOT_PUBLISHED_SHORT": "未釋出"
+    "NOT_PUBLISHED_SHORT": "未釋出",
+    "SUBMODULE_PINNED": "子模組，由 {{parent}} 固定",
+    "SUBMODULE_OF": "{{parent}} 的子模組"
   },
   "ASSISTANT": {
     "TURN_AI_ASSISTANT_OPTIONS": "請先在選項中開啟 AI 助手。",
@@ -1887,5 +1889,13 @@
     "REASON_OPEN": "開啟",
     "REASON_CLOSED": "已關閉",
     "REASON_MERGED": "已合併"
+  },
+  "SUBMODULE": {
+    "PINNED": "這是 {{parent}} 的子模組（位於 {{path}}），固定在提交 {{commit}} 而不是某個分支上。這樣做的提交不屬於任何分支，很容易丟失，因此請切換到 {{branch}} 再編輯。切換後它會移到該分支的最新提交，在你於 {{parent}} 中提交之前，{{parent}} 會將該子模組顯示為已更改。",
+    "ON_BRANCH": "這是 {{parent}} 的子模組（位於 {{path}}），在 {{branch}} 上：可以在這裡提交和推送。之後也要在 {{parent}} 中提交，使其指向新的提交。",
+    "SWITCH": "切換到 {{branch}}",
+    "OPEN_PARENT": "開啟 {{parent}}",
+    "SWITCHING": "正在切換到 {{branch}}…",
+    "SWITCHED": "已在 {{branch}} 上；現在可以編輯這個子模組。"
   }
 }

@@ -48,6 +48,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         InitializeTitleBar();
         InitializeUpdates();
+        InitializeSubmoduleBanner();
         ShowMoreHistoryButton.Click += async (_, _) =>
         {
             _historyLimit += GitRepository.DEFAULT_HISTORY_LIMIT;
@@ -248,6 +249,7 @@ public partial class MainWindow : Window
                 // Only a branch that's both ahead and behind can have been rewritten, so the check is rarely run
                 _rewritten = status is { Ahead: > 0, Behind: > 0 } && await _repository.IsRewriteOfUpstreamAsync();
                 ShowSync(status, fetchedTask.Result);
+                await ShowSubmoduleAsync(status);
 
                 if (historyChanged)
                 {
@@ -293,6 +295,7 @@ public partial class MainWindow : Window
         _history = new List<CommitInfo>();
         ClearCommitFiles();
         OperationBanner.IsVisible = false;
+        SubmoduleBanner.IsVisible = false;
         RepositoryTitle.Text = Tr.T("MAIN.NO_REPOSITORY");
         ShowWindowTitle(null);
         ToolTip.SetTip(RepositoryTitle, null);

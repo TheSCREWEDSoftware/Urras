@@ -432,6 +432,9 @@ demo repository with branches, beside Urras's own projects.
 - CI results in a commit's details (GitHub checks and statuses, GitLab pipelines) when you're signed in
 - Bisect from History with a banner to mark commits; submodules, worktrees and Git LFS (with locks) from
   the Branch menu
+- A submodule says so: the list shows whose it is, and "pinned" while it sits at the commit its parent recorded
+  rather than on a branch. Opened, a banner explains whether it can be edited, offers **Switch to** its branch
+  (from `.gitmodules`, or the remote's main one) and opens the parent
 - Interactive rebase from History: reorder, reword, edit, squash, fix up or drop commits, with a backup tag
 - Conflict helper: a banner while a merge, rebase, cherry-pick or revert is stopped, taking one side or marking
   files resolved, then Continue or Abort

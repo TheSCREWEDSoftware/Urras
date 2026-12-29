@@ -685,7 +685,9 @@
     "REPOSITORIES": {
       "other": "{{count}} 个仓库"
     },
-    "NOT_PUBLISHED_SHORT": "未发布"
+    "NOT_PUBLISHED_SHORT": "未发布",
+    "SUBMODULE_PINNED": "子模块，由 {{parent}} 固定",
+    "SUBMODULE_OF": "{{parent}} 的子模块"
   },
   "ASSISTANT": {
     "TURN_AI_ASSISTANT_OPTIONS": "请先在选项中开启 AI 助手。",
@@ -1887,5 +1889,13 @@
     "REASON_OPEN": "打开",
     "REASON_CLOSED": "已关闭",
     "REASON_MERGED": "已合并"
+  },
+  "SUBMODULE": {
+    "PINNED": "这是 {{parent}} 的子模块（位于 {{path}}），固定在提交 {{commit}} 而不是某个分支上。这样做的提交不属于任何分支，很容易丢失，因此请切换到 {{branch}} 再编辑。切换后它会移到该分支的最新提交，在你于 {{parent}} 中提交之前，{{parent}} 会将该子模块显示为已更改。",
+    "ON_BRANCH": "这是 {{parent}} 的子模块（位于 {{path}}），在 {{branch}} 上：可以在这里提交和推送。之后也要在 {{parent}} 中提交，使其指向新的提交。",
+    "SWITCH": "切换到 {{branch}}",
+    "OPEN_PARENT": "打开 {{parent}}",
+    "SWITCHING": "正在切换到 {{branch}}…",
+    "SWITCHED": "已在 {{branch}} 上；现在可以编辑这个子模块。"
   }
 }
