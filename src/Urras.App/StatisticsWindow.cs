@@ -53,9 +53,23 @@ public sealed class StatisticsWindow : Window
         top.Children.Add(new TextBlock { Text = Tr.T("STATISTICS.CURRENT_BRANCH_MERGES_LEFT"), Foreground = MutedBrush,
                                          VerticalAlignment = VerticalAlignment.Center });
 
+        // Like the other windows over Urras, it has its own Close, which Escape also presses
+        Button close = new Button
+        {
+            Content = Tr.T("MAIN.CLOSE"),
+            IsDefault = true,
+            IsCancel = true,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+        close.Classes.Add("accent");
+        close.Click += (_, _) => Close();
+
         DockPanel root = new DockPanel { Margin = new Thickness(14) };
         DockPanel.SetDock(top, Dock.Top);
+        DockPanel.SetDock(close, Dock.Bottom);
         root.Children.Add(top);
+        root.Children.Add(close);
         root.Children.Add(new ScrollViewer { Content = _content });
         Content = root;
         Opened += async (_, _) => await LoadAsync();

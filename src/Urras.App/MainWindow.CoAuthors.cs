@@ -153,8 +153,12 @@ public partial class MainWindow
                                                       StringComparison.OrdinalIgnoreCase)))
             _coAuthors.Add(person);
 
-        CoAuthorBox.Text = string.Empty;
-        CoAuthorBox.SelectedItem = null;
+        // The box puts the typed text back after a pick, so it's emptied once that has happened
+        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            CoAuthorBox.Text = string.Empty;
+            CoAuthorBox.SelectedItem = null;
+        });
         ShowCoAuthorChips();
     }
 

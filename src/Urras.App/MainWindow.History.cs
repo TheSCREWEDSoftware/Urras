@@ -182,7 +182,8 @@ public partial class MainWindow
         {
             List<BlameLine> lines = await _repository.GetBlameAsync(path, revision);
             string at = revision == null ? Tr.T("HISTORY.WORKING_COPY") : Hashes.Short(revision);
-            BlameWindow window = new BlameWindow(Tr.T("HISTORY.BLAME", ("path", path), ("at", at)), lines);
+            BlameWindow window = new BlameWindow(Tr.T("HISTORY.BLAME", ("path", path), ("at", at)), path,
+                                                 lines);
             window.CommitRequested += async hash => await ShowCommitByHashAsync(hash);
             window.Show(this);
         }

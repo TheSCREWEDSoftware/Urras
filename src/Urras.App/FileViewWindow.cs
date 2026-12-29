@@ -31,6 +31,12 @@ public sealed class FileViewWindow : Window
         Title = title;
         Width = WINDOW_WIDTH;
         Height = WINDOW_HEIGHT;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.Escape)
+                Close();
+        };
         Content = contents == null ? Message(Tr.T("FILE_VIEW.FILE_DOES_NOT_EXIST"))
                   : ImageFiles.IsImage(path) ? ImageView(contents)
                                              : TextView(path, contents);
@@ -49,7 +55,8 @@ public sealed class FileViewWindow : Window
         ListBox list = new ListBox
         {
             ItemsSource = Numbered(lines, null),
-            ItemTemplate = new FuncDataTemplate<NumberedLine>(Row)
+            ItemTemplate = new FuncDataTemplate<NumberedLine>(Row),
+            Classes = { "code" }
         };
         _ = ColourAsync(list, path, lines);
         return list;
@@ -91,7 +98,7 @@ public sealed class FileViewWindow : Window
     }
 
     // Runs of one syntax colour; tabs become four spaces
-    private static IReadOnlyList<TextSegment> Segments(string text, SyntaxColour[]? kinds)
+    internal static IReadOnlyList<TextSegment> Segments(string text, SyntaxColour[]? kinds)
     {
         List<TextSegment> segments = new List<TextSegment>();
         int start = 0;

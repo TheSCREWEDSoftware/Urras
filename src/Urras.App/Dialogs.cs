@@ -321,7 +321,13 @@ public static partial class Dialogs
         }
 
         TextBox filter = new TextBox { Watermark = Tr.T("DIALOGS.FILTER"), Classes = { "clearButton" } };
-        ListBox list = new ListBox { ItemsSource = all, Height = LIST_HEIGHT, SelectedIndex = 0 };
+        ListBox list = new ListBox
+        {
+            ItemsSource = all,
+            Height = LIST_HEIGHT,
+            SelectedIndex = 0,
+            Classes = { "compact" }
+        };
         filter.TextChanged += (_, _) =>
         {
             string text = filter.Text ?? string.Empty;
@@ -482,7 +488,8 @@ public static partial class Dialogs
         {
             ItemsSource = items,
             Height = LIST_HEIGHT,
-            SelectedIndex = items.Count > 0 ? 0 : -1
+            SelectedIndex = items.Count > 0 ? 0 : -1,
+            Classes = { "compact" }
         };
         WrapPanel buttons = new WrapPanel();
         foreach (string action in actions)

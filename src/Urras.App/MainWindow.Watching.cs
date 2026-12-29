@@ -30,6 +30,8 @@ public partial class MainWindow
                 await RefreshAsync();
         };
 
+        // Started behind another window, Urras isn't activated, so the repository is loaded as soon as it opens
+        Opened += async (_, _) => await RefreshAsync();
         Activated += async (_, _) =>
         {
             if (_changedOnDisk || DateTime.UtcNow - _lastRefresh > ActivationRefresh)

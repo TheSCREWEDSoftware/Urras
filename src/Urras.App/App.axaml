@@ -37,6 +37,17 @@
     <Style Selector="ListBoxItem, TreeViewItem">
       <Setter Property="CornerRadius" Value="6" />
     </Style>
+    <!-- Code shown line by line, as in an editor: no gaps between rows -->
+    <Style Selector="ListBox.code ListBoxItem">
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <!-- Lists in dialogs: a line of text per row, so more fit without scrolling -->
+    <Style Selector="ListBox.compact ListBoxItem">
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
     <Style Selector="GridSplitter">
       <Setter Property="Background" Value="Transparent" />
     </Style>
