@@ -32,6 +32,8 @@ public partial class MainWindow : Window
     private readonly StringBuilder _log = new StringBuilder();
     private GitRepository? _repository;
     private RepositoryStatus? _status;
+    // What the status bar last said about the branch, so another repository's replaces it but a message doesn't
+    private string? _describedStatus;
     private List<BranchInfo> _branches = new List<BranchInfo>();
     private bool _busy;
     private bool _refreshing;
@@ -269,8 +271,11 @@ public partial class MainWindow : Window
             await LoadTemplateAsync();
             UpdateHints();
 
-            if (!_busy && StatusText.Text == Tr.T("MAIN.READY"))
-                SetStatus(DescribeStatus(status), false);
+            if (!_busy && (StatusText.Text == Tr.T("MAIN.READY") || StatusText.Text == _describedStatus))
+            {
+                _describedStatus = DescribeStatus(status);
+                SetStatus(_describedStatus, false);
+            }
         }
         catch (GitException exception)
         {
@@ -303,6 +308,8 @@ public partial class MainWindow : Window
         UnstagedHeader.Text = Tr.T("MAIN.CHANGES");
         StagedHeader.Text = Tr.T("MAIN.STAGED");
         ShowSync(null, null);
+        if (_describedStatus != null && StatusText.Text == _describedStatus)
+            SetStatus(Tr.T("MAIN.READY"), false);
         _suppressSelection = false;
         UpdateHints();
         UpdateButtons();
