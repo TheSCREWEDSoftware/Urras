@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Git;
 using Urras.Core.Localization;
@@ -48,17 +49,27 @@ public partial class MainWindow
     private Button NeedsButton(RepositoryNeeds need, int count, string key)
     {
         bool shown = _needsFilter == need;
-        StatusChip chip = StatusChip.Of(need, StatusChip.Symbol(need) + " " + count + " " + StatusChip.Short(need),
+        StatusChip chip = StatusChip.Of(need, count + " " + StatusChip.Short(need),
                                         Tr.Count(key, count) + ". " +
                                         Tr.T(shown ? "NEEDS.SHOWN_CLICK_FOR_ALL" : "NEEDS.CLICK_FOR_THESE"));
         Button button = new Button
         {
-            Content = new TextBlock
+            Content = new StackPanel
             {
-                Text = chip.Text,
-                Foreground = chip.Foreground,
-                FontWeight = shown ? FontWeight.Bold : FontWeight.SemiBold,
-                TextDecorations = shown ? TextDecorations.Underline : null
+                Orientation = Orientation.Horizontal,
+                Spacing = 5,
+                Children =
+                {
+                    chip.IconControl(),
+                    new TextBlock
+                    {
+                        Text = chip.Text,
+                        Foreground = chip.Foreground,
+                        FontWeight = shown ? FontWeight.Bold : FontWeight.SemiBold,
+                        TextDecorations = shown ? TextDecorations.Underline : null,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                }
             },
             Background = chip.Background,
             BorderBrush = chip.Border,
