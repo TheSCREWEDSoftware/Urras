@@ -25,6 +25,7 @@ you already have installed.
   - [Build a standalone app](#build-a-standalone-app)
   - [Run the tests](#run-the-tests)
 - [Features](#features)
+- [Languages](#languages)
 - [For maintainers: build types and releases](#for-maintainers-build-types-and-releases)
 - [Project layout and settings](#project-layout-and-settings)
 - [Contributing](#contributing)
@@ -614,6 +615,23 @@ demo repository with branches, beside Urras's own projects.
 </table>
 
 </details>
+
+## Languages
+
+Urras comes in English, Korean, French, German, Simplified and Traditional Chinese, Spanish (Spain), Spanish (Mexico)
+and Russian, the same set as Anarres. The files are named the same way: `enUS.json`, `koKR.json` and so on. It
+starts in the system's language when it has it, and in English otherwise. **Options > Language** picks another and
+offers to restart.
+
+Only Urras's own windows are translated. Commit messages, branch and file names, and Git's own output stay as they
+are.
+
+Every language but English was translated automatically by Claude Opus 5.5 (Anthropic), and the Language page says so
+for each one. Corrections from people who speak them are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+- `URRAS_LANGUAGE`, such as `deDE` or `zhTW`, sets the language for one run.
+- The texts are JSON files nested the way Keira3's are, with `{{name}}` where something is filled in. A file put in an
+  `i18n` folder beside the program replaces the built-in one, so a correction can be tried without building anything.
 
 ## For maintainers: build types and releases
 
