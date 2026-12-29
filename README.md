@@ -119,8 +119,9 @@ demo repository with branches, beside Urras's own projects.
 - Repository list: add existing folders, create new repositories, clone
 - Repository groups: by name (each repository with its forks and clones inside), by folder, by owner, or a
   manual layout you can rename and reorder; pin repositories and folders to the top (marked [P]) and to the
-  toolbar; fetch or pull a whole group; each repository shows its branch, remote, commits to push and pull,
-  and uncommitted changes
+  toolbar; fetch, pull or push a whole group, or several repositories picked with Ctrl or Shift
+- Coloured badges on each repository: commits to push and pull, changed and conflicted files; groups count
+  each kind, and a line above the list totals them across every repository and shows only those on a click
 - Import many repositories at once: everything in a folder, GitHub Desktop's list, or cloned from GitHub
 - Open repositories and files in the file explorer, a terminal or VS Code; copy paths and commit SHAs
 - Create a pull request from the current branch with Ctrl+R, the push menu, the Branch menu or the branch box;
@@ -136,9 +137,10 @@ demo repository with branches, beside Urras's own projects.
   local repository and Clone (owner/name is enough for GitHub), with the same shortcuts
 - A screen for repositories whose folder is gone (Locate, Scan drives, Clone again or Remove), and a worktree
   switcher
-- Scan drives finds missing repositories by folder name or remote, on every drive or just the ones you tick;
-  those not found can be removed or re-created (a fresh clone or an empty repository, not the lost files).
-  It can also run quietly each time Urras starts
+- Scan drives finds missing repositories by folder name or remote: near the others first, then on every drive
+  or just the ones you tick, and the rest of a folder that moved together at once. Those not found can be
+  removed or re-created (a fresh clone or an empty repository, not the lost files). It can also run quietly
+  each time Urras starts
 
 
 <table>
@@ -269,8 +271,8 @@ demo repository with branches, beside Urras's own projects.
 - A column of change marks beside each diff and preview: hovering one names its lines ("Lines from 12 - 18 added"),
   clicking it goes there; a file opens at its first change
 - Syntax colours for 60+ languages from Visual Studio Code's grammars, in the theme's colours or a scheme such
-  as Dark Plus or Monokai (Options > Appearance), word-level highlights in changed lines, optional whitespace and
-  CRLF/LF markers, wrapped or scrolling lines
+  as Dark Plus or Monokai (Options > Appearance), the changed characters (or whole words) marked in changed
+  lines, optional whitespace and CRLF/LF markers, wrapped or scrolling lines
 - Commits shown per file (a list of changed files) or combined; images compared side by side, as a swipe or
   as an onion skin
 
@@ -498,7 +500,8 @@ demo repository with branches, beside Urras's own projects.
   GitLab too once registered
   ([docs/oauth.md](docs/oauth.md)), and a personal access token for everything else
 - View a repository on GitHub, GitLab, Bitbucket or Codeberg; forks ask once, like GitHub Desktop, whether they
-  contribute to the parent or are for your own purposes, and say what you can push to
+  contribute to the parent or are for your own purposes, and say what you can push to; a push refused for
+  lack of access offers to fork and push there, and a fork whose upstream points elsewhere is offered the fix
 
 </details>
 
