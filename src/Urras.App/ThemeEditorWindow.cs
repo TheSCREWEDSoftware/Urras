@@ -25,7 +25,7 @@ public sealed class ThemeEditorWindow : Window
                                                                           Tr.T("THEME_EDITOR.LIGHT") }, Width = 140 };
     private readonly Dictionary<string, (TextBox Value, Border Swatch)> _rows =
         new Dictionary<string, (TextBox Value, Border Swatch)>();
-    private readonly TextBlock _problem = new TextBlock { Foreground = Brushes.IndianRed, IsVisible = false,
+    private readonly TextBlock _problem = new TextBlock { Foreground = ThemeBrushes.Error, IsVisible = false,
                                                           TextWrapping = TextWrapping.Wrap };
 
     // about says which theme this is, such as "Fel, a ready-made theme"

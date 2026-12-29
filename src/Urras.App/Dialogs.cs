@@ -717,7 +717,7 @@ public static partial class Dialogs
         };
         CheckBox confirm = new CheckBox { Content = Tr.T("DIALOGS.ASK_BEFORE_RUNNING"),
                                          IsChecked = existing?.Confirm ?? false };
-        TextBlock problem = new TextBlock { Foreground = Brushes.IndianRed, TextWrapping = TextWrapping.Wrap };
+        TextBlock problem = new TextBlock { Foreground = ThemeBrushes.Error, TextWrapping = TextWrapping.Wrap };
 
         Button save = new Button { Content = Tr.T("COMMON.SAVE"), IsDefault = true };
         Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };

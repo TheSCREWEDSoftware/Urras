@@ -32,6 +32,12 @@ public static class ThemeColours
     public const string STATUS_CHANGES = "StatusChanges";
     public const string STATUS_CONFLICT = "StatusConflict";
     public const string WARNING = "Warning";
+    public const string CO_AUTHOR = "CoAuthor";
+    public const string CO_AUTHOR_TEXT = "CoAuthorText";
+    public const string CONFLICT_CURRENT = "ConflictCurrent";
+    public const string CONFLICT_INCOMING = "ConflictIncoming";
+    public const string CONFLICT_RESOLVED = "ConflictResolved";
+    public const string CONFLICT_UNRESOLVED = "ConflictUnresolved";
     public const string ADDED = "Added";
     public const string REMOVED = "Removed";
     public const string ACCENT = "Accent";
@@ -79,6 +85,12 @@ public static class ThemeColours
         new ThemeColour(STATUS_PULL, "Repository list: commits to pull", "#F0883E", "#BC4C00"),
         new ThemeColour(STATUS_CHANGES, "Repository list: changed files", "#E3B341", "#9A6700"),
         new ThemeColour(STATUS_CONFLICT, "Repository list: conflicted files", "#FF7B72", "#CF222E"),
+        new ThemeColour(CO_AUTHOR, "Co-author chips under the commit message", "#1F6FEB", "#0969DA"),
+        new ThemeColour(CO_AUTHOR_TEXT, "Text on co-author chips", "#FFFFFF", "#FFFFFF"),
+        new ThemeColour(CONFLICT_CURRENT, "Conflicts: the current side", "#26539BF5", "#DDF4FF"),
+        new ThemeColour(CONFLICT_INCOMING, "Conflicts: the incoming side", "#26F0883E", "#FFF1E5"),
+        new ThemeColour(CONFLICT_RESOLVED, "Conflicts: a resolved result", "#1A57AB5A", "#DAFBE1"),
+        new ThemeColour(CONFLICT_UNRESOLVED, "Conflicts: a result still to choose", "#26E5534B", "#FFEBE9"),
         new ThemeColour(ADDED, "Added, in statistics", "#57AB5A", "#1A7F37"),
         new ThemeColour(REMOVED, "Removed, in statistics", "#E5534B", "#CF222E"),
         new ThemeColour(ACCENT, "Accent: selection, main buttons, checkboxes, bisect banner", "#8B7CF6", "#6E56CF"),

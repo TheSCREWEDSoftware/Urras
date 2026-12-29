@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
 using Urras.Core.Localization;
+using Urras.Core.Settings;
 
 namespace Urras.App;
 
@@ -14,7 +15,8 @@ public partial class MainWindow
 {
     // Waits for a pause in typing before searching a platform
     private const int TYPING_PAUSE_MILLISECONDS = 300;
-    private static readonly IBrush ChipBrush = new SolidColorBrush(Color.Parse("#1F6FEB"));
+    private static IBrush ChipBrush => ThemeBrushes.Get(ThemeColours.CO_AUTHOR);
+    private static IBrush ChipTextBrush => ThemeBrushes.Get(ThemeColours.CO_AUTHOR_TEXT);
 
     private readonly List<CoAuthor> _coAuthors = new List<CoAuthor>();
     private List<CoAuthor> _knownPeople = new List<CoAuthor>();
@@ -176,7 +178,7 @@ public partial class MainWindow
                 Content = "×",
                 Padding = new Thickness(4, 0),
                 Background = Brushes.Transparent,
-                Foreground = Brushes.White,
+                Foreground = ChipTextBrush,
                 VerticalAlignment = VerticalAlignment.Center
             };
             remove.Click += (_, _) =>
@@ -198,7 +200,7 @@ public partial class MainWindow
             content.Children.Add(new TextBlock
             {
                 Text = person.Label,
-                Foreground = Brushes.White,
+                Foreground = ChipTextBrush,
                 VerticalAlignment = VerticalAlignment.Center
             });
             content.Children.Add(remove);

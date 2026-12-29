@@ -17,11 +17,11 @@ public sealed class ConflictWindow : Window
 
     private static readonly FontFamily MonoFont =
         new FontFamily("Cascadia Mono,Consolas,DejaVu Sans Mono,Liberation Mono,monospace");
-    private static readonly IBrush OursBrush = Brush("#26539BF5");
-    private static readonly IBrush TheirsBrush = Brush("#26F0883E");
-    private static readonly IBrush ResultBrush = Brush("#1A57AB5A");
-    private static readonly IBrush UnresolvedBrush = Brush("#26E5534B");
-    private static readonly IBrush MutedBrush = Brush("#8B949E");
+    private static IBrush OursBrush => ThemeBrushes.Get(ThemeColours.CONFLICT_CURRENT);
+    private static IBrush TheirsBrush => ThemeBrushes.Get(ThemeColours.CONFLICT_INCOMING);
+    private static IBrush ResultBrush => ThemeBrushes.Get(ThemeColours.CONFLICT_RESOLVED);
+    private static IBrush UnresolvedBrush => ThemeBrushes.Get(ThemeColours.CONFLICT_UNRESOLVED);
+    private static IBrush MutedBrush => ThemeBrushes.MutedText;
     private static IBrush FrameBrush => ThemeBrushes.Divider;
 
     private readonly ConflictFile _file;
@@ -289,10 +289,5 @@ public sealed class ConflictWindow : Window
             FontFamily = MonoFont,
             TextWrapping = TextWrapping.NoWrap
         };
-    }
-
-    private static IBrush Brush(string colour)
-    {
-        return new SolidColorBrush(Color.Parse(colour));
     }
 }
