@@ -238,7 +238,8 @@ public sealed class MarkdownDiffView : UserControl
 
     private Control Page(List<MarkdownBlock> blocks, HashSet<int> changed, IBrush? background, IBrush? bar)
     {
-        StackPanel page = new StackPanel { Spacing = 8 };
+        // Clipped, so nothing wide on one side can spill over the other
+        StackPanel page = new StackPanel { Spacing = 8, ClipToBounds = true };
         for (int i = 0; i < blocks.Count; ++i)
         {
             // Rows of a CSV table go in one grid, so their columns line up, with changed rows marked
@@ -341,20 +342,21 @@ public sealed class MarkdownDiffView : UserControl
         };
         HashSet<int> marked = changed.Where(index => index >= start && index < end).Select(index => index - start)
                                      .ToHashSet();
-        return Table(table, marked, background, blocks[start].Level == 0);
+        return Table(table, marked, background, blocks[start].Level == 0, false);
     }
 
     private Control Table(MarkdownBlock block)
     {
-        return Table(block, new HashSet<int>(), null, true);
+        return Table(block, new HashSet<int>(), null, true, true);
     }
 
-    private Control Table(MarkdownBlock block, HashSet<int> marked, IBrush? background, bool header)
+    // fit shares the width between the columns so text wraps; CSV rows keep each column as wide as its content
+    private Control Table(MarkdownBlock block, HashSet<int> marked, IBrush? background, bool header, bool fit)
     {
         int columns = block.Rows.Max(row => row.Count);
         Grid grid = new Grid();
         for (int column = 0; column < columns; ++column)
-            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+            grid.ColumnDefinitions.Add(new ColumnDefinition(fit ? GridLength.Star : GridLength.Auto));
         for (int row = 0; row < block.Rows.Count; ++row)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
@@ -384,7 +386,7 @@ public sealed class MarkdownDiffView : UserControl
             BorderBrush = RuleBrush,
             BorderThickness = new Thickness(1, 1, 0, 0),
             Child = grid,
-            HorizontalAlignment = HorizontalAlignment.Left
+            HorizontalAlignment = fit ? HorizontalAlignment.Stretch : HorizontalAlignment.Left
         };
     }
 
@@ -469,8 +471,11 @@ public sealed class MarkdownDiffView : UserControl
                 holder.Child = new Image
                 {
                     Source = bitmap,
-                    Width = Math.Min(span.Width ?? bitmap.Size.Width, MAX_IMAGE_WIDTH),
-                    Stretch = Stretch.Uniform
+                    // At most its own size, and smaller when its column is narrower, as in a README's table
+                    MaxWidth = Math.Min(span.Width ?? bitmap.Size.Width, MAX_IMAGE_WIDTH),
+                    Stretch = Stretch.Uniform,
+                    StretchDirection = StretchDirection.DownOnly,
+                    HorizontalAlignment = HorizontalAlignment.Left
                 };
             }
             catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or
