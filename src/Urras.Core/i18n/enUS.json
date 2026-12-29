@@ -1015,7 +1015,6 @@
     "SWITCH_BRANCH_YOU_WANT": "Switch to the branch you want to propose first.",
     "SIGN_ACCOUNT_ACCOUNTS_SEE": "Sign in to an account (Accounts…) to see notifications.",
     "NOTHING_NEW": "Nothing new.",
-    "UNREAD_NOTIFICATIONS": "Unread notifications:",
     "COULDN_MARK_READ": "Couldn't mark it as read: {{exception}}",
     "NOTIFICATIONS_COUNTED": "Notifications ({{count}})"
   },
@@ -1885,5 +1884,42 @@
     "SYNTAX_ATTRIBUTE": "Code: attributes",
     "SYNTAX_EMPHASIS": "Code: emphasis in Markdown",
     "SYNTAX_FUNCTION": "Code: function and method names"
+  },
+  "NOTIFICATIONS": {
+    "FILTER": "Filter by repository, title or reason",
+    "MARK_ALL": "Mark all as read",
+    "LOADING": "Loading…",
+    "HINT": "Double-click or Enter opens it in the browser and marks it read. Ctrl or Shift picks several.",
+    "UNREAD": {
+      "one": "{{count}} unread",
+      "other": "{{count}} unread"
+    },
+    "KIND_ISSUE": "Issue",
+    "KIND_PULL": "Pull request",
+    "KIND_MERGE": "Merge request",
+    "KIND_RELEASE": "Release",
+    "KIND_DISCUSSION": "Discussion",
+    "KIND_COMMIT": "Commit",
+    "KIND_CHECKS": "Checks",
+    "KIND_ALERT": "Security alert",
+    "REASON_ASSIGNED": "Assigned to you",
+    "REASON_AUTHOR": "You opened it",
+    "REASON_COMMENT": "You commented",
+    "REASON_MENTION": "Mentioned you",
+    "REASON_TEAM_MENTION": "Mentioned your team",
+    "REASON_REVIEW_REQUESTED": "Review requested",
+    "REASON_REVIEW_SUBMITTED": "Review submitted",
+    "REASON_SUBSCRIBED": "Watching",
+    "REASON_STATE_CHANGE": "State changed",
+    "REASON_CI": "Workflow run",
+    "REASON_SECURITY": "Security alert",
+    "REASON_INVITATION": "Invitation",
+    "REASON_APPROVAL": "Approval needed",
+    "REASON_UNMERGEABLE": "Can't be merged",
+    "REASON_MARKED": "On your to-do list",
+    "REASON_ADDRESSED": "Addressed to you",
+    "REASON_OPEN": "Open",
+    "REASON_CLOSED": "Closed",
+    "REASON_MERGED": "Merged"
   }
 }

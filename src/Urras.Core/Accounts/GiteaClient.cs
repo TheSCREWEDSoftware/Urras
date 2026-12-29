@@ -154,7 +154,8 @@ public sealed class GiteaClient : PlatformClient
                 : string.Empty;
             return new PlatformNotification(Number(item, "id").ToString(), repository,
                                             Text(subject, "title") ?? string.Empty, Text(subject, "type") ?? "",
-                                            Text(subject, "state") ?? string.Empty, Text(subject, "html_url"));
+                                            Text(subject, "state") ?? string.Empty, Text(subject, "html_url"),
+                                            PlatformNotification.Time(Text(item, "updated_at")));
         }).ToList();
     }
 

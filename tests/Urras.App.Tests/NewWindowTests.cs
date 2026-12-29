@@ -46,6 +46,11 @@ public sealed class NewWindowTests
         }
     }
 
+    private static bool Shows(Window window, string text)
+    {
+        return window.GetVisualDescendants().OfType<TextBlock>().Any(block => block.Text == text);
+    }
+
     private static Window Owner()
     {
         Window owner = new Window();
@@ -92,6 +97,46 @@ public sealed class NewWindowTests
           .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Ui.Pump(() => task.IsCompleted);
         Assert.Equal("https://github.com/ryan/B_Forlorn-Hope---Complete.git", task.Result?.CloneUrl);
+        owner.Close();
+    }
+
+    // Notifications show their kind, reason and time, and marking one read takes it off without closing
+    [AvaloniaFact]
+    public void NotificationsStayOpenWhileMarkingRead()
+    {
+        Window owner = Owner();
+        GitHubClient client = new GitHubClient(new HttpClient(new FakeGitHub()), "t");
+        List<NotificationEntry> entries = new List<NotificationEntry>
+        {
+            new NotificationEntry(client, new PlatformNotification("1", "azerothcore/Keira3", "Search the fields",
+                                                                   "Issue", "mention", null,
+                                                                   DateTimeOffset.Now.AddHours(-3))),
+            new NotificationEntry(client, new PlatformNotification("2", "azerothcore/azerothcore-wotlk",
+                                                                   "fix(DB): Arathi Basin flag", "PullRequest",
+                                                                   "review_requested", null, DateTimeOffset.Now))
+        };
+        List<string> marked = new List<string>();
+        NotificationsWindow window = new NotificationsWindow(
+            () => Task.FromResult<IReadOnlyList<NotificationEntry>>(entries.ToList()),
+            entry =>
+            {
+                marked.Add(entry.Notification.Id);
+                return Task.FromResult(true);
+            }, _ => { });
+        Task task = window.ShowDialog(owner);
+        Ui.Pump(() => Shows(window, "2 unread"));
+        Assert.NotNull(Ui.Find<TextBlock>(window, text => text.Text?.Contains("Review requested") == true));
+
+        // The newest is first and picked; marking it read leaves the other
+        Ui.Find<Button>(window, button => button.Content as string == "Mark as read")
+          .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Ui.Pump(() => marked.Count == 1);
+        Assert.Equal("2", marked[0]);
+        Ui.Pump(() => Shows(window, "1 unread"));
+        Assert.True(Shows(window, "1 unread"), "one is left");
+        Assert.False(task.IsCompleted, "the window stays open");
+        window.Close();
+        Ui.Pump(() => task.IsCompleted);
         owner.Close();
     }
 

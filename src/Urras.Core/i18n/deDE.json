@@ -1015,7 +1015,6 @@
     "SWITCH_BRANCH_YOU_WANT": "Wechseln Sie zuerst zu dem Branch, den Sie vorschlagen möchten.",
     "SIGN_ACCOUNT_ACCOUNTS_SEE": "Melden Sie sich bei einem Konto an (Konten…), um Benachrichtigungen zu sehen.",
     "NOTHING_NEW": "Nichts Neues.",
-    "UNREAD_NOTIFICATIONS": "Ungelesene Benachrichtigungen:",
     "COULDN_MARK_READ": "Konnte nicht als gelesen markiert werden: {{exception}}",
     "NOTIFICATIONS_COUNTED": "Benachrichtigungen ({{count}})"
   },
@@ -1885,5 +1884,42 @@
     "SYNTAX_ATTRIBUTE": "Code: Attribute",
     "SYNTAX_EMPHASIS": "Code: Hervorhebung in Markdown",
     "SYNTAX_FUNCTION": "Code: Funktions- und Methodennamen"
+  },
+  "NOTIFICATIONS": {
+    "FILTER": "Nach Repository, Titel oder Grund filtern",
+    "MARK_ALL": "Alle als gelesen markieren",
+    "LOADING": "Wird geladen…",
+    "HINT": "Doppelklick oder Enter öffnet sie im Browser und markiert sie als gelesen. Strg oder Umschalt wählt mehrere.",
+    "UNREAD": {
+      "one": "{{count}} ungelesen",
+      "other": "{{count}} ungelesen"
+    },
+    "KIND_ISSUE": "Issue",
+    "KIND_PULL": "Pull Request",
+    "KIND_MERGE": "Merge Request",
+    "KIND_RELEASE": "Release",
+    "KIND_DISCUSSION": "Diskussion",
+    "KIND_COMMIT": "Commit",
+    "KIND_CHECKS": "Prüfungen",
+    "KIND_ALERT": "Sicherheitswarnung",
+    "REASON_ASSIGNED": "Ihnen zugewiesen",
+    "REASON_AUTHOR": "Von Ihnen eröffnet",
+    "REASON_COMMENT": "Sie haben kommentiert",
+    "REASON_MENTION": "Erwähnt Sie",
+    "REASON_TEAM_MENTION": "Erwähnt Ihr Team",
+    "REASON_REVIEW_REQUESTED": "Review angefragt",
+    "REASON_REVIEW_SUBMITTED": "Review abgegeben",
+    "REASON_SUBSCRIBED": "Beobachtet",
+    "REASON_STATE_CHANGE": "Status geändert",
+    "REASON_CI": "Workflow-Lauf",
+    "REASON_SECURITY": "Sicherheitswarnung",
+    "REASON_INVITATION": "Einladung",
+    "REASON_APPROVAL": "Freigabe nötig",
+    "REASON_UNMERGEABLE": "Nicht zusammenführbar",
+    "REASON_MARKED": "Auf Ihrer To-do-Liste",
+    "REASON_ADDRESSED": "An Sie gerichtet",
+    "REASON_OPEN": "Offen",
+    "REASON_CLOSED": "Geschlossen",
+    "REASON_MERGED": "Zusammengeführt"
   }
 }

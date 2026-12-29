@@ -1039,7 +1039,6 @@
     "SWITCH_BRANCH_YOU_WANT": "Сначала переключитесь на ветку, которую хотите предложить.",
     "SIGN_ACCOUNT_ACCOUNTS_SEE": "Войдите в учётную запись («Учётные записи…»), чтобы видеть уведомления.",
     "NOTHING_NEW": "Ничего нового.",
-    "UNREAD_NOTIFICATIONS": "Непрочитанные уведомления:",
     "COULDN_MARK_READ": "Не удалось отметить как прочитанное: {{exception}}",
     "NOTIFICATIONS_COUNTED": "Уведомления ({{count}})"
   },
@@ -1993,5 +1992,44 @@
     "SYNTAX_ATTRIBUTE": "Код: атрибуты",
     "SYNTAX_EMPHASIS": "Код: выделение в Markdown",
     "SYNTAX_FUNCTION": "Код: имена функций и методов"
+  },
+  "NOTIFICATIONS": {
+    "FILTER": "Фильтр по репозиторию, заголовку или причине",
+    "MARK_ALL": "Отметить все как прочитанные",
+    "LOADING": "Загрузка…",
+    "HINT": "Двойной щелчок или Enter открывает его в браузере и отмечает прочитанным. Ctrl или Shift выбирают несколько.",
+    "UNREAD": {
+      "one": "{{count}} непрочитанное",
+      "few": "{{count}} непрочитанных",
+      "many": "{{count}} непрочитанных",
+      "other": "{{count}} непрочитанных"
+    },
+    "KIND_ISSUE": "Issue",
+    "KIND_PULL": "Pull request",
+    "KIND_MERGE": "Merge request",
+    "KIND_RELEASE": "Выпуск",
+    "KIND_DISCUSSION": "Обсуждение",
+    "KIND_COMMIT": "Коммит",
+    "KIND_CHECKS": "Проверки",
+    "KIND_ALERT": "Предупреждение безопасности",
+    "REASON_ASSIGNED": "Назначено вам",
+    "REASON_AUTHOR": "Открыто вами",
+    "REASON_COMMENT": "Вы комментировали",
+    "REASON_MENTION": "Упоминает вас",
+    "REASON_TEAM_MENTION": "Упоминает вашу команду",
+    "REASON_REVIEW_REQUESTED": "Запрошено ревью",
+    "REASON_REVIEW_SUBMITTED": "Ревью отправлено",
+    "REASON_SUBSCRIBED": "Отслеживается",
+    "REASON_STATE_CHANGE": "Состояние изменено",
+    "REASON_CI": "Запуск workflow",
+    "REASON_SECURITY": "Предупреждение безопасности",
+    "REASON_INVITATION": "Приглашение",
+    "REASON_APPROVAL": "Нужно одобрение",
+    "REASON_UNMERGEABLE": "Нельзя слить",
+    "REASON_MARKED": "В вашем списке дел",
+    "REASON_ADDRESSED": "Адресовано вам",
+    "REASON_OPEN": "Открыто",
+    "REASON_CLOSED": "Закрыто",
+    "REASON_MERGED": "Слито"
   }
 }

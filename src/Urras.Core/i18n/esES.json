@@ -1015,7 +1015,6 @@
     "SWITCH_BRANCH_YOU_WANT": "Cambia primero a la rama que quieres proponer.",
     "SIGN_ACCOUNT_ACCOUNTS_SEE": "Inicia sesión en una cuenta (Cuentas…) para ver notificaciones.",
     "NOTHING_NEW": "Nada nuevo.",
-    "UNREAD_NOTIFICATIONS": "Notificaciones sin leer:",
     "COULDN_MARK_READ": "No se pudo marcar como leída: {{exception}}",
     "NOTIFICATIONS_COUNTED": "Notificaciones ({{count}})"
   },
@@ -1885,5 +1884,42 @@
     "SYNTAX_ATTRIBUTE": "Código: atributos",
     "SYNTAX_EMPHASIS": "Código: énfasis en Markdown",
     "SYNTAX_FUNCTION": "Código: nombres de funciones y métodos"
+  },
+  "NOTIFICATIONS": {
+    "FILTER": "Filtrar por repositorio, título o motivo",
+    "MARK_ALL": "Marcar todo como leído",
+    "LOADING": "Cargando…",
+    "HINT": "Doble clic o Intro la abre en el navegador y la marca como leída. Ctrl o Mayús eligen varias.",
+    "UNREAD": {
+      "one": "{{count}} sin leer",
+      "other": "{{count}} sin leer"
+    },
+    "KIND_ISSUE": "Issue",
+    "KIND_PULL": "Pull request",
+    "KIND_MERGE": "Merge request",
+    "KIND_RELEASE": "Versión",
+    "KIND_DISCUSSION": "Discusión",
+    "KIND_COMMIT": "Commit",
+    "KIND_CHECKS": "Comprobaciones",
+    "KIND_ALERT": "Alerta de seguridad",
+    "REASON_ASSIGNED": "Asignada a ti",
+    "REASON_AUTHOR": "La abriste tú",
+    "REASON_COMMENT": "Has comentado",
+    "REASON_MENTION": "Te menciona",
+    "REASON_TEAM_MENTION": "Menciona a tu equipo",
+    "REASON_REVIEW_REQUESTED": "Revisión solicitada",
+    "REASON_REVIEW_SUBMITTED": "Revisión enviada",
+    "REASON_SUBSCRIBED": "Siguiendo",
+    "REASON_STATE_CHANGE": "Estado cambiado",
+    "REASON_CI": "Ejecución de workflow",
+    "REASON_SECURITY": "Alerta de seguridad",
+    "REASON_INVITATION": "Invitación",
+    "REASON_APPROVAL": "Necesita aprobación",
+    "REASON_UNMERGEABLE": "No se puede fusionar",
+    "REASON_MARKED": "En tu lista de tareas",
+    "REASON_ADDRESSED": "Dirigida a ti",
+    "REASON_OPEN": "Abierta",
+    "REASON_CLOSED": "Cerrada",
+    "REASON_MERGED": "Fusionada"
   }
 }

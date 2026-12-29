@@ -158,7 +158,7 @@ public sealed class GitLabClient : PlatformClient
             item.TryGetProperty("project", out JsonElement project) ? Text(project, "path_with_namespace") ?? "" : "",
             item.TryGetProperty("target", out JsonElement target) ? Text(target, "title") ?? string.Empty : "",
             Text(item, "target_type") ?? string.Empty, Text(item, "action_name") ?? string.Empty,
-            Text(item, "target_url"))).ToList();
+            Text(item, "target_url"), PlatformNotification.Time(Text(item, "created_at")))).ToList();
     }
 
     public override async Task MarkNotificationReadAsync(PlatformNotification notification)

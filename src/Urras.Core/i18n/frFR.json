@@ -1015,7 +1015,6 @@
     "SWITCH_BRANCH_YOU_WANT": "Passez d'abord à la branche que vous voulez proposer.",
     "SIGN_ACCOUNT_ACCOUNTS_SEE": "Connectez-vous à un compte (Comptes…) pour voir les notifications.",
     "NOTHING_NEW": "Rien de nouveau.",
-    "UNREAD_NOTIFICATIONS": "Notifications non lues :",
     "COULDN_MARK_READ": "Impossible de la marquer comme lue : {{exception}}",
     "NOTIFICATIONS_COUNTED": "Notifications ({{count}})"
   },
@@ -1885,5 +1884,42 @@
     "SYNTAX_ATTRIBUTE": "Code : attributs",
     "SYNTAX_EMPHASIS": "Code : emphase en Markdown",
     "SYNTAX_FUNCTION": "Code : noms de fonctions et de méthodes"
+  },
+  "NOTIFICATIONS": {
+    "FILTER": "Filtrer par dépôt, titre ou raison",
+    "MARK_ALL": "Tout marquer comme lu",
+    "LOADING": "Chargement…",
+    "HINT": "Double-clic ou Entrée l'ouvre dans le navigateur et la marque comme lue. Ctrl ou Maj en choisit plusieurs.",
+    "UNREAD": {
+      "one": "{{count}} non lue",
+      "other": "{{count}} non lues"
+    },
+    "KIND_ISSUE": "Issue",
+    "KIND_PULL": "Pull request",
+    "KIND_MERGE": "Merge request",
+    "KIND_RELEASE": "Version",
+    "KIND_DISCUSSION": "Discussion",
+    "KIND_COMMIT": "Commit",
+    "KIND_CHECKS": "Vérifications",
+    "KIND_ALERT": "Alerte de sécurité",
+    "REASON_ASSIGNED": "Assignée à vous",
+    "REASON_AUTHOR": "Ouverte par vous",
+    "REASON_COMMENT": "Vous avez commenté",
+    "REASON_MENTION": "Vous mentionne",
+    "REASON_TEAM_MENTION": "Mentionne votre équipe",
+    "REASON_REVIEW_REQUESTED": "Relecture demandée",
+    "REASON_REVIEW_SUBMITTED": "Relecture envoyée",
+    "REASON_SUBSCRIBED": "Suivi",
+    "REASON_STATE_CHANGE": "État changé",
+    "REASON_CI": "Exécution de workflow",
+    "REASON_SECURITY": "Alerte de sécurité",
+    "REASON_INVITATION": "Invitation",
+    "REASON_APPROVAL": "Approbation nécessaire",
+    "REASON_UNMERGEABLE": "Fusion impossible",
+    "REASON_MARKED": "Dans votre liste de tâches",
+    "REASON_ADDRESSED": "Adressée à vous",
+    "REASON_OPEN": "Ouverte",
+    "REASON_CLOSED": "Fermée",
+    "REASON_MERGED": "Fusionnée"
   }
 }

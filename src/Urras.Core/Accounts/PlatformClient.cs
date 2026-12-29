@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -29,11 +30,64 @@ public sealed record PlatformPullRequest(int Number, string Title, string Author
 }
 
 public sealed record PlatformNotification(string Id, string Repository, string Title, string Kind, string Reason,
-                                          string? Url)
+                                          string? Url, DateTimeOffset? Updated = null)
 {
+    // What it is about, in the chosen language: Issue, Pull request, Release…
+    public string KindText => Known(Kind.ToLowerInvariant() switch
+    {
+        "issue" => "NOTIFICATIONS.KIND_ISSUE",
+        "pullrequest" or "pull" => "NOTIFICATIONS.KIND_PULL",
+        "mergerequest" => "NOTIFICATIONS.KIND_MERGE",
+        "release" => "NOTIFICATIONS.KIND_RELEASE",
+        "discussion" => "NOTIFICATIONS.KIND_DISCUSSION",
+        "commit" => "NOTIFICATIONS.KIND_COMMIT",
+        "checksuite" or "checkrun" => "NOTIFICATIONS.KIND_CHECKS",
+        "repositoryvulnerabilityalert" or "repositorydependabotalertsthread" => "NOTIFICATIONS.KIND_ALERT",
+        _ => null
+    }, Kind);
+
+    // Why it came: a mention, a review request, an assignment…; Gitea gives the issue's state instead
+    public string ReasonText => Known(Reason.ToLowerInvariant() switch
+    {
+        "assign" or "assigned" => "NOTIFICATIONS.REASON_ASSIGNED",
+        "author" => "NOTIFICATIONS.REASON_AUTHOR",
+        "comment" => "NOTIFICATIONS.REASON_COMMENT",
+        "mention" or "mentioned" => "NOTIFICATIONS.REASON_MENTION",
+        "team_mention" => "NOTIFICATIONS.REASON_TEAM_MENTION",
+        "review_requested" => "NOTIFICATIONS.REASON_REVIEW_REQUESTED",
+        "review_submitted" => "NOTIFICATIONS.REASON_REVIEW_SUBMITTED",
+        "subscribed" or "manual" => "NOTIFICATIONS.REASON_SUBSCRIBED",
+        "state_change" => "NOTIFICATIONS.REASON_STATE_CHANGE",
+        "ci_activity" or "build_failed" => "NOTIFICATIONS.REASON_CI",
+        "security_alert" => "NOTIFICATIONS.REASON_SECURITY",
+        "invitation" or "member_access_requested" => "NOTIFICATIONS.REASON_INVITATION",
+        "approval_required" => "NOTIFICATIONS.REASON_APPROVAL",
+        "unmergeable" => "NOTIFICATIONS.REASON_UNMERGEABLE",
+        "marked" => "NOTIFICATIONS.REASON_MARKED",
+        "directly_addressed" => "NOTIFICATIONS.REASON_ADDRESSED",
+        "open" => "NOTIFICATIONS.REASON_OPEN",
+        "closed" => "NOTIFICATIONS.REASON_CLOSED",
+        "merged" => "NOTIFICATIONS.REASON_MERGED",
+        _ => null
+    }, Reason.Replace('_', ' '));
+
     public override string ToString()
     {
-        return Repository + "  ·  " + Kind + ": " + Title + "  ·  " + Reason.Replace('_', ' ');
+        return Repository + "  ·  " + KindText + ": " + Title + "  ·  " + ReasonText;
+    }
+
+    private static string Known(string? key, string fallback)
+    {
+        return key == null ? fallback : Tr.T(key);
+    }
+
+    // The time a platform gives, such as 2026-12-29T10:15:00Z; null when there is none
+    public static DateTimeOffset? Time(string? text)
+    {
+        return DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal,
+                                       out DateTimeOffset time)
+            ? time
+            : null;
     }
 }
 

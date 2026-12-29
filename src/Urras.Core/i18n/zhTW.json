@@ -1003,7 +1003,6 @@
     "SWITCH_BRANCH_YOU_WANT": "請先切換到你要提議的分支。",
     "SIGN_ACCOUNT_ACCOUNTS_SEE": "登入帳戶（帳戶…）即可檢視通知。",
     "NOTHING_NEW": "沒有新內容。",
-    "UNREAD_NOTIFICATIONS": "未讀通知：",
     "COULDN_MARK_READ": "無法標記為已讀：{{exception}}",
     "NOTIFICATIONS_COUNTED": "通知（{{count}}）"
   },
@@ -1831,5 +1830,41 @@
     "SYNTAX_ATTRIBUTE": "程式碼：屬性",
     "SYNTAX_EMPHASIS": "程式碼：Markdown 中的強調",
     "SYNTAX_FUNCTION": "程式碼：函式和方法名"
+  },
+  "NOTIFICATIONS": {
+    "FILTER": "按儲存庫、標題或原因篩選",
+    "MARK_ALL": "全部標記為已讀",
+    "LOADING": "正在載入…",
+    "HINT": "雙擊或按 Enter 會在瀏覽器中開啟並標記為已讀。按住 Ctrl 或 Shift 可多選。",
+    "UNREAD": {
+      "other": "{{count}} 條未讀"
+    },
+    "KIND_ISSUE": "議題",
+    "KIND_PULL": "拉取請求",
+    "KIND_MERGE": "合併請求",
+    "KIND_RELEASE": "釋出",
+    "KIND_DISCUSSION": "討論",
+    "KIND_COMMIT": "提交",
+    "KIND_CHECKS": "檢查",
+    "KIND_ALERT": "安全警報",
+    "REASON_ASSIGNED": "已分配給你",
+    "REASON_AUTHOR": "由你建立",
+    "REASON_COMMENT": "你評論過",
+    "REASON_MENTION": "提到了你",
+    "REASON_TEAM_MENTION": "提到了你的團隊",
+    "REASON_REVIEW_REQUESTED": "請求審閱",
+    "REASON_REVIEW_SUBMITTED": "已提交審閱",
+    "REASON_SUBSCRIBED": "關注中",
+    "REASON_STATE_CHANGE": "狀態已更改",
+    "REASON_CI": "工作流執行",
+    "REASON_SECURITY": "安全警報",
+    "REASON_INVITATION": "邀請",
+    "REASON_APPROVAL": "需要批准",
+    "REASON_UNMERGEABLE": "無法合併",
+    "REASON_MARKED": "在你的待辦中",
+    "REASON_ADDRESSED": "發給你",
+    "REASON_OPEN": "開啟",
+    "REASON_CLOSED": "已關閉",
+    "REASON_MERGED": "已合併"
   }
 }

@@ -264,7 +264,8 @@ public sealed class GitHubClient : PlatformClient
                 : string.Empty;
             return new PlatformNotification(Text(item, "id") ?? string.Empty, repository,
                                             Text(subject, "title") ?? string.Empty, Text(subject, "type") ?? "",
-                                            Text(item, "reason") ?? string.Empty, WebPageFor(Text(subject, "url")));
+                                            Text(item, "reason") ?? string.Empty, WebPageFor(Text(subject, "url")),
+                                            PlatformNotification.Time(Text(item, "updated_at")));
         }).ToList();
     }
 

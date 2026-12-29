@@ -1003,7 +1003,6 @@
     "SWITCH_BRANCH_YOU_WANT": "먼저 제안할 브랜치로 전환하세요.",
     "SIGN_ACCOUNT_ACCOUNTS_SEE": "알림을 보려면 계정에 로그인하세요(계정…).",
     "NOTHING_NEW": "새로운 항목이 없습니다.",
-    "UNREAD_NOTIFICATIONS": "읽지 않은 알림:",
     "COULDN_MARK_READ": "읽음으로 표시하지 못했습니다: {{exception}}",
     "NOTIFICATIONS_COUNTED": "알림({{count}})"
   },
@@ -1831,5 +1830,41 @@
     "SYNTAX_ATTRIBUTE": "코드: 특성",
     "SYNTAX_EMPHASIS": "코드: Markdown 강조",
     "SYNTAX_FUNCTION": "코드: 함수와 메서드 이름"
+  },
+  "NOTIFICATIONS": {
+    "FILTER": "저장소, 제목 또는 이유로 필터",
+    "MARK_ALL": "모두 읽음으로 표시",
+    "LOADING": "불러오는 중…",
+    "HINT": "더블클릭하거나 Enter를 누르면 브라우저에서 열고 읽음으로 표시합니다. Ctrl 또는 Shift로 여러 개를 고릅니다.",
+    "UNREAD": {
+      "other": "읽지 않음 {{count}}개"
+    },
+    "KIND_ISSUE": "이슈",
+    "KIND_PULL": "풀 리퀘스트",
+    "KIND_MERGE": "머지 리퀘스트",
+    "KIND_RELEASE": "릴리스",
+    "KIND_DISCUSSION": "토론",
+    "KIND_COMMIT": "커밋",
+    "KIND_CHECKS": "검사",
+    "KIND_ALERT": "보안 경고",
+    "REASON_ASSIGNED": "나에게 할당됨",
+    "REASON_AUTHOR": "내가 열었음",
+    "REASON_COMMENT": "내가 댓글을 남김",
+    "REASON_MENTION": "나를 언급함",
+    "REASON_TEAM_MENTION": "내 팀을 언급함",
+    "REASON_REVIEW_REQUESTED": "리뷰 요청됨",
+    "REASON_REVIEW_SUBMITTED": "리뷰 제출됨",
+    "REASON_SUBSCRIBED": "구독 중",
+    "REASON_STATE_CHANGE": "상태 변경됨",
+    "REASON_CI": "워크플로 실행",
+    "REASON_SECURITY": "보안 경고",
+    "REASON_INVITATION": "초대",
+    "REASON_APPROVAL": "승인 필요",
+    "REASON_UNMERGEABLE": "병합할 수 없음",
+    "REASON_MARKED": "할 일 목록에 있음",
+    "REASON_ADDRESSED": "나에게 보냄",
+    "REASON_OPEN": "열림",
+    "REASON_CLOSED": "닫힘",
+    "REASON_MERGED": "병합됨"
   }
 }

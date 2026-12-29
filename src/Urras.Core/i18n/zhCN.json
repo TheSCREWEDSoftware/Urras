@@ -1003,7 +1003,6 @@
     "SWITCH_BRANCH_YOU_WANT": "请先切换到你要提议的分支。",
     "SIGN_ACCOUNT_ACCOUNTS_SEE": "登录帐户（帐户…）即可查看通知。",
     "NOTHING_NEW": "没有新内容。",
-    "UNREAD_NOTIFICATIONS": "未读通知：",
     "COULDN_MARK_READ": "无法标记为已读：{{exception}}",
     "NOTIFICATIONS_COUNTED": "通知（{{count}}）"
   },
@@ -1831,5 +1830,41 @@
     "SYNTAX_ATTRIBUTE": "代码：属性",
     "SYNTAX_EMPHASIS": "代码：Markdown 中的强调",
     "SYNTAX_FUNCTION": "代码：函数和方法名"
+  },
+  "NOTIFICATIONS": {
+    "FILTER": "按仓库、标题或原因筛选",
+    "MARK_ALL": "全部标记为已读",
+    "LOADING": "正在加载…",
+    "HINT": "双击或按 Enter 会在浏览器中打开并标记为已读。按住 Ctrl 或 Shift 可多选。",
+    "UNREAD": {
+      "other": "{{count}} 条未读"
+    },
+    "KIND_ISSUE": "议题",
+    "KIND_PULL": "拉取请求",
+    "KIND_MERGE": "合并请求",
+    "KIND_RELEASE": "发布",
+    "KIND_DISCUSSION": "讨论",
+    "KIND_COMMIT": "提交",
+    "KIND_CHECKS": "检查",
+    "KIND_ALERT": "安全警报",
+    "REASON_ASSIGNED": "已分配给你",
+    "REASON_AUTHOR": "由你创建",
+    "REASON_COMMENT": "你评论过",
+    "REASON_MENTION": "提到了你",
+    "REASON_TEAM_MENTION": "提到了你的团队",
+    "REASON_REVIEW_REQUESTED": "请求审阅",
+    "REASON_REVIEW_SUBMITTED": "已提交审阅",
+    "REASON_SUBSCRIBED": "关注中",
+    "REASON_STATE_CHANGE": "状态已更改",
+    "REASON_CI": "工作流运行",
+    "REASON_SECURITY": "安全警报",
+    "REASON_INVITATION": "邀请",
+    "REASON_APPROVAL": "需要批准",
+    "REASON_UNMERGEABLE": "无法合并",
+    "REASON_MARKED": "在你的待办中",
+    "REASON_ADDRESSED": "发给你",
+    "REASON_OPEN": "打开",
+    "REASON_CLOSED": "已关闭",
+    "REASON_MERGED": "已合并"
   }
 }

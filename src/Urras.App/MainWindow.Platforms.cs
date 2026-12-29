@@ -148,33 +148,30 @@ public partial class MainWindow
             return;
         }
 
-        List<(PlatformClient Client, PlatformNotification Notification)> all = await LoadNotificationsAsync();
-        List<PlatformNotification> notifications = all.Select(entry => entry.Notification).ToList();
-        (PlatformNotification? chosen, string? action) = await Dialogs.ListActionsAsync(
-            this, Tr.T("MAIN.NOTIFICATIONS"),
-            notifications.Count == 0 ? Tr.T("PULLS.NOTHING_NEW") : Tr.T("PULLS.UNREAD_NOTIFICATIONS"),
-            notifications, "ACTION.OPEN_BROWSER", "ACTION.MARK_READ");
-        if (chosen == null)
-            return;
+        NotificationsWindow window = new NotificationsWindow(
+            async () => (await LoadNotificationsAsync())
+                .Select(entry => new NotificationEntry(entry.Item1, entry.Item2)).ToList(),
+            MarkNotificationReadAsync, url => _ = Report(SystemShell.OpenUrl(url)));
+        await window.ShowDialog(this);
+        await UpdateNotificationCountAsync();
+    }
 
-        PlatformClient client = all.First(entry => entry.Notification == chosen).Client;
-        if (action == "ACTION.OPEN_BROWSER" && chosen.Url != null)
-            await Report(SystemShell.OpenUrl(chosen.Url));
-
+    private async Task<bool> MarkNotificationReadAsync(NotificationEntry entry)
+    {
         try
         {
             await PlatformClient.SafelyAsync(async () =>
             {
-                await client.MarkNotificationReadAsync(chosen);
+                await entry.Client.MarkNotificationReadAsync(entry.Notification);
                 return true;
             });
+            return true;
         }
         catch (PlatformException exception)
         {
             SetStatus(Tr.T("PULLS.COULDN_MARK_READ", ("exception", exception.Message)), true);
+            return false;
         }
-
-        await UpdateNotificationCountAsync();
     }
 
     private async Task<List<(PlatformClient, PlatformNotification)>> LoadNotificationsAsync()
