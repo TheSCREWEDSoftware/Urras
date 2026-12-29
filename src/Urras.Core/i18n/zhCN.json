@@ -1252,7 +1252,6 @@
     "FETCH": "获取",
     "FETCH_ALL": "全部获取",
     "PULL": "拉取",
-    "PULL_ALL": "全部拉取",
     "FETCHED": "已获取",
     "FETCHING": "正在获取",
     "PULLED": "已拉取",
@@ -1321,22 +1320,17 @@
     "GROUPING_BY_OWNER": "按所有者为仓库分组。",
     "MANUAL_LAYOUT": "手动布局：通过右键菜单整理。",
     "PUSH": "推送",
-    "PUSH_ALL": "全部推送",
     "PUSHED": "已推送",
     "PUSHING": "正在推送",
     "FETCH_SEVERAL": {
       "other": "获取 {{count}} 个仓库"
     },
-    "PULL_SEVERAL": {
-      "other": "拉取 {{count}} 个仓库"
-    },
-    "PUSH_SEVERAL": {
-      "other": "推送 {{count}} 个仓库"
-    },
     "REMOVE_SEVERAL": {
       "other": "从列表中移除 {{count}} 个仓库…"
     },
-    "BEHIND_COUNTED": "（落后 {{count}}）",
+    "PULL_THOSE_BEHIND": {
+      "other": "拉取有待拉取提交的 {{count}} 个仓库"
+    },
     "PUSH_THOSE_AHEAD": {
       "other": "推送有待推送提交的 {{count}} 个仓库"
     },

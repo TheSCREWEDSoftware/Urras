@@ -1276,7 +1276,6 @@
     "FETCH": "Fetch",
     "FETCH_ALL": "Alle abrufen",
     "PULL": "Pull",
-    "PULL_ALL": "Alle pullen",
     "FETCHED": "Abgerufen",
     "FETCHING": "Abruf läuft",
     "PULLED": "Gepullt",
@@ -1345,28 +1344,22 @@
     "GROUPING_BY_OWNER": "Repositorys werden nach Besitzer gruppiert.",
     "MANUAL_LAYOUT": "Manuelle Anordnung: Ordnen Sie sie über das Rechtsklickmenü.",
     "PUSH": "Push",
-    "PUSH_ALL": "Alle pushen",
     "PUSHED": "Gepusht",
     "PUSHING": "Push läuft",
     "FETCH_SEVERAL": {
       "one": "{{count}} Repository abrufen",
       "other": "{{count}} Repositorys abrufen"
     },
-    "PULL_SEVERAL": {
-      "one": "{{count}} Repository pullen",
-      "other": "{{count}} Repositorys pullen"
-    },
-    "PUSH_SEVERAL": {
-      "one": "{{count}} Repository pushen",
-      "other": "{{count}} Repositorys pushen"
-    },
     "REMOVE_SEVERAL": {
       "one": "{{count}} Repository aus der Liste entfernen…",
       "other": "{{count}} Repositorys aus der Liste entfernen…"
     },
-    "BEHIND_COUNTED": "({{count}} zurück)",
+    "PULL_THOSE_BEHIND": {
+      "one": "Das Repository mit Commits zum Pullen pullen",
+      "other": "Die {{count}} Repositorys mit Commits zum Pullen pullen"
+    },
     "PUSH_THOSE_AHEAD": {
-      "one": "Das {{count}} Repository mit Commits zum Pushen pushen",
+      "one": "Das Repository mit Commits zum Pushen pushen",
       "other": "Die {{count}} Repositorys mit Commits zum Pushen pushen"
     },
     "REMOVE_REPOSITORIES": "Repositorys entfernen",

@@ -1276,7 +1276,6 @@
     "FETCH": "Fetch",
     "FETCH_ALL": "Tout récupérer",
     "PULL": "Pull",
-    "PULL_ALL": "Tout tirer",
     "FETCHED": "Récupéré",
     "FETCHING": "Fetch en cours",
     "PULLED": "Tiré",
@@ -1345,26 +1344,20 @@
     "GROUPING_BY_OWNER": "Regroupement des dépôts par propriétaire.",
     "MANUAL_LAYOUT": "Disposition manuelle : organisez-la depuis le menu du clic droit.",
     "PUSH": "Push",
-    "PUSH_ALL": "Tout pousser",
     "PUSHED": "Poussé",
     "PUSHING": "Push en cours",
     "FETCH_SEVERAL": {
       "one": "Fetch de {{count}} dépôt",
       "other": "Fetch de {{count}} dépôts"
     },
-    "PULL_SEVERAL": {
-      "one": "Pull de {{count}} dépôt",
-      "other": "Pull de {{count}} dépôts"
-    },
-    "PUSH_SEVERAL": {
-      "one": "Push de {{count}} dépôt",
-      "other": "Push de {{count}} dépôts"
-    },
     "REMOVE_SEVERAL": {
       "one": "Retirer {{count}} dépôt de la liste…",
       "other": "Retirer {{count}} dépôts de la liste…"
     },
-    "BEHIND_COUNTED": "({{count}} en retard)",
+    "PULL_THOSE_BEHIND": {
+      "one": "Tirer le dépôt qui a des commits à tirer",
+      "other": "Tirer les {{count}} dépôts qui ont des commits à tirer"
+    },
     "PUSH_THOSE_AHEAD": {
       "one": "Pousser le dépôt qui a des commits à pousser",
       "other": "Pousser les {{count}} dépôts qui ont des commits à pousser"

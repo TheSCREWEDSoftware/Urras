@@ -1276,7 +1276,6 @@
     "FETCH": "Fetch",
     "FETCH_ALL": "Fetch all",
     "PULL": "Pull",
-    "PULL_ALL": "Pull all",
     "FETCHED": "Fetched",
     "FETCHING": "Fetching",
     "PULLED": "Pulled",
@@ -1345,28 +1344,22 @@
     "GROUPING_BY_OWNER": "Grouping repositories by owner.",
     "MANUAL_LAYOUT": "Manual layout: organise it from the right-click menu.",
     "PUSH": "Push",
-    "PUSH_ALL": "Push all",
     "PUSHED": "Pushed",
     "PUSHING": "Pushing",
     "FETCH_SEVERAL": {
       "one": "Fetch {{count}} repository",
       "other": "Fetch {{count}} repositories"
     },
-    "PULL_SEVERAL": {
-      "one": "Pull {{count}} repository",
-      "other": "Pull {{count}} repositories"
-    },
-    "PUSH_SEVERAL": {
-      "one": "Push {{count}} repository",
-      "other": "Push {{count}} repositories"
-    },
     "REMOVE_SEVERAL": {
       "one": "Remove {{count}} repository from the list…",
       "other": "Remove {{count}} repositories from the list…"
     },
-    "BEHIND_COUNTED": "({{count}} behind)",
+    "PULL_THOSE_BEHIND": {
+      "one": "Pull the repository with commits to pull",
+      "other": "Pull the {{count}} repositories with commits to pull"
+    },
     "PUSH_THOSE_AHEAD": {
-      "one": "Push the {{count}} repository with commits to push",
+      "one": "Push the repository with commits to push",
       "other": "Push the {{count}} repositories with commits to push"
     },
     "REMOVE_REPOSITORIES": "Remove repositories",

@@ -1252,7 +1252,6 @@
     "FETCH": "페치",
     "FETCH_ALL": "모두 페치",
     "PULL": "풀",
-    "PULL_ALL": "모두 풀",
     "FETCHED": "페치함",
     "FETCHING": "페치하는 중",
     "PULLED": "풀함",
@@ -1321,22 +1320,17 @@
     "GROUPING_BY_OWNER": "소유자별로 저장소를 그룹화합니다.",
     "MANUAL_LAYOUT": "수동 배치: 마우스 오른쪽 버튼 메뉴로 정리하세요.",
     "PUSH": "푸시",
-    "PUSH_ALL": "모두 푸시",
     "PUSHED": "푸시함",
     "PUSHING": "푸시하는 중",
     "FETCH_SEVERAL": {
       "other": "저장소 {{count}}개 페치"
     },
-    "PULL_SEVERAL": {
-      "other": "저장소 {{count}}개 풀"
-    },
-    "PUSH_SEVERAL": {
-      "other": "저장소 {{count}}개 푸시"
-    },
     "REMOVE_SEVERAL": {
       "other": "목록에서 저장소 {{count}}개 제거…"
     },
-    "BEHIND_COUNTED": "({{count}}개 뒤처짐)",
+    "PULL_THOSE_BEHIND": {
+      "other": "풀할 커밋이 있는 저장소 {{count}}개 풀"
+    },
     "PUSH_THOSE_AHEAD": {
       "other": "푸시할 커밋이 있는 저장소 {{count}}개 푸시"
     },

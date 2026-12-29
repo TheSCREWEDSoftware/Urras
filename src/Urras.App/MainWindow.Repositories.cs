@@ -458,8 +458,7 @@ public partial class MainWindow
         AddOpenItems(menu, node);
 
         AddSyncItems(menu, new[] { node }, Tr.T(node.IsGroup ? "REPOSITORIES.FETCH_ALL" : "REPOSITORIES.FETCH"),
-                     Tr.T(node.IsGroup ? "REPOSITORIES.PULL_ALL" : "REPOSITORIES.PULL"),
-                     Tr.T(node.IsGroup ? "REPOSITORIES.PUSH_ALL" : "REPOSITORIES.PUSH"));
+                     node.IsGroup ? null : Tr.T("REPOSITORIES.PULL"), node.IsGroup ? null : Tr.T("REPOSITORIES.PUSH"));
         menu.Items.Add(new Separator());
 
         if (node.IsGroup)
@@ -483,8 +482,7 @@ public partial class MainWindow
     private void FillSelectionMenu(ContextMenu menu, List<RepositoryNode> selected)
     {
         int count = Repositories(selected).Count;
-        AddSyncItems(menu, selected, Tr.Count("REPOSITORIES.FETCH_SEVERAL", count),
-                     Tr.Count("REPOSITORIES.PULL_SEVERAL", count), Tr.Count("REPOSITORIES.PUSH_SEVERAL", count));
+        AddSyncItems(menu, selected, Tr.Count("REPOSITORIES.FETCH_SEVERAL", count), null, null);
         menu.Items.Add(new Separator());
         List<RepositoryNode> listed = selected.Where(node => node.Path != null).ToList();
         if (listed.Count > 0)
@@ -492,23 +490,25 @@ public partial class MainWindow
                         () => RemoveRepositoriesAsync(listed));
     }
 
-    // Pull and push say how many need it, and push leaves out those with nothing to send
-    private void AddSyncItems(ContextMenu menu, IReadOnlyList<RepositoryNode> nodes, string fetch, string pull,
-                              string push)
+    // Pull and push show only when some repository needs them, and act on those; null labels say how many
+    private void AddSyncItems(ContextMenu menu, IReadOnlyList<RepositoryNode> nodes, string fetch, string? pull,
+                              string? push)
     {
         List<string> paths = Repositories(nodes);
-        int behind = paths.Count(path => SummaryOf(path)?.Behind > 0);
         AddMenuItem(menu, fetch, () => RunOnRepositoriesAsync(paths, Tr.T("REPOSITORIES.FETCHED"),
                                                               Tr.T("REPOSITORIES.FETCHING"),
                                                               repository => repository.FetchAsync()));
-        AddMenuItem(menu, pull + (paths.Count > 1 && behind > 0
-                                      ? "  " + Tr.T("REPOSITORIES.BEHIND_COUNTED", ("count", behind))
-                                      : string.Empty),
-                    () => RunOnRepositoriesAsync(paths, Tr.T("REPOSITORIES.PULLED"), Tr.T("REPOSITORIES.PULLING"),
-                                                 repository => repository.PullAsync()));
+        // One not looked at yet may well be behind, so it can still be pulled
+        List<string> pullable = paths.Where(path => SummaryOf(path) is not { } summary ||
+                                                    summary is { Behind: > 0, Upstream: not null }).ToList();
+        if (pullable.Count > 0)
+            AddMenuItem(menu, pull ?? Tr.Count("REPOSITORIES.PULL_THOSE_BEHIND", pullable.Count),
+                        () => RunOnRepositoriesAsync(pullable, Tr.T("REPOSITORIES.PULLED"),
+                                                     Tr.T("REPOSITORIES.PULLING"),
+                                                     repository => repository.PullAsync()));
         List<string> pushable = paths.Where(path => SummaryOf(path) is { Ahead: > 0, Upstream: not null }).ToList();
         if (pushable.Count > 0)
-            AddMenuItem(menu, paths.Count > 1 ? Tr.Count("REPOSITORIES.PUSH_THOSE_AHEAD", pushable.Count) : push,
+            AddMenuItem(menu, push ?? Tr.Count("REPOSITORIES.PUSH_THOSE_AHEAD", pushable.Count),
                         () => RunOnRepositoriesAsync(pushable, Tr.T("REPOSITORIES.PUSHED"),
                                                      Tr.T("REPOSITORIES.PUSHING"),
                                                      repository => repository.PushAsync()));

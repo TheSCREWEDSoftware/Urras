@@ -1324,7 +1324,6 @@
     "FETCH": "Fetch",
     "FETCH_ALL": "Fetch всех",
     "PULL": "Pull",
-    "PULL_ALL": "Pull всех",
     "FETCHED": "Fetch выполнен",
     "FETCHING": "Fetch",
     "PULLED": "Pull выполнен",
@@ -1393,7 +1392,6 @@
     "GROUPING_BY_OWNER": "Репозитории сгруппированы по владельцу.",
     "MANUAL_LAYOUT": "Ручная раскладка: упорядочивайте через меню правой кнопки.",
     "PUSH": "Push",
-    "PUSH_ALL": "Push всех",
     "PUSHED": "Push выполнен",
     "PUSHING": "Push",
     "FETCH_SEVERAL": {
@@ -1402,25 +1400,18 @@
       "many": "Fetch {{count}} репозиториев",
       "other": "Fetch {{count}} репозиториев"
     },
-    "PULL_SEVERAL": {
-      "one": "Pull {{count}} репозитория",
-      "few": "Pull {{count}} репозиториев",
-      "many": "Pull {{count}} репозиториев",
-      "other": "Pull {{count}} репозиториев"
-    },
-    "PUSH_SEVERAL": {
-      "one": "Push {{count}} репозитория",
-      "few": "Push {{count}} репозиториев",
-      "many": "Push {{count}} репозиториев",
-      "other": "Push {{count}} репозиториев"
-    },
     "REMOVE_SEVERAL": {
       "one": "Убрать {{count}} репозиторий из списка…",
       "few": "Убрать {{count}} репозитория из списка…",
       "many": "Убрать {{count}} репозиториев из списка…",
       "other": "Убрать {{count}} репозитория из списка…"
     },
-    "BEHIND_COUNTED": "(позади: {{count}})",
+    "PULL_THOSE_BEHIND": {
+      "one": "Pull {{count}} репозитория с коммитами для получения",
+      "few": "Pull {{count}} репозиториев с коммитами для получения",
+      "many": "Pull {{count}} репозиториев с коммитами для получения",
+      "other": "Pull {{count}} репозиториев с коммитами для получения"
+    },
     "PUSH_THOSE_AHEAD": {
       "one": "Push {{count}} репозитория с коммитами для отправки",
       "few": "Push {{count}} репозиториев с коммитами для отправки",

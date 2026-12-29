@@ -1276,7 +1276,6 @@
     "FETCH": "Fetch",
     "FETCH_ALL": "Fetch de todos",
     "PULL": "Pull",
-    "PULL_ALL": "Pull de todos",
     "FETCHED": "Fetch hecho",
     "FETCHING": "Haciendo fetch",
     "PULLED": "Pull hecho",
@@ -1345,26 +1344,20 @@
     "GROUPING_BY_OWNER": "Agrupando repositorios por propietario.",
     "MANUAL_LAYOUT": "Organización manual: organízala desde el menú del clic derecho.",
     "PUSH": "Push",
-    "PUSH_ALL": "Push de todos",
     "PUSHED": "Push hecho",
     "PUSHING": "Haciendo push",
     "FETCH_SEVERAL": {
       "one": "Fetch de {{count}} repositorio",
       "other": "Fetch de {{count}} repositorios"
     },
-    "PULL_SEVERAL": {
-      "one": "Pull de {{count}} repositorio",
-      "other": "Pull de {{count}} repositorios"
-    },
-    "PUSH_SEVERAL": {
-      "one": "Push de {{count}} repositorio",
-      "other": "Push de {{count}} repositorios"
-    },
     "REMOVE_SEVERAL": {
       "one": "Quitar {{count}} repositorio de la lista…",
       "other": "Quitar {{count}} repositorios de la lista…"
     },
-    "BEHIND_COUNTED": "({{count}} por detrás)",
+    "PULL_THOSE_BEHIND": {
+      "one": "Pull del repositorio con commits por traer",
+      "other": "Pull de los {{count}} repositorios con commits por traer"
+    },
     "PUSH_THOSE_AHEAD": {
       "one": "Push del repositorio con commits por enviar",
       "other": "Push de los {{count}} repositorios con commits por enviar"

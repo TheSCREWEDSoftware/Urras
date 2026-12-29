@@ -1252,7 +1252,6 @@
     "FETCH": "獲取",
     "FETCH_ALL": "全部獲取",
     "PULL": "拉取",
-    "PULL_ALL": "全部拉取",
     "FETCHED": "已獲取",
     "FETCHING": "正在獲取",
     "PULLED": "已拉取",
@@ -1321,22 +1320,17 @@
     "GROUPING_BY_OWNER": "按所有者為儲存庫分組。",
     "MANUAL_LAYOUT": "手動佈局：透過右鍵選單整理。",
     "PUSH": "推送",
-    "PUSH_ALL": "全部推送",
     "PUSHED": "已推送",
     "PUSHING": "正在推送",
     "FETCH_SEVERAL": {
       "other": "獲取 {{count}} 個儲存庫"
     },
-    "PULL_SEVERAL": {
-      "other": "拉取 {{count}} 個儲存庫"
-    },
-    "PUSH_SEVERAL": {
-      "other": "推送 {{count}} 個儲存庫"
-    },
     "REMOVE_SEVERAL": {
       "other": "從列表中移除 {{count}} 個儲存庫…"
     },
-    "BEHIND_COUNTED": "（落後 {{count}}）",
+    "PULL_THOSE_BEHIND": {
+      "other": "拉取有待拉取提交的 {{count}} 個儲存庫"
+    },
     "PUSH_THOSE_AHEAD": {
       "other": "推送有待推送提交的 {{count}} 個儲存庫"
     },
