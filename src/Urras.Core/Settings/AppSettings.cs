@@ -213,9 +213,12 @@ public sealed class AppSettings
     // The interface language by its code, such as deDE; empty follows the system
     public string Language { get; set; } = string.Empty;
 
-    // Asks GitHub once a day whether a newer Urras is out
+    // Tells about a newer Urras found at start; mandatory ones and Help › Check for updates show either way
     public bool CheckForUpdates { get; set; } = true;
     public DateTimeOffset? LastUpdateCheck { get; set; }
+
+    // Asked once, at the first new version found, whether to keep telling; CheckForUpdates holds the answer
+    public bool UpdateNoticeAsked { get; set; }
 
     // Looks through the drives for missing repositories each time Urras starts
     public bool ScanForMissingOnStart { get; set; }
