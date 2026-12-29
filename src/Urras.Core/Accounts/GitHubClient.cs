@@ -7,6 +7,10 @@ namespace Urras.Core.Accounts;
 // GitHub's REST API; also GitHub Enterprise Server, given its API address
 public sealed class GitHubClient : PlatformClient
 {
+    // How long a new fork is waited for: a few seconds is usual
+    private const int FORK_WAITS = 10;
+    private static readonly TimeSpan ForkWait = TimeSpan.FromSeconds(2);
+
     public const string GITHUB_API = "https://api.github.com";
     private const string NOREPLY_DOMAIN = "@users.noreply.github.com";
 
@@ -108,6 +112,33 @@ public sealed class GitHubClient : PlatformClient
         return new PlatformRepository(Text(item, "full_name") ?? repository.Name, Text(item, "clone_url") ??
                                           throw new PlatformException("GitHub didn't say where the repository is."),
                                       Text(item, "description"), Flag(item, "private"), false);
+    }
+
+    // GitHub answers straight away but makes the fork in the background, so it waits until the fork can be read
+    public override async Task<PlatformRepository> ForkAsync(string owner, string repository)
+    {
+        using JsonDocument result = await SendAsync(HttpMethod.Post, "/repos/" + Uri.EscapeDataString(owner) + "/" +
+                                                                     Uri.EscapeDataString(repository) + "/forks",
+                                                    new Dictionary<string, object>());
+        JsonElement item = result.RootElement;
+        PlatformRepository fork = new PlatformRepository(
+            Text(item, "full_name") ?? throw new PlatformException("GitHub didn't say where the fork is."),
+            Text(item, "clone_url") ?? throw new PlatformException("GitHub didn't say where the fork is."),
+            Text(item, "description"), Flag(item, "private"), true);
+        for (int attempt = 0; attempt < FORK_WAITS; attempt++)
+        {
+            try
+            {
+                using JsonDocument ready = await GetAsync("/repos/" + fork.FullName);
+                return fork;
+            }
+            catch (PlatformException)
+            {
+                await Task.Delay(ForkWait);
+            }
+        }
+
+        return fork;
     }
 
     // GitHub's .gitignore templates by name (C++, Node, Unity…); they need no sign-in

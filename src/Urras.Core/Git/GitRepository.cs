@@ -440,6 +440,17 @@ public sealed partial class GitRepository
         return await RunWithProgress(progress, "push", "--set-upstream", remote, status.Branch!);
     }
 
+    // The current branch to a remote of choice, tracking it from then on, such as a new fork
+    public async Task<GitResult> PushToAsync(string remote, Action<string>? progress = null)
+    {
+        RepositoryStatus status = await GetStatusAsync();
+        if (status.IsDetached)
+            return new GitResult(-1, string.Empty, "Cannot push: no branch is checked out.");
+        return RefNames.Refuse(remote) is { } refused
+            ? refused
+            : await RunWithProgress(progress, "push", "--set-upstream", remote, status.Branch!);
+    }
+
     // Diverged, but every remote-only commit is the same change as one here: rewritten after pushing (authors fixed)
     public async Task<bool> IsRewriteOfUpstreamAsync()
     {

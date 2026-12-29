@@ -129,6 +129,12 @@ public abstract class PlatformClient
         throw new PlatformException("Urras can't make repositories on " + PlatformName + " yet.");
     }
 
+    // A fork of someone else's repository on the signed-in account, with the address to push to
+    public virtual Task<PlatformRepository> ForkAsync(string owner, string repository)
+    {
+        throw new PlatformException("Urras can't make forks on " + PlatformName + " yet.");
+    }
+
     // The website, from the API address
     public virtual string WebUrl => Api;
 

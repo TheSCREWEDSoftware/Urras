@@ -798,6 +798,9 @@ public partial class MainWindow : Window
         return success;
     }
 
+    private const int FORK_PUSH_ATTEMPTS = 4;
+    private static readonly TimeSpan ForkPushWait = TimeSpan.FromSeconds(3);
+
     // The answer to the last command run through RunGitAsync, for steps that look at more than success
     private GitResult? _lastGitResult;
 
@@ -858,6 +861,22 @@ public partial class MainWindow : Window
     // GitHub said no: usually an organisation that hasn't approved Urras yet, or no write access
     private async Task ExplainPushRefusalAsync(PushRefusal refusal)
     {
+        // Without write access the way on is a fork, as GitHub Desktop offers
+        if (await CanForkInsteadAsync(refusal) is { } client)
+        {
+            int choice = await Dialogs.PickActionAsync(
+                this, "Push refused",
+                refusal.User + " can't write to " + refusal.Repository + ". Fork it to your account and push there " +
+                "instead?\n\nUrras makes the fork on GitHub, points origin at it and keeps " + refusal.Repository +
+                " as upstream, so you can open a pull request from your fork.",
+                null, "Fork and push", "Open GitHub's page for Urras");
+            if (choice == 0)
+                await ForkAndPushAsync(client, refusal);
+            else if (choice == 1)
+                OpenGitHubAppPage();
+            return;
+        }
+
         string message =
             "GitHub refused to let " + refusal.User + " push to " + refusal.Repository + ".\n\n" +
             "This is usually one of two things:\n\n" +
@@ -866,11 +885,74 @@ public partial class MainWindow : Window
             "or Request if you don't, and an owner will be asked.\n\n" +
             "- " + refusal.User + " can't write to this repository. Ask an owner for access, or push to a fork.";
         if (await Dialogs.ConfirmAsync(this, "Push refused", message, "Open GitHub's page for Urras"))
+            OpenGitHubAppPage();
+    }
+
+    private void OpenGitHubAppPage()
+    {
+        string? problem = SystemShell.OpenUrl(GITHUB_APP_PAGE + DeviceSignIn.GITHUB_CLIENT_ID);
+        if (problem != null)
+            SetStatus(problem, true);
+    }
+
+    // The signed-in GitHub account, when it plainly has no write access to the refused repository
+    private async Task<PlatformClient?> CanForkInsteadAsync(PushRefusal refusal)
+    {
+        if (_repository == null || _accounts == null || RemoteIdentity.Read(_repository.Path) is not { } origin ||
+            !string.Equals(origin.Owner + "/" + origin.Name, refusal.Repository, StringComparison.OrdinalIgnoreCase) ||
+            await _accounts.ClientForHostAsync(origin.Host) is not GitHubClient client)
+            return null;
+        PlatformAccess? access = await AccessAsync(client, origin);
+        return access is { CanPush: false } ? client : null;
+    }
+
+    private async Task ForkAndPushAsync(PlatformClient client, PushRefusal refusal)
+    {
+        if (_repository is not { } repository || RemoteIdentity.Read(repository.Path) is not { } original)
+            return;
+
+        SetBusy(true, "Forking " + refusal.Repository + "…");
+        try
         {
-            string? problem = SystemShell.OpenUrl(GITHUB_APP_PAGE + DeviceSignIn.GITHUB_CLIENT_ID);
-            if (problem != null)
-                SetStatus(problem, true);
+            PlatformRepository fork = await PlatformClient.SafelyAsync(() =>
+                                                                           client.ForkAsync(original.Owner,
+                                                                                            original.Name));
+            string originalUrl = RemoteIdentity.OriginUrl(repository.Path) ?? original.WebUrl + ".git";
+            List<string> remotes = await repository.GetRemotesAsync();
+            GitResult upstream = remotes.Contains(ForkSettings.UPSTREAM)
+                ? await repository.SetRemoteUrlAsync(ForkSettings.UPSTREAM, originalUrl)
+                : await repository.AddRemoteAsync(ForkSettings.UPSTREAM, originalUrl);
+            GitResult origin = upstream.Success
+                ? await repository.SetRemoteUrlAsync(RemoteIdentity.ORIGIN, fork.CloneUrl)
+                : upstream;
+            if (!ReportResult(origin, null))
+                return;
+            await repository.SaveForkSettingsAsync(original, ForkTarget.Parent);
+
+            // A fresh fork can take a moment before it takes pushes
+            SetBusy(true, "Pushing to " + fork.FullName + "…");
+            GitResult pushed = await repository.PushToAsync(RemoteIdentity.ORIGIN);
+            for (int attempt = 1; !pushed.Success && attempt < FORK_PUSH_ATTEMPTS; attempt++)
+            {
+                await Task.Delay(ForkPushWait);
+                pushed = await repository.PushToAsync(RemoteIdentity.ORIGIN);
+            }
+
+            ReportResult(pushed, "Forked to " + fork.FullName + " and pushed. Create a pull request to send the " +
+                                 "changes to " + refusal.Repository + ".");
         }
+        catch (PlatformException exception)
+        {
+            SetStatus("Couldn't fork " + refusal.Repository + ": " + exception.Message, true);
+        }
+        finally
+        {
+            SetBusy(false, null);
+        }
+
+        _forkAccess.Remove(repository.Path);
+        await UpdateForkSafelyAsync(repository.Path, false, true);
+        await RefreshAsync();
     }
 
     // Called off the interface thread with Git's progress: "Cloning game (2 of 5)…  48%" in the status line
