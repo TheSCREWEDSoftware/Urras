@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -11,7 +12,7 @@ public partial class MainWindow
         NewRepositoryItem.Click += async (_, _) => await NewRepositoryAsync();
         AddLocalRepositoryItem.Click += async (_, _) => await AddRepositoryAsync();
         CloneRepositoryItem.Click += async (_, _) => await CloneRepositoryAsync();
-        OptionsItem.Click += async (_, _) => await OpenOptionsAsync(OptionsWindow.ACCOUNTS);
+        OptionsItem.Click += async (_, _) => await OpenOptionsAsync(OptionsWindow.AccountsSection);
         ExitItem.Click += async (_, _) => await ExitAsync();
     }
 
@@ -28,10 +29,10 @@ public partial class MainWindow
         if (await window.ShowDialog<NewRepository?>(this) is not { } repository)
             return;
 
-        SetBusy(true, "Creating " + repository.Name + "…");
+        SetBusy(true, Tr.T("STATUS.CREATING", ("repository", repository.Name)));
         GitResult result = await RepositoryCreator.CreateAsync(repository);
         SetBusy(false, null);
-        if (ReportResult(result, "Created " + repository.Folder + "."))
+        if (ReportResult(result, Tr.T("STATUS.CREATED", ("repository", repository.Folder))))
             await AddAndOpenRepositoryAsync(repository.Folder);
     }
 }

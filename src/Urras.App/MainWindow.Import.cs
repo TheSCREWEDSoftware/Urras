@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -11,29 +12,28 @@ public partial class MainWindow
     private void ShowImportMenu()
     {
         ContextMenu menu = new ContextMenu();
-        AddMenuItem(menu, "All repositories in a folder…", ImportFromFolderAsync);
-        AddMenuItem(menu, "Repositories from GitHub Desktop", ImportFromGitHubDesktopAsync);
-        AddMenuItem(menu, "Fork choices from GitHub Desktop", () => ImportDesktopForkChoicesAsync(false));
-        AddMenuItem(menu, "Clone from your accounts…", CloneFromAccountAsync);
+        AddMenuItem(menu, Tr.T("IMPORT.ALL_REPOSITORIES_FOLDER"), ImportFromFolderAsync);
+        AddMenuItem(menu, Tr.T("IMPORT.REPOSITORIES_GITHUB_DESKTOP"), ImportFromGitHubDesktopAsync);
+        AddMenuItem(menu, Tr.T("IMPORT.FORK_CHOICES_GITHUB_DESKTOP"), () => ImportDesktopForkChoicesAsync(false));
+        AddMenuItem(menu, Tr.T("IMPORT.CLONE_YOUR_ACCOUNTS"), CloneFromAccountAsync);
         menu.Open(ImportButton);
     }
 
     private async Task ImportFromFolderAsync()
     {
-        string? folder = await PickFolderAsync("Choose a folder to search for repositories");
+        string? folder = await PickFolderAsync(Tr.T("IMPORT.CHOOSE_FOLDER_SEARCH_REPOSITORIES"));
         if (folder == null)
             return;
 
-        SetStatus("Looking for repositories in " + folder + "…", false);
+        SetStatus(Tr.T("IMPORT.LOOKING_REPOSITORIES", ("folder", folder)), false);
         List<string> found = await Task.Run(() => RepositoryImport.FindUnder(folder));
-        await AddFoundAsync(found, "No repositories found in " + folder + " (searched 4 folders deep).");
+        await AddFoundAsync(found, Tr.T("IMPORT.NO_REPOSITORIES_FOUND_SEARCHED", ("folder", folder)));
     }
 
     private async Task ImportFromGitHubDesktopAsync()
     {
         List<string> found = await Task.Run(() => RepositoryImport.FromGitHubDesktop());
-        await AddFoundAsync(found, "Couldn't find GitHub Desktop's repositories. If they are in one folder (often " +
-                                   "Documents\\GitHub), use All repositories in a folder instead.");
+        await AddFoundAsync(found, Tr.T("IMPORT.COULDN_FIND_GITHUB_DESKTOP"));
         await ImportDesktopForkChoicesAsync(true);
     }
 
@@ -59,11 +59,10 @@ public partial class MainWindow
         _forkSettings.Clear();
         UpdateViewOnlineButton();
         if (taken > 0)
-            SetStatus(taken == 1 ? "Took GitHub Desktop's fork choice for 1 repository."
-                                 : $"Took GitHub Desktop's fork choices for {taken} repositories.", false);
+            SetStatus(Tr.Count("IMPORT.TOOK_FORK_CHOICES", taken), false);
         else if (!quiet)
-            SetStatus(choices.Count == 0 ? "GitHub Desktop has no fork choices saved."
-                                         : "Every fork GitHub Desktop has a choice for already has one in Urras.",
+            SetStatus(choices.Count == 0 ? Tr.T("IMPORT.GITHUB_DESKTOP_HAS_NO")
+                                         : Tr.T("IMPORT.EVERY_FORK_GITHUB_DESKTOP"),
                       false);
     }
 
@@ -73,7 +72,7 @@ public partial class MainWindow
         if (found.Count == 0)
         {
             SetStatus(noneMessage, true);
-            await Dialogs.NoticeAsync(this, "Add repositories", noneMessage);
+            await Dialogs.NoticeAsync(this, Tr.T("IMPORT.ADD_REPOSITORIES"), noneMessage);
             return;
         }
 
@@ -81,27 +80,27 @@ public partial class MainWindow
         int known = found.Count(Known);
         if (known == found.Count)
         {
-            string all = found.Count == 1 ? "The repository found is already in Urras."
-                                          : $"All {found.Count} repositories found are already in Urras.";
+            string all = Tr.Count("IMPORT.ALL_ALREADY_THERE", found.Count);
             SetStatus(all, false);
-            await Dialogs.NoticeAsync(this, "Add repositories", all);
+            await Dialogs.NoticeAsync(this, Tr.T("IMPORT.ADD_REPOSITORIES"), all);
             return;
         }
 
         List<string> sorted = found.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).ToList();
         string label = known == 0
-            ? $"Found {found.Count} repositories to add."
-            : $"Found {found.Count - known} to add; {known} already in Urras are greyed out below.";
-        List<string>? chosen = await Dialogs.ChooseManyAsync(this, "Add repositories", label, sorted, "Add",
+            ? Tr.Count("IMPORT.FOUND_TO_ADD", found.Count)
+            : Tr.T("IMPORT.FOUND_SOME_KNOWN", ("count", found.Count - known), ("known", known));
+        List<string>? chosen = await Dialogs.ChooseManyAsync(this, Tr.T("IMPORT.ADD_REPOSITORIES"), label, sorted,
+                                                             Tr.T("IMPORT.ADD"),
                                                              unavailable: Known,
-                                                             unavailableHeading: "Already in Urras");
+                                                             unavailableHeading: Tr.T("IMPORT.ALREADY_URRAS"));
         if (chosen == null)
             return;
 
         int added = chosen.Count(path => _settings.AddRepository(path));
         _settings.Save();
         BuildRepositoryTree();
-        SetStatus(added == 1 ? "Added 1 repository." : $"Added {added} repositories.", false);
+        SetStatus(Tr.Count("IMPORT.ADDED", added), false);
     }
 
     private async Task CloneFromAccountAsync()
@@ -110,7 +109,7 @@ public partial class MainWindow
         Account? account = accounts.FirstOrDefault();
         if (accounts.Count > 1)
         {
-            string? which = await Dialogs.ChooseAsync(this, "Clone", "Clone from which account?",
+            string? which = await Dialogs.ChooseAsync(this, Tr.T("CLONE.CLONE"), Tr.T("IMPORT.WHICH_ACCOUNT"),
                                                       accounts.Select(item => item.ToString()));
             account = accounts.FirstOrDefault(item => item.ToString() == which);
         }
@@ -118,19 +117,19 @@ public partial class MainWindow
         PlatformClient? client = account == null ? null : await _accounts!.ClientAsync(account);
         if (client == null)
         {
-            SetStatus("Add an account first (Accounts…), then clone from it.", true);
+            SetStatus(Tr.T("IMPORT.ADD_ACCOUNT_FIRST_ACCOUNTS"), true);
             return;
         }
 
         List<PlatformRepository> repositories;
         try
         {
-            SetStatus("Asking " + client.PlatformName + " for your repositories…", false);
+            SetStatus(Tr.T("IMPORT.ASKING_YOUR_REPOSITORIES", ("client", client.PlatformName)), false);
             repositories = await PlatformClient.SafelyAsync(() => client.GetRepositoriesAsync());
         }
         catch (PlatformException exception)
         {
-            SetStatus("Couldn't list your repositories: " + exception.Message, true);
+            SetStatus(Tr.T("IMPORT.COULDN_LIST_YOUR_REPOSITORIES", ("exception", exception.Message)), true);
             return;
         }
 
@@ -140,14 +139,14 @@ public partial class MainWindow
                                           .Select(remote => (remote!.Owner + "/" + remote.Name).ToLowerInvariant())
                                           .ToHashSet();
         List<PlatformRepository>? chosen = await Dialogs.ChooseManyAsync(
-            this, "Clone from " + client.PlatformName,
-            $"{repositories.Count} repositories on your account. Ones you already have are unticked.",
-            repositories, "Choose folder…",
+            this, Tr.T("IMPORT.CLONE", ("client", client.PlatformName)),
+            Tr.Count("IMPORT.ON_YOUR_ACCOUNT", repositories.Count),
+            repositories, Tr.T("IMPORT.CHOOSE_FOLDER"),
             repository => !cloned.Contains(repository.FullName.ToLowerInvariant()));
         if (chosen == null || chosen.Count == 0)
             return;
 
-        string? parent = await PickFolderAsync("Choose where to clone them");
+        string? parent = await PickFolderAsync(Tr.T("IMPORT.CHOOSE_WHERE_CLONE_THEM"));
         if (parent == null)
             return;
 
@@ -159,19 +158,20 @@ public partial class MainWindow
             string owner = repository.FullName.Split('/')[0];
             if (!RepositoryImport.IsPlainFolderName(owner) || !RepositoryImport.IsPlainFolderName(repository.Name))
             {
-                failed.Add(repository.FullName + " (unusable folder name)");
+                failed.Add(Tr.T("IMPORT.UNUSABLE_FOLDER_NAME", ("repository", repository.FullName)));
                 continue;
             }
 
             string target = Path.Combine(parent, owner, repository.Name);
-            string busy = $"Cloning {repository.FullName} ({++done} of {chosen.Count})…";
+            string busy = Tr.T("IMPORT.CLONING_COUNTED", ("repository", repository.FullName), ("done", ++done),
+                               ("total", chosen.Count));
             SetBusy(true, busy);
             if (Directory.Exists(target) && Directory.EnumerateFileSystemEntries(target).Any())
             {
                 if (RepositoryImport.IsRepository(target))
                     _settings.AddRepository(target);
                 else
-                    failed.Add(repository.FullName + " (folder not empty)");
+                    failed.Add(Tr.T("IMPORT.FOLDER_NOT_EMPTY", ("repository", repository.FullName)));
                 continue;
             }
 
@@ -185,7 +185,8 @@ public partial class MainWindow
         SetBusy(false, null);
         _settings.Save();
         BuildRepositoryTree();
-        SetStatus(failed.Count == 0 ? $"Cloned {chosen.Count} repositories into {parent}."
-                                    : "Couldn't clone " + string.Join(", ", failed) + ".", failed.Count > 0);
+        SetStatus(failed.Count == 0 ? Tr.Count("IMPORT.CLONED_INTO", chosen.Count, ("folder", parent))
+                                    : Tr.T("IMPORT.COULDNT_CLONE", ("names", string.Join(", ", failed))),
+                                    failed.Count > 0);
     }
 }

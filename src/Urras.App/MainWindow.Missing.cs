@@ -1,4 +1,5 @@
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -27,14 +28,13 @@ public partial class MainWindow
 
         string name = Path.GetFileName(path!.TrimEnd('/', '\\'));
         string? address = CloneAddressOf(path);
-        MissingTitle.Text = "Can't find \"" + name + "\"";
-        MissingText.Text = "It was last seen at " + path + ". It may have been moved, renamed or deleted. " +
-                           (address != null ? "Locate it, scan your drives for it, or clone it again from " + address +
-                                              "."
-                                            : "Locate it, scan your drives for it, or remove it from the list.");
+        MissingTitle.Text = Tr.T("MISSING.FIND", ("name", name));
+        MissingText.Text = Tr.T("MISSING.LAST_SEEN", ("path", path)) + " " +
+                           (address != null ? Tr.T("MISSING.LOCATE_OR_CLONE", ("address", address))
+                                            : Tr.T("MISSING.LOCATE_OR_REMOVE"));
         CloneAgainButton.IsVisible = address != null;
         ShowEmptyState();
-        RepositoryTitle.Text = name + " (missing)";
+        RepositoryTitle.Text = Tr.T("MISSING.MISSING", ("name", name));
         ShowWindowTitle(name);
         return true;
     }
@@ -47,14 +47,15 @@ public partial class MainWindow
 
     private async Task LocateMissingAsync()
     {
-        if (_missingPath is not { } missing || await PickFolderAsync("Where is " + Path.GetFileName(missing) + " now?")
+        if (_missingPath is not { } missing || await PickFolderAsync(Tr.T("MISSING.WHERE_IS_IT_NOW",
+                                                                          ("name", Path.GetFileName(missing))))
                 is not { } folder)
             return;
 
         string? root = await GitRepository.FindRootAsync(folder);
         if (root == null)
         {
-            SetStatus(folder + " is not a Git repository.", true);
+            SetStatus(Tr.T("MISSING.NOT_GIT_REPOSITORY", ("folder", folder)), true);
             return;
         }
 
@@ -71,11 +72,11 @@ public partial class MainWindow
         if (_missingPath is not { } missing || CloneAddressOf(missing) is not { } address)
             return;
 
-        string busy = "Cloning " + address + "…";
+        string busy = Tr.T("STATUS.CLONING", ("address", address));
         SetBusy(true, busy);
         GitResult result = await GitRepository.CloneAsync(address, missing, null, CloneStatus(busy));
         SetBusy(false, null);
-        if (ReportResult(result, "Cloned into " + missing + "."))
+        if (ReportResult(result, Tr.T("MISSING.CLONED", ("missing", missing))))
             await OpenRepositoryAsync(missing);
     }
 

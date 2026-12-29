@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -54,7 +55,7 @@ public partial class MainWindow
     {
         // A dialog needs a visible owner, so a window hidden in the tray comes back first
         BringForward();
-        return await Dialogs.ConfirmAsync(this, "Exit Urras", "Exit Urras?", "Exit");
+        return await Dialogs.ConfirmAsync(this, Tr.T("EXIT.EXIT_URRAS"), Tr.T("EXIT.QUESTION"), Tr.T("COMMON.EXIT"));
     }
 
     private void HideToTray()
@@ -66,9 +67,9 @@ public partial class MainWindow
 
     private TrayIcon CreateTrayIcon()
     {
-        NativeMenuItem open = new NativeMenuItem("Open Urras");
+        NativeMenuItem open = new NativeMenuItem(Tr.T("EXIT.OPEN_URRAS"));
         open.Click += (_, _) => BringForward();
-        NativeMenuItem exit = new NativeMenuItem("Exit Urras");
+        NativeMenuItem exit = new NativeMenuItem(Tr.T("EXIT.EXIT_URRAS"));
         exit.Click += async (_, _) => await ExitAsync();
 
         TrayIcon icon = new TrayIcon

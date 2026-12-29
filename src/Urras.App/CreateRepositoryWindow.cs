@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -12,7 +13,7 @@ namespace Urras.App;
 public sealed class CreateRepositoryWindow : Window
 {
     private const double WINDOW_WIDTH = 520;
-    private const string NONE = "None";
+    private static readonly string NoTemplate = Tr.T("COMMON.NONE");
 
     private static IBrush MutedBrush => ThemeBrushes.MutedText;
 
@@ -21,33 +22,33 @@ public sealed class CreateRepositoryWindow : Window
     private readonly TextBox _description = new TextBox();
     private readonly TextBox _parent = new TextBox();
     private readonly TextBlock _where = new TextBlock { Foreground = MutedBrush, TextWrapping = TextWrapping.Wrap };
-    private readonly CheckBox _readme = new CheckBox { Content = "Initialize this repository with a README" };
+    private readonly CheckBox _readme = new CheckBox { Content = Tr.T("CREATE.INITIALIZE_REPOSITORY_README") };
     private readonly ComboBox _gitIgnore = Combo();
     private readonly ComboBox _license = Combo();
     private readonly TextBlock _problem = new TextBlock { Foreground = Brushes.IndianRed,
                                                           TextWrapping = TextWrapping.Wrap, IsVisible = false };
-    private readonly Button _create = new Button { Content = "Create repository", IsDefault = true,
+    private readonly Button _create = new Button { Content = Tr.T("CREATE.CREATE_REPOSITORY"), IsDefault = true,
                                                    Classes = { "accent" } };
     private List<(string Key, string Name)> _licenses = new List<(string Key, string Name)>();
 
     public CreateRepositoryWindow(HttpClient http, string parentFolder)
     {
         _templates = new GitHubClient(http, null);
-        Title = "Create a new repository";
+        Title = Tr.T("CREATE.CREATE_NEW_REPOSITORY");
         Width = WINDOW_WIDTH;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         _parent.Text = parentFolder;
 
-        Button choose = new Button { Content = "Choose…", Margin = new Thickness(6, 0, 0, 0) };
+        Button choose = new Button { Content = Tr.T("CREATE.CHOOSE"), Margin = new Thickness(6, 0, 0, 0) };
         choose.Click += async (_, _) => await ChooseParentAsync();
         DockPanel pathRow = new DockPanel();
         DockPanel.SetDock(choose, Dock.Right);
         pathRow.Children.Add(choose);
         pathRow.Children.Add(_parent);
 
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         cancel.Click += (_, _) => Close(null);
         _create.Click += async (_, _) => await CreateAsync();
         StackPanel buttons = new StackPanel
@@ -63,9 +64,10 @@ public sealed class CreateRepositoryWindow : Window
         StackPanel root = new StackPanel { Margin = new Thickness(16), Spacing = 6 };
         foreach (Control control in new Control[]
                  {
-                     Label("Name"), _name, Label("Description"), _description, Label("Local path"), pathRow, _where,
-                     _readme, Label("Git ignore"), _gitIgnore, Label("License"), _license,
-                     new TextBlock { Text = "The .gitignore and licence lists come from GitHub.",
+                     Label(Tr.T("COMMON.NAME")), _name, Label(Tr.T("COMMON.DESCRIPTION")), _description,
+                     Label(Tr.T("CREATE.LOCAL_PATH")), pathRow, _where,
+                     _readme, Label(Tr.T("CREATE.GIT_IGNORE")), _gitIgnore, Label(Tr.T("CREATE.LICENSE")), _license,
+                     new TextBlock { Text = Tr.T("CREATE.GITIGNORE_LICENCE_LISTS_COME"),
                                      Foreground = MutedBrush, TextWrapping = TextWrapping.Wrap },
                      _problem, buttons
                  })
@@ -89,13 +91,13 @@ public sealed class CreateRepositoryWindow : Window
     {
         bool ready = !string.IsNullOrWhiteSpace(_name.Text) && !string.IsNullOrWhiteSpace(_parent.Text);
         _create.IsEnabled = ready;
-        _where.Text = ready ? "The repository will be created at " + Folder : string.Empty;
+        _where.Text = ready ? Tr.T("CREATE.REPOSITORY_WILL_CREATED", ("folder", Folder)) : string.Empty;
     }
 
     private async Task ChooseParentAsync()
     {
         IReadOnlyList<IStorageFolder> folders = await StorageProvider.OpenFolderPickerAsync(
-            new FolderPickerOpenOptions { Title = "Choose where the repository goes", AllowMultiple = false });
+            new FolderPickerOpenOptions { Title = Tr.T("CREATE.CHOOSE_WHERE_REPOSITORY_GOES"), AllowMultiple = false });
         if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } chosen)
             _parent.Text = chosen;
     }
@@ -105,17 +107,16 @@ public sealed class CreateRepositoryWindow : Window
         try
         {
             List<string> ignores = await _templates.GetGitIgnoreNamesAsync();
-            _gitIgnore.ItemsSource = new[] { NONE }.Concat(ignores).ToList();
+            _gitIgnore.ItemsSource = new[] { NoTemplate }.Concat(ignores).ToList();
             _gitIgnore.SelectedIndex = 0;
 
             _licenses = await _templates.GetLicensesAsync();
-            _license.ItemsSource = new[] { NONE }.Concat(_licenses.Select(license => license.Name)).ToList();
+            _license.ItemsSource = new[] { NoTemplate }.Concat(_licenses.Select(license => license.Name)).ToList();
             _license.SelectedIndex = 0;
         }
         catch (PlatformException exception)
         {
-            ShowProblem("Couldn't load GitHub's templates (" + exception.Message + "). The repository can still be " +
-                        "created without them.");
+            ShowProblem(Tr.T("CREATE.COULDN_LOAD_GITHUB_TEMPLATES", ("exception", exception.Message)));
         }
     }
 
@@ -124,13 +125,13 @@ public sealed class CreateRepositoryWindow : Window
         string name = _name.Text?.Trim() ?? string.Empty;
         if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         {
-            ShowProblem("A repository name can't contain characters such as \\ / : * ? \" < > |.");
+            ShowProblem(Tr.T("CREATE.REPOSITORY_NAME_CONTAIN_CHARACTERS"));
             return;
         }
 
         if (Directory.Exists(Folder) && Directory.EnumerateFileSystemEntries(Folder).Any())
         {
-            ShowProblem(Folder + " already exists and isn't empty. Add it with Add local repository instead.");
+            ShowProblem(Tr.T("CREATE.ALREADY_EXISTS_ISN_EMPTY", ("folder", Folder)));
             return;
         }
 
@@ -153,7 +154,7 @@ public sealed class CreateRepositoryWindow : Window
         }
         catch (PlatformException exception)
         {
-            ShowProblem("Couldn't get the template from GitHub: " + exception.Message);
+            ShowProblem(Tr.T("CREATE.COULDN_GET_TEMPLATE_GITHUB", ("exception", exception.Message)));
             _create.IsEnabled = true;
         }
     }
@@ -173,7 +174,7 @@ public sealed class CreateRepositoryWindow : Window
     {
         return new ComboBox
         {
-            ItemsSource = new[] { NONE },
+            ItemsSource = new[] { NoTemplate },
             SelectedIndex = 0,
             HorizontalAlignment = HorizontalAlignment.Stretch
         };

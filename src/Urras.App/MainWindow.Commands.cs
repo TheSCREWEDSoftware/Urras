@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Urras.Core.Commands;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -11,17 +12,18 @@ public partial class MainWindow
     {
         List<CustomCommand> commands = _settings.CustomCommands;
         string label = commands.Count == 0
-            ? "No commands yet. Add one to run a build, a script or another tool from Urras."
-            : "Your commands. Repository commands run from here; file and commit commands appear in those menus.";
+            ? Tr.T("COMMANDS.NO_COMMANDS_ADD_ONE")
+            : Tr.T("COMMANDS.YOUR_COMMANDS_REPOSITORY_COMMANDS");
         (CustomCommand? command, string? action) = await Dialogs.ListActionsAsync(
-            this, "Commands", label, commands, "Run", "Add…", "Edit…", "Remove", "Move up");
+            this, Tr.T("COMMANDS.COMMANDS"), label, commands, "ACTION.RUN", "ACTION.ADD", "ACTION.EDIT",
+            "ACTION.REMOVE", "ACTION.MOVE_UP");
 
         switch (action)
         {
-            case "Run" when command != null:
+            case "ACTION.RUN" when command != null:
                 await RunCustomCommandAsync(command, CurrentContext());
                 break;
-            case "Add…":
+            case "ACTION.ADD":
             {
                 if (await Dialogs.CustomCommandAsync(this, null) is { } added)
                 {
@@ -31,7 +33,7 @@ public partial class MainWindow
 
                 break;
             }
-            case "Edit…" when command != null:
+            case "ACTION.EDIT" when command != null:
             {
                 if (await Dialogs.CustomCommandAsync(this, command) is { } edited)
                 {
@@ -41,13 +43,13 @@ public partial class MainWindow
 
                 break;
             }
-            case "Remove" when command != null:
+            case "ACTION.REMOVE" when command != null:
             {
                 commands.Remove(command);
                 _settings.Save();
                 break;
             }
-            case "Move up" when command != null && commands.IndexOf(command) > 0:
+            case "ACTION.MOVE_UP" when command != null && commands.IndexOf(command) > 0:
             {
                 int index = commands.IndexOf(command);
                 (commands[index - 1], commands[index]) = (commands[index], commands[index - 1]);
@@ -58,7 +60,7 @@ public partial class MainWindow
                 return;
         }
 
-        if (action is not "Run")
+        if (action is not "ACTION.RUN")
             await ManageCommandsAsync();
     }
 
@@ -87,22 +89,32 @@ public partial class MainWindow
         List<string> missing = command.MissingValues(context).ToList();
         if (missing.Count > 0)
         {
-            SetStatus(command.Name + " needs a " + string.Join(" and a ", missing) + "; run it from that menu.", true);
+            IEnumerable<string> needed = missing.Select(value => value switch
+            {
+                "branch" => Tr.T("COMMANDS.A_BRANCH"),
+                "file" => Tr.T("COMMANDS.A_FILE"),
+                _ => Tr.T("COMMANDS.A_COMMIT")
+            });
+            SetStatus(Tr.T("COMMANDS.NEEDS", ("command", command.Name),
+                           ("missing", string.Join(Tr.T("COMMANDS.AND"), needed))), true);
             return;
         }
 
         if (command.Confirm && !await Dialogs.ConfirmAsync(this, command.Name,
-                                                           "Run " + command.Program + " " +
-                                                               string.Join(' ', command.ExpandArguments(context)) +
-                                                               "?", "Run"))
+                                                           Tr.T("COMMANDS.RUN_QUESTION", ("program", command.Program),
+                                                                ("arguments",
+                                                                 string.Join(' ', command.ExpandArguments(context)))),
+                                                                 Tr.T("ACTION.RUN")))
             return;
 
-        SetStatus("Running " + command.Name + "…", false);
+        SetStatus(Tr.T("COMMANDS.RUNNING", ("command", command.Name)), false);
         CommandResult result = await CommandRunner.RunAsync(command, context);
         AppendLog(command.Program + " " + string.Join(' ', command.ExpandArguments(context)),
                   new GitResult(result.ExitCode, result.Output, string.Empty));
-        SetStatus(result.Success ? command.Name + " finished." : command.Name + " failed (exit code " +
-                                                                 result.ExitCode + ").", !result.Success);
+        SetStatus(result.Success ? Tr.T("COMMANDS.FINISHED",
+                                        ("command", command.Name)) : Tr.T("COMMANDS.FAILED_EXIT_CODE",
+                                                                          ("command", command.Name),
+                                                                          ("code", result.ExitCode)), !result.Success);
         if (result.Output.Length > 0)
             await Dialogs.ShowTextAsync(this, command.Name, result.Output);
         await RefreshAsync();

@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -115,7 +116,7 @@ public partial class MainWindow
 
         if (person == null)
         {
-            SetStatus("Type a co-author as Name <email>, or pick someone from the list.", true);
+            SetStatus(Tr.T("CO_AUTHORS.TYPE_CO_AUTHOR_NAME"), true);
             return;
         }
 
@@ -126,7 +127,7 @@ public partial class MainWindow
     {
         if (_accounts == null || _accounts.Accounts.Count == 0)
         {
-            SetStatus("Add a GitHub account (Accounts…) to find co-authors by @username.", true);
+            SetStatus(Tr.T("CO_AUTHORS.ADD_GITHUB_ACCOUNT_ACCOUNTS"), true);
             return;
         }
 
@@ -134,13 +135,13 @@ public partial class MainWindow
         {
             CoAuthor? person = await _accounts.FindCoAuthorAsync(login);
             if (person == null)
-                SetStatus("No user " + login + " on GitHub.", true);
+                SetStatus(Tr.T("CO_AUTHORS.NO_USER_GITHUB", ("login", login)), true);
             else
                 AddCoAuthor(person);
         }
         catch (PlatformException exception)
         {
-            SetStatus("Couldn't look up " + login + ": " + exception.Message, true);
+            SetStatus(Tr.T("CO_AUTHORS.COULDN_LOOK_UP", ("login", login), ("exception", exception.Message)), true);
         }
     }
 
@@ -213,6 +214,7 @@ public partial class MainWindow
             CoAuthorChips.Children.Add(chip);
         }
 
-        CoAuthorsToggle.Content = _coAuthors.Count == 0 ? "Co-authors" : "Co-authors (" + _coAuthors.Count + ")";
+        CoAuthorsToggle.Content = _coAuthors.Count == 0 ? "Co-authors" : Tr.T("CO_AUTHORS.COUNTED",
+                                                                              ("count", _coAuthors.Count));
     }
 }

@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -109,13 +110,13 @@ public partial class MainWindow
         _syncing = true;
         SyncTitle.Text = kind switch
         {
-            SyncKind.Pull => "Pulling " + remote + "…",
-            SyncKind.Push => "Pushing to " + remote + "…",
-            SyncKind.Publish => "Publishing to " + remote + "…",
-            SyncKind.ForcePush => "Force pushing to " + remote + "…",
-            _ => "Fetching " + remote + "…"
+            SyncKind.Pull => Tr.T("SYNC.PULLING", ("remote", remote)),
+            SyncKind.Push => Tr.T("SYNC.PUSHING", ("remote", remote)),
+            SyncKind.Publish => Tr.T("SYNC.PUBLISHING", ("remote", remote)),
+            SyncKind.ForcePush => Tr.T("SYNC.FORCE_PUSHING", ("remote", remote)),
+            _ => Tr.T("SYNC.FETCHING", ("remote", remote))
         };
-        SyncDetail.Text = "Working, this can take a moment";
+        SyncDetail.Text = Tr.T("SYNC.WORKING_TAKE_MOMENT");
         // Like GitHub Desktop, every action shows the arrows going round while it runs
         SyncIcon.Data = FetchArrows;
         SyncProgress.IsIndeterminate = true;
@@ -138,27 +139,30 @@ public partial class MainWindow
         {
             case SyncKind.Pull:
             {
-                await RunGitAsync("Pulling…", repository => repository.PullAsync(ReportSyncProgress), "Pulled.");
+                await RunGitAsync(Tr.T("SYNC.PULLING_2"), repository => repository.PullAsync(ReportSyncProgress),
+                                  Tr.T("SYNC.PULLED"));
                 break;
             }
             case SyncKind.Push:
             case SyncKind.Publish:
             {
-                await RunGitAsync(kind == SyncKind.Publish ? "Publishing…" : "Pushing…",
+                await RunGitAsync(kind == SyncKind.Publish ? Tr.T("SYNC.PUBLISHING_2") : Tr.T("SYNC.PUSHING_2"),
                                   repository => repository.PushAsync(ReportSyncProgress),
-                                  kind == SyncKind.Publish ? "Published." : "Pushed.");
+                                  kind == SyncKind.Publish ? Tr.T("SYNC.PUBLISHED") : Tr.T("SYNC.PUSHED"));
                 break;
             }
             case SyncKind.ForcePush:
             {
-                await RunGitAsync("Force pushing…", repository => repository.PushAsync(ReportSyncProgress, true),
-                                  "Pushed; the remote now has your rewritten commits.");
+                await RunGitAsync(Tr.T("SYNC.FORCE_PUSHING_2"),
+                                  repository => repository.PushAsync(ReportSyncProgress, true),
+                                  Tr.T("SYNC.PUSHED_REMOTE_NOW_HAS"));
                 break;
             }
             default:
             {
-                await RunGitAsync("Fetching…", repository => repository.FetchAsync(false, ReportSyncProgress),
-                                  "Fetched.");
+                await RunGitAsync(Tr.T("SYNC.FETCHING_2"),
+                                  repository => repository.FetchAsync(false, ReportSyncProgress),
+                                  Tr.T("SYNC.FETCHED"));
                 break;
             }
         }
@@ -188,29 +192,32 @@ public partial class MainWindow
         ContextMenu menu = new ContextMenu();
         if (!_hasRemote)
         {
-            AddMenuItem(menu, "Publish repository…", () => PublishRepositoryAsync(false));
+            AddMenuItem(menu, Tr.T("SYNC.MENU_PUBLISH_REPOSITORY"), () => PublishRepositoryAsync(false));
             menu.Open(SyncMenuButton);
             return;
         }
         if (RemoteMissing)
-            AddMenuItem(menu, "Publish repository again…", () => PublishRepositoryAsync(true));
+            AddMenuItem(menu, Tr.T("SYNC.MENU_PUBLISH_AGAIN"), () => PublishRepositoryAsync(true));
 
         SyncKind shown = _sync?.Kind ?? SyncKind.Fetch;
         if (shown != SyncKind.Fetch)
-            AddMenuItem(menu, "Fetch " + remote, () => RunSyncAsync(SyncKind.Fetch));
+            AddMenuItem(menu, Tr.T("SYNC.FETCH", ("remote", remote)), () => RunSyncAsync(SyncKind.Fetch));
         if (shown != SyncKind.Pull && !publish)
-            AddMenuItem(menu, "Pull " + remote, () => RunSyncAsync(SyncKind.Pull));
+            AddMenuItem(menu, Tr.T("NO_CHANGES.PULL_BUTTON", ("remote", remote)), () => RunSyncAsync(SyncKind.Pull));
         if (shown != SyncKind.Push && shown != SyncKind.Publish)
-            AddMenuItem(menu, publish ? "Publish branch" : "Push " + remote,
+            AddMenuItem(menu,
+                        publish ? Tr.T("NO_CHANGES.PUBLISH_BRANCH") : Tr.T("NO_CHANGES.PUSH_BUTTON",
+                                                                           ("remote", remote)),
                         () => RunSyncAsync(publish ? SyncKind.Publish : SyncKind.Push));
         // A diverged branch can always replace the remote's, after a warning
         if (shown != SyncKind.ForcePush && _status is { Ahead: > 0, Behind: > 0 })
-            AddMenuItem(menu, "Force push " + remote + "…", () => RunSyncAsync(SyncKind.ForcePush));
+            AddMenuItem(menu, Tr.T("SYNC.FORCE_PUSH_REMOTE", ("remote", remote)),
+                        () => RunSyncAsync(SyncKind.ForcePush));
         // A published branch can be proposed straight away, as GitHub Desktop offers after a push
         if (!publish && _status is { IsDetached: false })
         {
             menu.Items.Add(new Separator());
-            AddMenuItem(menu, "Create pull request (Ctrl+R)", OpenNewPullRequestAsync);
+            AddMenuItem(menu, Tr.T("SYNC.CREATE_PULL_REQUEST_CTRL"), OpenNewPullRequestAsync);
         }
         menu.Open(SyncMenuButton);
     }
@@ -218,17 +225,13 @@ public partial class MainWindow
     // Always confirmed; the warning is stronger when the remote has commits that aren't copies of these
     private async Task<bool> ConfirmForcePushAsync()
     {
-        string upstream = _status?.Upstream ?? "the remote branch";
+        string upstream = _status?.Upstream ?? Tr.T("SYNC.THE_REMOTE_BRANCH");
         int theirs = _status?.Behind ?? 0;
         int mine = _status?.Ahead ?? 0;
         string message = _rewritten
-            ? "Replace " + upstream + "'s " + theirs + " commit(s) with your " + mine + "?\n\nEach of the " +
-              "remote's commits is the same change as one of yours, with only the author, date or message " +
-              "different, so no work is lost. Anyone who already pulled the old commits will need to reset to " +
-              "the new ones."
-            : "Replace " + upstream + " with your branch?\n\n" + theirs + " commit(s) on the remote aren't " +
-              "in your branch and will be lost from it. Pull first unless you're sure you want them gone.";
-        return await Dialogs.ConfirmAsync(this, "Force push", message, "Force push");
+            ? Tr.T("SYNC.REPLACE_REWRITTEN", ("upstream", upstream), ("theirs", theirs), ("mine", mine))
+            : Tr.T("SYNC.REPLACE_LOSING", ("upstream", upstream), ("theirs", theirs));
+        return await Dialogs.ConfirmAsync(this, Tr.T("SYNC.FORCE_PUSH"), message, Tr.T("SYNC.FORCE_PUSH"));
     }
 
     private void ShowSync(RepositoryStatus? status, DateTimeOffset? lastFetched)
@@ -239,12 +242,12 @@ public partial class MainWindow
         if (status == null)
         {
             _sync = null;
-            SyncTitle.Text = "Fetch origin";
-            SyncDetail.Text = "No repository";
+            SyncTitle.Text = Tr.T("MAIN.FETCH_ORIGIN");
+            SyncDetail.Text = Tr.T("MAIN.NO_REPOSITORY");
             SyncIcon.Data = FetchArrows;
             SyncBadge.IsVisible = false;
             ToolTip.SetTip(SyncButton, null);
-            BranchCaption.Text = "Current branch";
+            BranchCaption.Text = Tr.T("MAIN.CURRENT_BRANCH");
             BranchCounts.Text = string.Empty;
             BranchCountsBadge.IsVisible = false;
             return;
@@ -257,8 +260,7 @@ public partial class MainWindow
         BranchCountsBadgeText.Text = counts ? SyncState.BranchCounts(status) : unpublished;
         BranchCountsBadge.IsVisible = counts || unpublished.Length > 0;
         ToolTip.SetTip(BranchCountsBadge, unpublished.Length > 0
-            ? status.Unpublished + (status.Unpublished == 1 ? " commit isn't" : " commits aren't") +
-              " on any remote yet; Publish branch sends them"
+            ? Tr.Count("SYNC.UNPUBLISHED", status.Unpublished)
             : null);
         BranchCounts.Text = counts ? string.Empty : SyncState.BranchCounts(status);
         SyncTitle.Text = _sync.Title;
@@ -273,13 +275,12 @@ public partial class MainWindow
         SyncBadge.IsVisible = _sync.Badge.Length > 0;
         ToolTip.SetTip(SyncButton, _sync.Kind switch
         {
-            SyncKind.Pull => "Bring in the commits on the remote",
-            SyncKind.Push => "Send your commits to the remote",
-            SyncKind.Publish => "Publish this branch so others can see it",
-            SyncKind.PublishRepository => "Make this repository on GitHub, GitLab or Gitea and push it there",
-            SyncKind.ForcePush => "Your commits were rewritten after pushing; replace the remote's old copies " +
-                                  "instead of pulling them back",
-            _ => "Fetch the latest changes from the remote"
+            SyncKind.Pull => Tr.T("SYNC.BRING_COMMITS_REMOTE"),
+            SyncKind.Push => Tr.T("SYNC.SEND_YOUR_COMMITS_REMOTE"),
+            SyncKind.Publish => Tr.T("SYNC.PUBLISH_BRANCH_OTHERS_SEE"),
+            SyncKind.PublishRepository => Tr.T("SYNC.MAKE_REPOSITORY_GITHUB_GITLAB"),
+            SyncKind.ForcePush => Tr.T("SYNC.YOUR_COMMITS_WERE_REWRITTEN"),
+            _ => Tr.T("SYNC.FETCH_LATEST_CHANGES_REMOTE")
         });
     }
 }

@@ -8,6 +8,7 @@ using Avalonia.Platform.Storage;
 using Urras.Core.Accounts;
 using Urras.Core.Assistant;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 using Urras.Core.Syntax;
 
@@ -16,13 +17,13 @@ namespace Urras.App;
 // Accounts change straight away; everything else is applied by Save, which closes with true
 public sealed class OptionsWindow : Window
 {
-    public const string ACCOUNTS = "Accounts";
-    public const string INTEGRATIONS = "Integrations";
-    public const string GIT = "Git";
-    public const string APPEARANCE = "Appearance";
-    public const string PROMPTS = "Prompts";
-    public const string ASSISTANT = "AI assistant";
-    public const string ADVANCED = "Advanced";
+    public static readonly string AccountsSection = Tr.T("OPTIONS.SECTION_ACCOUNTS");
+    public static readonly string IntegrationsSection = Tr.T("OPTIONS.SECTION_INTEGRATIONS");
+    public static readonly string GitSection = Tr.T("OPTIONS.SECTION_GIT");
+    public static readonly string AppearanceSection = Tr.T("OPTIONS.SECTION_APPEARANCE");
+    public static readonly string PromptsSection = Tr.T("OPTIONS.SECTION_PROMPTS");
+    public static readonly string AssistantSection = Tr.T("OPTIONS.SECTION_ASSISTANT");
+    public static readonly string AdvancedSection = Tr.T("OPTIONS.SECTION_ADVANCED");
 
     private const double WINDOW_WIDTH = 820;
     private const double WINDOW_HEIGHT = 620;
@@ -30,7 +31,8 @@ public sealed class OptionsWindow : Window
 
     private static readonly string[] Sections =
     {
-        ACCOUNTS, INTEGRATIONS, GIT, APPEARANCE, PROMPTS, ASSISTANT, ADVANCED
+        AccountsSection, IntegrationsSection, GitSection, AppearanceSection, PromptsSection, AssistantSection,
+        AdvancedSection
     };
     private static readonly int[] TabSizes = { 1, 2, 3, 4, 5, 6, 8, 10, 12 };
     private static readonly int[] FetchIntervals = { 0, 5, 10, 15, 30, 60 };
@@ -49,7 +51,7 @@ public sealed class OptionsWindow : Window
     private const double BUTTON_ICON_SIZE = 16;
     private const double PROGRAM_ICON_SIZE = 16;
     private const double NOT_INSTALLED_OPACITY = 0.55;
-    private const string FOLLOW_THEME_LABEL = "Follow the theme";
+    private static readonly string FollowThemeLabel = Tr.T("OPTIONS.FOLLOW_THEME");
     // An account's picture, and the ring around it
     private const double ACCOUNT_PICTURE = 36;
     private const double RING_WIDTH = 2;
@@ -64,15 +66,15 @@ public sealed class OptionsWindow : Window
     // Set once the window may close without asking about unsaved changes
     private bool _closeAllowed;
     private readonly StackPanel _accountList = new StackPanel { Spacing = 10 };
-    private readonly TextBox _githubAppId = new TextBox { Watermark = "GitHub OAuth app client id" };
-    private readonly TextBox _gitlabAppId = new TextBox { Watermark = "GitLab application id" };
+    private readonly TextBox _githubAppId = new TextBox { Watermark = Tr.T("OPTIONS.GITHUB_OAUTH_APP_CLIENT") };
+    private readonly TextBox _gitlabAppId = new TextBox { Watermark = Tr.T("OPTIONS.GITLAB_APPLICATION_ID") };
 
     // Integrations
     private readonly ComboBox _editor;
-    private readonly TextBox _editorPath = new TextBox { Watermark = "Path to the program" };
+    private readonly TextBox _editorPath = new TextBox { Watermark = Tr.T("OPTIONS.PATH_PROGRAM") };
     private readonly TextBox _editorArguments = new TextBox();
     private readonly ComboBox _shell;
-    private readonly TextBox _shellPath = new TextBox { Watermark = "Path to the program" };
+    private readonly TextBox _shellPath = new TextBox { Watermark = Tr.T("OPTIONS.PATH_PROGRAM") };
     private readonly TextBox _shellArguments = new TextBox();
 
     // Git
@@ -80,14 +82,15 @@ public sealed class OptionsWindow : Window
     private readonly TextBox _userEmail = new TextBox();
     private readonly TextBox _defaultBranch = new TextBox { Watermark = "main" };
     // Commit signing: off, with an SSH key, or with a GPG key
-    private static readonly string[] SigningChoices = { "Off", "With an SSH key", "With a GPG key" };
+    private static readonly string[] SigningChoices = { Tr.T("OPTIONS.OFF"), Tr.T("OPTIONS.SSH_KEY"),
+                                                       Tr.T("OPTIONS.GPG_KEY") };
     private readonly ComboBox _signing = new ComboBox
     {
         ItemsSource = SigningChoices,
         SelectedIndex = 0,
         HorizontalAlignment = HorizontalAlignment.Stretch
     };
-    private readonly TextBox _signingKey = new TextBox { Watermark = "~/.ssh/id_ed25519.pub, or a GPG key id" };
+    private readonly TextBox _signingKey = new TextBox { Watermark = Tr.T("OPTIONS.SSH_ID_ED25519_PUB") };
     private string? _loadedSigning;
     private string? _loadedFormat;
     private string? _loadedKey;
@@ -121,8 +124,8 @@ public sealed class OptionsWindow : Window
     private readonly ComboBox _colours = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ThemeStore _themeStore = ThemeStore.Default;
     private const string BUILT_IN_COLOURS = AppSettings.BUILT_IN_COLOURS;
-    private const string SYSTEM_FONT = "System default";
-    private const string SAME_FOR_ALL = "Same as every theme";
+    private static readonly string SystemFont = Tr.T("OPTIONS.SYSTEM_FONT");
+    private static readonly string SameForAll = Tr.T("OPTIONS.SAME_FOR_ALL");
     private readonly ThemePreview _preview = new ThemePreview { Margin = new Thickness(0, 8, 0, 0) };
     // The listed themes by name, read once per listing rather than once per row drawn
     private Dictionary<string, Urras.Core.Settings.Theme> _listedThemes =
@@ -141,13 +144,14 @@ public sealed class OptionsWindow : Window
     // AI assistant
     private static readonly string[] AssistantKinds =
     {
-        "Off", "OpenAI-compatible (OpenAI, OpenRouter, LM Studio, Ollama…)", "Anthropic", "Command-line agent"
+        Tr.T("OPTIONS.OFF"), Tr.T("OPTIONS.OPENAI_COMPATIBLE_OPENAI_OPENROUTER"), Tr.T("OPTIONS.ANTHROPIC"),
+        Tr.T("OPTIONS.COMMAND_LINE_AGENT")
     };
     private readonly ComboBox _assistantKind;
     private readonly TextBox _assistantEndpoint = new TextBox();
-    private readonly TextBox _assistantModel = new TextBox { Watermark = "Model name, as the service lists it" };
+    private readonly TextBox _assistantModel = new TextBox { Watermark = Tr.T("OPTIONS.MODEL_NAME_SERVICE_LISTS") };
     private readonly TextBox _assistantKey = new TextBox { PasswordChar = '•' };
-    private readonly TextBox _assistantCommand = new TextBox { Watermark = "Such as: claude -p" };
+    private readonly TextBox _assistantCommand = new TextBox { Watermark = Tr.T("OPTIONS.SUCH_CLAUDE_P") };
     private bool _forgetKey;
 
     // Advanced
@@ -159,12 +163,12 @@ public sealed class OptionsWindow : Window
     private readonly ComboBox _forkDefault;
 
     public OptionsWindow(AppSettings settings, AccountManager accounts, Func<Window, AccountKind, Task> addAccount,
-                         string section = ACCOUNTS)
+                         string? section = null)
     {
         _settings = settings;
         _accounts = accounts;
         _addAccount = addAccount;
-        Title = "Options";
+        Title = Tr.T("OPTIONS.OPTIONS");
         Width = WINDOW_WIDTH;
         Height = WINDOW_HEIGHT;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -178,36 +182,40 @@ public sealed class OptionsWindow : Window
         _shellPath.Text = settings.Shell.Path;
         _shellArguments.Text = settings.Shell.Arguments;
 
-        _themes = new[] { Radio("System", "theme"), Radio("Dark", "theme"), Radio("Light", "theme") };
+        _themes = new[] { Radio(Tr.T("OPTIONS.SYSTEM"), "theme"), Radio(Tr.T("OPTIONS.DARK"), "theme"),
+                         Radio(Tr.T("OPTIONS.LIGHT"), "theme") };
         _themes[(int)settings.Theme].IsChecked = true;
         _dateFormat = Combo(DisplayFormats.Dates.Select(DisplayFormats.Example).ToList(),
                             DisplayFormats.Example(settings.DateFormat));
         _timeFormat = Combo(DisplayFormats.Times.Select(DisplayFormats.Example).ToList(),
                             DisplayFormats.Example(settings.TimeFormat));
-        _relativeDates = Check("Show how long ago in History, such as \"3 hours ago\" (the date shows when hovered)",
+        _relativeDates = Check(Tr.T("OPTIONS.SHOW_HOW_LONG_AGO"),
                                settings.RelativeDates);
-        _tabSize = Combo(TabSizes.Select(size => size == AppSettings.DEFAULT_TAB_SIZE ? size + " (default)"
+        _tabSize = Combo(TabSizes.Select(size => size == AppSettings.DEFAULT_TAB_SIZE ? Tr.T("OPTIONS.DEFAULT_SIZE",
+                                                                                             ("size", size))
                                                                                         : size.ToString()).ToList(),
                          null);
         _tabSize.SelectedIndex = Math.Max(0, Array.IndexOf(TabSizes, settings.TabSize));
-        _inlineHighlight = Combo(new List<string> { "Only the characters that changed", "Whole words" }, null);
+        _inlineHighlight = Combo(new List<string> { Tr.T("OPTIONS.ONLY_CHARACTERS_CHANGED"),
+                                                   Tr.T("OPTIONS.WHOLE_WORDS") }, null);
         _inlineHighlight.SelectedIndex = settings.InlineHighlight == InlineHighlight.Words ? 1 : 0;
-        _jumpToChange = Check("Scroll to the first change when opening a file's diff", settings.JumpToFirstChange);
-        _fileGap = Check("Leave a gap before each file in the Combined view", settings.CombinedFileGap);
-        _codeColours = Combo(CodeColourer.Schemes.Select(CodeColourer.Describe).Prepend(FOLLOW_THEME_LABEL).ToList(),
-                             settings.CodeColours.Length == 0 ? FOLLOW_THEME_LABEL
+        _jumpToChange = Check(Tr.T("OPTIONS.SCROLL_FIRST_CHANGE_WHEN"), settings.JumpToFirstChange);
+        _fileGap = Check(Tr.T("OPTIONS.LEAVE_GAP_BEFORE_EACH"), settings.CombinedFileGap);
+        _codeColours = Combo(CodeColourer.Schemes.Select(CodeColourer.Describe).Prepend(FollowThemeLabel).ToList(),
+                             settings.CodeColours.Length == 0 ? FollowThemeLabel
                                                               : CodeColourer.Describe(settings.CodeColours));
         _previewImages = Combo(new List<string>
         {
-            "Don't show pictures", "Pictures from the repository", "Pictures from the repository and the internet"
+            Tr.T("OPTIONS.DON_SHOW_PICTURES"), Tr.T("OPTIONS.PICTURES_REPOSITORY"),
+            Tr.T("OPTIONS.PICTURES_REPOSITORY_INTERNET")
         }, null);
         _previewImages.SelectedIndex = (int)settings.PreviewImages;
-        _font = TextLook.FontPicker(SYSTEM_FONT, _fonts);
+        _font = TextLook.FontPicker(SystemFont, _fonts);
         TextLook.ChooseFont(_font, _fonts, settings.FontFamily);
         _fontSize = TextLook.SizePicker(null);
         TextLook.ChooseSize(_fontSize, false, settings.FontSize);
-        _themeFont = TextLook.FontPicker(SAME_FOR_ALL, _fonts);
-        _themeSize = TextLook.SizePicker(SAME_FOR_ALL);
+        _themeFont = TextLook.FontPicker(SameForAll, _fonts);
+        _themeSize = TextLook.SizePicker(SameForAll);
         _themeText = settings.ThemeText.ToDictionary(entry => entry.Key, entry => new ThemeText
         {
             FontSize = entry.Value.FontSize,
@@ -215,56 +223,58 @@ public sealed class OptionsWindow : Window
         }, StringComparer.OrdinalIgnoreCase);
 
         PromptSettings prompts = settings.Prompts;
-        _confirmRemoveRepository = Check("Removing repositories from the list", prompts.RemovingRepositories);
-        _confirmDiscard = Check("Discarding changes", prompts.DiscardingChanges);
-        _confirmDropStash = Check("Dropping a stash", prompts.DroppingStashes);
-        _confirmCheckout = Check("Checking out a commit", prompts.CheckingOutCommits);
-        _confirmRemoveWorktree = Check("Removing worktrees", prompts.RemovingWorktrees);
-        _lengthWarning = Check("Show the summary length counter", prompts.ShowCommitLengthWarning);
-        _gitErrors = Check("Show Git's errors in a window, not just the status bar", prompts.ShowingGitErrors);
+        _confirmRemoveRepository = Check(Tr.T("OPTIONS.REMOVING_REPOSITORIES_LIST"), prompts.RemovingRepositories);
+        _confirmDiscard = Check(Tr.T("OPTIONS.DISCARDING_CHANGES"), prompts.DiscardingChanges);
+        _confirmDropStash = Check(Tr.T("OPTIONS.DROPPING_STASH"), prompts.DroppingStashes);
+        _confirmCheckout = Check(Tr.T("OPTIONS.CHECKING_OUT_COMMIT"), prompts.CheckingOutCommits);
+        _confirmRemoveWorktree = Check(Tr.T("OPTIONS.REMOVING_WORKTREES"), prompts.RemovingWorktrees);
+        _lengthWarning = Check(Tr.T("OPTIONS.SHOW_SUMMARY_LENGTH_COUNTER"), prompts.ShowCommitLengthWarning);
+        _gitErrors = Check(Tr.T("OPTIONS.SHOW_GIT_ERRORS_WINDOW"), prompts.ShowingGitErrors);
         _switching = new[]
         {
-            Radio("Ask me where the changes should go", "switch"),
-            Radio("Always bring my changes to the new branch", "switch"),
-            Radio("Always stash them and leave them on the current branch", "switch"),
-            Radio("Keep them with each branch: put away when I leave, back when I return", "switch")
+            Radio(Tr.T("OPTIONS.ASK_ME_WHERE_CHANGES"), "switch"),
+            Radio(Tr.T("OPTIONS.ALWAYS_BRING_MY_CHANGES"), "switch"),
+            Radio(Tr.T("OPTIONS.ALWAYS_STASH_THEM_LEAVE"), "switch"),
+            Radio(Tr.T("OPTIONS.KEEP_THEM_EACH_BRANCH"), "switch")
         };
         _switching[(int)prompts.SwitchingWithChanges].IsChecked = true;
 
-        _autoFetch = Combo(FetchIntervals.Select(minutes => minutes == 0 ? "Off" : "Every " + minutes + " minutes")
+        _autoFetch = Combo(FetchIntervals.Select(minutes => minutes == 0 ? Tr.T("OPTIONS.OFF")
+                                                                         : Tr.Count("OPTIONS.EVERY_MINUTES", minutes))
                                          .ToList(), null);
         _autoFetch.SelectedIndex = Math.Max(0, Array.IndexOf(FetchIntervals, settings.AutoFetchMinutes));
-        _checkWhitespace = Check("Ask before committing whitespace problems (such as trailing spaces)",
+        _checkWhitespace = Check(Tr.T("OPTIONS.ASK_BEFORE_COMMITTING_WHITESPACE"),
                                  settings.CheckWhitespaceBeforeCommit);
-        _hideUntracked = Check("Hide untracked files in Changes", settings.HideUntracked);
-        _checkUpdates = Check("Check GitHub for a new version of Urras once a day", settings.CheckForUpdates);
-        _closeButton = Combo(new List<string> { "Exit Urras completely", "Minimise Urras to the system tray" }, null);
+        _hideUntracked = Check(Tr.T("OPTIONS.HIDE_UNTRACKED_FILES_CHANGES"), settings.HideUntracked);
+        _checkUpdates = Check(Tr.T("OPTIONS.CHECK_GITHUB_NEW_VERSION"), settings.CheckForUpdates);
+        _closeButton = Combo(new List<string> { Tr.T("OPTIONS.EXIT_URRAS_COMPLETELY"),
+                                               Tr.T("OPTIONS.MINIMISE_URRAS_SYSTEM_TRAY") }, null);
         _closeButton.SelectedIndex = (int)settings.CloseButton;
         // Only where there's always a notification area to come back from
         _closeButton.IsEnabled = MainWindow.TrayWorks;
-        _confirmExit = Check("Ask before exiting Urras", settings.ConfirmBeforeExit);
+        _confirmExit = Check(Tr.T("OPTIONS.ASK_BEFORE_EXITING_URRAS"), settings.ConfirmBeforeExit);
         _forkDefault = Combo(new List<string>
         {
-            "Ask for each fork", "Contribute to the parent project", "Use forks for my own purposes"
+            Tr.T("OPTIONS.ASK_EACH_FORK"), Tr.T("OPTIONS.CONTRIBUTE_PARENT_PROJECT"), Tr.T("OPTIONS.USE_FORKS_MY_OWN")
         }, null);
         _forkDefault.SelectedIndex = (int)settings.DefaultForkTarget;
-        _fullScrollBars = Check("Always show full scroll bars, not only when the mouse is over them",
+        _fullScrollBars = Check(Tr.T("OPTIONS.ALWAYS_SHOW_FULL_SCROLL"),
                                 settings.AlwaysShowScrollBars);
-        _windowsInTaskbar = Check("Show each Urras window in the taskbar, not only the main one",
+        _windowsInTaskbar = Check(Tr.T("OPTIONS.SHOW_EACH_URRAS_WINDOW"),
                                   settings.ShowWindowsInTaskbar);
 
-        _pages[ACCOUNTS] = AccountsPage();
-        _pages[INTEGRATIONS] = IntegrationsPage();
-        _pages[GIT] = GitPage();
-        _pages[APPEARANCE] = AppearancePage();
-        _pages[PROMPTS] = PromptsPage();
+        _pages[AccountsSection] = AccountsPage();
+        _pages[IntegrationsSection] = IntegrationsPage();
+        _pages[GitSection] = GitPage();
+        _pages[AppearanceSection] = AppearancePage();
+        _pages[PromptsSection] = PromptsPage();
         _assistantKind = Combo(AssistantKinds, null);
         _assistantKind.SelectedIndex = (int)settings.Assistant.Kind;
         _assistantEndpoint.Text = settings.Assistant.Endpoint;
         _assistantModel.Text = settings.Assistant.Model;
         _assistantCommand.Text = settings.Assistant.Command;
-        _pages[ASSISTANT] = AssistantPage();
-        _pages[ADVANCED] = AdvancedPage();
+        _pages[AssistantSection] = AssistantPage();
+        _pages[AdvancedSection] = AdvancedPage();
         foreach (string page in _pages.Keys.ToList())
             _pages[page] = new ScrollViewer { Content = new Border { Padding = PagePadding, Child = _pages[page] } };
 
@@ -276,8 +286,8 @@ public sealed class OptionsWindow : Window
                 _page.Content = _pages[name];
         };
 
-        Button save = new Button { Content = "Save", IsDefault = true, Classes = { "accent" } };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button save = new Button { Content = Tr.T("COMMON.SAVE"), IsDefault = true, Classes = { "accent" } };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         save.Click += async (_, _) => await SaveAsync();
         cancel.Click += (_, _) => Close(false);
         StackPanel buttons = new StackPanel
@@ -298,7 +308,7 @@ public sealed class OptionsWindow : Window
         root.Children.Add(_page);
         Content = root;
 
-        sidebar.SelectedItem = Sections.Contains(section) ? section : ACCOUNTS;
+        sidebar.SelectedItem = section != null && Sections.Contains(section) ? section : AccountsSection;
         TrackSettings();
         Opened += async (_, _) => await LoadGitSettingsAsync();
     }
@@ -343,52 +353,53 @@ public sealed class OptionsWindow : Window
     // What each setting showed when the window opened, to compare with when it closes
     private void TrackSettings()
     {
-        _tracker.Track(ACCOUNTS, "GitHub client id", () => Text(_githubAppId));
-        _tracker.Track(ACCOUNTS, "GitLab application id", () => Text(_gitlabAppId));
-        _tracker.Track(ACCOUNTS, "Forks", () => Selected(_forkDefault));
-        _tracker.Track(INTEGRATIONS, "External editor", () => Selected(_editor));
-        _tracker.Track(INTEGRATIONS, "Editor path", () => Text(_editorPath));
-        _tracker.Track(INTEGRATIONS, "Editor arguments", () => Text(_editorArguments));
-        _tracker.Track(INTEGRATIONS, "Shell", () => Selected(_shell));
-        _tracker.Track(INTEGRATIONS, "Shell path", () => Text(_shellPath));
-        _tracker.Track(INTEGRATIONS, "Shell arguments", () => Text(_shellArguments));
-        _tracker.Track(APPEARANCE, "Theme", () => Chosen(_themes));
-        _tracker.Track(APPEARANCE, "Colours", () => Selected(_colours));
-        _tracker.Track(APPEARANCE, "Date format", () => Selected(_dateFormat));
-        _tracker.Track(APPEARANCE, "Time format", () => Selected(_timeFormat));
-        _tracker.Track(APPEARANCE, "How long ago", () => OnOff(_relativeDates));
-        _tracker.Track(APPEARANCE, "Tab size", () => Selected(_tabSize));
-        _tracker.Track(APPEARANCE, "Marked in changed lines", () => Selected(_inlineHighlight));
-        _tracker.Track(APPEARANCE, "Scroll to the first change", () => OnOff(_jumpToChange));
-        _tracker.Track(APPEARANCE, "Gap before each file", () => OnOff(_fileGap));
-        _tracker.Track(APPEARANCE, "Code colours", () => _codeColours.SelectedItem as string ?? string.Empty);
-        _tracker.Track(APPEARANCE, "Pictures in previews", () => Selected(_previewImages));
-        _tracker.Track(APPEARANCE, "Font", () => Selected(_font));
-        _tracker.Track(APPEARANCE, "Text size", () => Selected(_fontSize));
-        _tracker.Track(APPEARANCE, "Text per theme", ThemeTextSummary);
-        _tracker.Track(APPEARANCE, "Full scroll bars", () => OnOff(_fullScrollBars));
-        _tracker.Track(APPEARANCE, "Every window in the taskbar", () => OnOff(_windowsInTaskbar));
+        _tracker.Track(AccountsSection, Tr.T("OPTIONS.GITHUB_CLIENT_ID"), () => Text(_githubAppId));
+        _tracker.Track(AccountsSection, Tr.T("OPTIONS.GITLAB_APPLICATION_ID"), () => Text(_gitlabAppId));
+        _tracker.Track(AccountsSection, Tr.T("OPTIONS.FORKS"), () => Selected(_forkDefault));
+        _tracker.Track(IntegrationsSection, Tr.T("OPTIONS.EXTERNAL_EDITOR"), () => Selected(_editor));
+        _tracker.Track(IntegrationsSection, Tr.T("OPTIONS.EDITOR_PATH"), () => Text(_editorPath));
+        _tracker.Track(IntegrationsSection, Tr.T("OPTIONS.EDITOR_ARGUMENTS"), () => Text(_editorArguments));
+        _tracker.Track(IntegrationsSection, Tr.T("OPTIONS.SHELL"), () => Selected(_shell));
+        _tracker.Track(IntegrationsSection, Tr.T("OPTIONS.SHELL_PATH"), () => Text(_shellPath));
+        _tracker.Track(IntegrationsSection, Tr.T("OPTIONS.SHELL_ARGUMENTS"), () => Text(_shellArguments));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.THEME"), () => Chosen(_themes));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.COLOURS"), () => Selected(_colours));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.DATE_FORMAT"), () => Selected(_dateFormat));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.TIME_FORMAT"), () => Selected(_timeFormat));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.HOW_LONG_AGO"), () => OnOff(_relativeDates));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.TAB_SIZE"), () => Selected(_tabSize));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.MARKED_CHANGED_LINES"), () => Selected(_inlineHighlight));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.SCROLL_FIRST_CHANGE"), () => OnOff(_jumpToChange));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.GAP_BEFORE_EACH_FILE"), () => OnOff(_fileGap));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.CODE_COLOURS"),
+                       () => _codeColours.SelectedItem as string ?? string.Empty);
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.PICTURES_PREVIEWS"), () => Selected(_previewImages));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.FONT"), () => Selected(_font));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.TEXT_SIZE"), () => Selected(_fontSize));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.TEXT_PER_THEME"), ThemeTextSummary);
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.FULL_SCROLL_BARS"), () => OnOff(_fullScrollBars));
+        _tracker.Track(AppearanceSection, Tr.T("OPTIONS.EVERY_WINDOW_TASKBAR"), () => OnOff(_windowsInTaskbar));
         foreach (CheckBox box in new[]
                  {
                      _confirmRemoveRepository, _confirmDiscard, _confirmDropStash, _confirmCheckout,
                      _confirmRemoveWorktree, _lengthWarning, _gitErrors
                  })
-            _tracker.Track(PROMPTS, box.Content as string ?? "Prompt", () => OnOff(box));
-        _tracker.Track(PROMPTS, "Switching branches with changes", () => Chosen(_switching));
-        _tracker.Track(ASSISTANT, "AI assistant", () => Selected(_assistantKind));
-        _tracker.Track(ASSISTANT, "Address", () => Text(_assistantEndpoint));
-        _tracker.Track(ASSISTANT, "Model", () => Text(_assistantModel));
-        _tracker.Track(ASSISTANT, "Command", () => Text(_assistantCommand));
+            _tracker.Track(PromptsSection, box.Content as string ?? Tr.T("OPTIONS.PROMPT"), () => OnOff(box));
+        _tracker.Track(PromptsSection, Tr.T("OPTIONS.SWITCHING_BRANCHES_CHANGES"), () => Chosen(_switching));
+        _tracker.Track(AssistantSection, Tr.T("OPTIONS.AI_ASSISTANT"), () => Selected(_assistantKind));
+        _tracker.Track(AssistantSection, Tr.T("OPTIONS.ADDRESS"), () => Text(_assistantEndpoint));
+        _tracker.Track(AssistantSection, Tr.T("OPTIONS.MODEL"), () => Text(_assistantModel));
+        _tracker.Track(AssistantSection, Tr.T("OPTIONS.COMMAND"), () => Text(_assistantCommand));
         // The key itself is never shown, only that it will change
-        _tracker.Track(ASSISTANT, "Key", () => _forgetKey ? "none" :
-                                               string.IsNullOrWhiteSpace(_assistantKey.Text) ? "the saved key"
-                                                                                             : "a new key");
-        _tracker.Track(ADVANCED, "Background fetch", () => Selected(_autoFetch));
-        _tracker.Track(ADVANCED, "Whitespace check", () => OnOff(_checkWhitespace));
-        _tracker.Track(ADVANCED, "Update check", () => OnOff(_checkUpdates));
-        _tracker.Track(ADVANCED, "Close button", () => Selected(_closeButton));
-        _tracker.Track(ADVANCED, "Ask before exiting", () => OnOff(_confirmExit));
-        _tracker.Track(ADVANCED, "Hide untracked files", () => OnOff(_hideUntracked));
+        _tracker.Track(AssistantSection, Tr.T("OPTIONS.KEY"), () => _forgetKey ? "none" :
+                                               string.IsNullOrWhiteSpace(_assistantKey.Text) ? Tr.T("OPTIONS.SAVED_KEY")
+                                                                                             : Tr.T("OPTIONS.NEW_KEY"));
+        _tracker.Track(AdvancedSection, Tr.T("OPTIONS.BACKGROUND_FETCH"), () => Selected(_autoFetch));
+        _tracker.Track(AdvancedSection, Tr.T("OPTIONS.WHITESPACE_CHECK"), () => OnOff(_checkWhitespace));
+        _tracker.Track(AdvancedSection, Tr.T("OPTIONS.UPDATE_CHECK"), () => OnOff(_checkUpdates));
+        _tracker.Track(AdvancedSection, Tr.T("OPTIONS.CLOSE_BUTTON"), () => Selected(_closeButton));
+        _tracker.Track(AdvancedSection, Tr.T("OPTIONS.ASK_BEFORE_EXITING"), () => OnOff(_confirmExit));
+        _tracker.Track(AdvancedSection, Tr.T("OPTIONS.HIDE_UNTRACKED_FILES"), () => OnOff(_hideUntracked));
     }
 
     private static string Text(TextBox box)
@@ -428,7 +439,7 @@ public sealed class OptionsWindow : Window
             };
             StackPanel content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
             content.Children.Add(icon);
-            content.Children.Add(new TextBlock { Text = "Sign in to " + Account.PlatformName(kind) + "…",
+            content.Children.Add(new TextBlock { Text = Tr.T("OPTIONS.SIGN", ("kind", Account.PlatformName(kind))),
                                                  VerticalAlignment = VerticalAlignment.Center });
             Button button = new Button { Content = content, Margin = new Thickness(0, 0, 8, 8) };
             _ = ShowSiteIconAsync(KnownHost(kind), icon, null);
@@ -438,19 +449,15 @@ public sealed class OptionsWindow : Window
 
         _githubAppId.Text = _settings.GitHubClientId;
         _gitlabAppId.Text = _settings.GitLabClientId;
-        return Page(Heading("Accounts"), _accountList, signIn,
-                    Note("Accounts let you add co-authors by @username, show profile pictures, see pull requests " +
-                         "and notifications, and clone your repositories. Tokens are kept in your system's " +
-                         "credential store."),
-                    Heading("Signing in through the browser"),
-                    Note("GitHub and gitlab.com sign in through the browser with nothing to set up. Your own " +
-                         "GitLab server and GitHub Enterprise servers do too once Urras is registered with them as " +
-                         "an app, which takes two minutes; their ids go below. Other platforms use a pasted token."),
-                    Links.ToPage("How to register Urras (docs/oauth.md)", Links.Document("docs/oauth.md")),
-                    Label("GitHub client id"), _githubAppId, Label("GitLab application id"), _gitlabAppId,
-                    Heading("Forks"), _forkDefault,
-                    Note("Where pull requests and \"View on…\" go for forks that have no choice of their own. A " +
-                         "fork's own choice, in its Repository settings, always comes first."));
+        return Page(Heading(Tr.T("OPTIONS.ACCOUNTS")), _accountList, signIn,
+                    Note(Tr.T("OPTIONS.ACCOUNTS_LET_YOU_ADD")),
+                    Heading(Tr.T("OPTIONS.SIGNING_THROUGH_BROWSER")),
+                    Note(Tr.T("OPTIONS.GITHUB_GITLAB_COM_SIGN")),
+                    Links.ToPage(Tr.T("OPTIONS.HOW_REGISTER_URRAS_DOCS"), Links.Document("docs/oauth.md")),
+                    Label(Tr.T("OPTIONS.GITHUB_CLIENT_ID")), _githubAppId, Label(Tr.T("OPTIONS.GITLAB_APPLICATION_ID")),
+                    _gitlabAppId,
+                    Heading(Tr.T("OPTIONS.FORKS")), _forkDefault,
+                    Note(Tr.T("OPTIONS.WHERE_PULL_REQUESTS_VIEW")));
     }
 
     // The site's own icon, or a badge with the platform's name in the theme's colours until or unless it loads
@@ -510,11 +517,12 @@ public sealed class OptionsWindow : Window
     {
         _accountList.Children.Clear();
         if (_accounts.Accounts.Count == 0)
-            _accountList.Children.Add(Note("Not signed in."));
+            _accountList.Children.Add(Note(Tr.T("OPTIONS.NOT_SIGNED")));
 
         foreach (Account account in _accounts.Accounts.ToList())
         {
-            Button signOut = new Button { Content = "Sign out", VerticalAlignment = VerticalAlignment.Center };
+            Button signOut = new Button { Content = Tr.T("OPTIONS.SIGN_OUT"),
+                                         VerticalAlignment = VerticalAlignment.Center };
             signOut.Click += async (_, _) =>
             {
                 await _accounts.RemoveAsync(account);
@@ -570,7 +578,7 @@ public sealed class OptionsWindow : Window
         // The gaps between the names count too
         if (control is Panel { Background: null } panel)
             panel.Background = Brushes.Transparent;
-        ToolTip.SetTip(control, "Open " + account.ProfileUrl);
+        ToolTip.SetTip(control, Tr.T("OPTIONS.OPEN", ("account", account.ProfileUrl)));
         control.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(control).Properties.IsLeftButtonPressed)
@@ -583,9 +591,9 @@ public sealed class OptionsWindow : Window
     // Right-click: open the profile, or copy the username
     private ContextMenu ProfileMenu(Account account)
     {
-        MenuItem open = new MenuItem { Header = "Open profile" };
+        MenuItem open = new MenuItem { Header = Tr.T("OPTIONS.OPEN_PROFILE") };
         open.Click += (_, _) => SystemShell.OpenUrl(account.ProfileUrl);
-        MenuItem copy = new MenuItem { Header = "Copy username" };
+        MenuItem copy = new MenuItem { Header = Tr.T("OPTIONS.COPY_USERNAME") };
         copy.Click += async (_, _) =>
         {
             if (Clipboard != null)
@@ -609,18 +617,18 @@ public sealed class OptionsWindow : Window
         _editor.SelectionChanged += (_, _) => editorCustom.IsVisible = _editor.SelectedItem is ProgramChoice.CUSTOM;
         _shell.SelectionChanged += (_, _) => shellCustom.IsVisible = _shell.SelectedItem is ProgramChoice.CUSTOM;
 
-        return Page(Heading("External editor"), _editor, editorCustom, Heading("Shell"), _shell, shellCustom,
-                    Note("Used by Open in editor and Open in terminal. In arguments, " + ProgramChoice.TARGET +
-                         " stands for the folder or file; without it, the path goes at the end."));
+        return Page(Heading(Tr.T("OPTIONS.EXTERNAL_EDITOR")), _editor, editorCustom, Heading(Tr.T("OPTIONS.SHELL")),
+                    _shell, shellCustom,
+                    Note(Tr.T("OPTIONS.EDITOR_NOTE", ("placeholder", ProgramChoice.TARGET))));
     }
 
     private StackPanel CustomProgram(TextBox path, TextBox arguments)
     {
-        Button choose = new Button { Content = "Choose…" };
+        Button choose = new Button { Content = Tr.T("OPTIONS.CHOOSE") };
         choose.Click += async (_, _) =>
         {
             IReadOnlyList<IStorageFile> files = await StorageProvider.OpenFilePickerAsync(
-                new FilePickerOpenOptions { Title = "Choose the program", AllowMultiple = false });
+                new FilePickerOpenOptions { Title = Tr.T("OPTIONS.CHOOSE_PROGRAM"), AllowMultiple = false });
             if (files.Count > 0 && files[0].TryGetLocalPath() is { } chosen)
                 path.Text = chosen;
         };
@@ -632,16 +640,16 @@ public sealed class OptionsWindow : Window
         pathRow.Children.Add(path);
 
         StackPanel panel = new StackPanel { Spacing = 4 };
-        panel.Children.Add(Label("Path"));
+        panel.Children.Add(Label(Tr.T("OPTIONS.PATH")));
         panel.Children.Add(pathRow);
-        panel.Children.Add(Label("Arguments"));
+        panel.Children.Add(Label(Tr.T("OPTIONS.ARGUMENTS")));
         panel.Children.Add(arguments);
         return panel;
     }
 
     private Control GitPage()
     {
-        Button useNoreply = new Button { Content = "Use my GitHub private address", IsVisible = false };
+        Button useNoreply = new Button { Content = Tr.T("OPTIONS.USE_MY_GITHUB_PRIVATE"), IsVisible = false };
         Account? github = _accounts.Accounts.FirstOrDefault(account => account.Kind == AccountKind.GitHub);
         if (github != null)
         {
@@ -651,13 +659,12 @@ public sealed class OptionsWindow : Window
             useNoreply.Click += (_, _) => _userEmail.Text = noreply;
         }
 
-        return Page(Heading("Author"), Label("Name"), _userName, Label("Email"), _userEmail, useNoreply,
-                    Heading("Default branch for new repositories"), _defaultBranch,
-                    Heading("Sign commits"), _signing, Label("Key"), _signingKey,
-                    Note("Signed commits show as Verified on GitHub once the key is added to your account as a " +
-                         "signing key. For SSH (Git 2.34 or newer), give the public key file; for GPG, the key's " +
-                         "id."),
-                    Note("These go in your global Git configuration, so other Git tools use them too."));
+        return Page(Heading(Tr.T("OPTIONS.AUTHOR")), Label(Tr.T("COMMON.NAME")), _userName,
+                    Label(Tr.T("OPTIONS.EMAIL")), _userEmail, useNoreply,
+                    Heading(Tr.T("OPTIONS.DEFAULT_BRANCH_NEW_REPOSITORIES")), _defaultBranch,
+                    Heading(Tr.T("OPTIONS.SIGN_COMMITS")), _signing, Label(Tr.T("OPTIONS.KEY")), _signingKey,
+                    Note(Tr.T("OPTIONS.SIGNED_COMMITS_SHOW_VERIFIED")),
+                    Note(Tr.T("OPTIONS.THESE_GO_YOUR_GLOBAL")));
     }
 
     private Control AppearancePage()
@@ -688,9 +695,9 @@ public sealed class OptionsWindow : Window
         foreach (RadioButton look in _themes)
             look.IsCheckedChanged += (_, _) => ShowPreview();
         ShowPreview();
-        Button create = new Button { Content = "New theme…" };
-        Button edit = new Button { Content = "Edit…" };
-        Button folder = new Button { Content = "Open themes folder" };
+        Button create = new Button { Content = Tr.T("OPTIONS.NEW_THEME") };
+        Button edit = new Button { Content = Tr.T("OPTIONS.EDIT") };
+        Button folder = new Button { Content = Tr.T("OPTIONS.OPEN_THEMES_FOLDER") };
         create.Click += async (_, _) => await NewThemeAsync();
         edit.Click += async (_, _) => await EditThemeAsync();
         folder.Click += (_, _) =>
@@ -698,42 +705,35 @@ public sealed class OptionsWindow : Window
             Directory.CreateDirectory(_themeStore.Folder);
             SystemShell.OpenFolder(_themeStore.Folder);
         };
-        ToolTip.SetTip(edit, "Change the colours of the theme chosen under Colours");
-        Button everywhere = new Button { Content = "Use this theme's text for every theme" };
+        ToolTip.SetTip(edit, Tr.T("OPTIONS.CHANGE_COLOURS_THEME_CHOSEN"));
+        Button everywhere = new Button { Content = Tr.T("OPTIONS.USE_THEME_TEXT_EVERY") };
         everywhere.Click += (_, _) => UseThemeTextEverywhere();
         StackPanel themeButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         themeButtons.Children.Add(create);
         themeButtons.Children.Add(edit);
         themeButtons.Children.Add(folder);
 
-        return Page(Heading("Theme"), themes, Label("Colours"), _colours, _preview, themeButtons,
-                    Note("Colours offers ready-made themes (the same as Anarres's: Frost, Fel, Horde, Alliance, " +
-                         "Parchment, Anarres's own, and GitHub, GitLab, SourceGit and Fork's colours) and your " +
-                         "own. A theme sets every colour of Urras on top of a dark or light base, and its base " +
-                         "wins over the choice above. Edit changes the theme chosen under Colours, built-in and " +
-                         "ready-made ones included; Restore defaults in the editor brings back their original " +
-                         "colours. Themes are files in the themes folder, in the same format as Anarres's, to " +
-                         "share or edit; colours added by newer versions of Urras are written into them."),
-                    Heading("Text, every theme"), Label("Text size"), _fontSize, Label("Font"), _font,
-                    _themeTextTitle, Label("Text size"), _themeSize, Label("Font"), _themeFont, everywhere,
-                    Note("A theme can have its own text size and font; \"" + SAME_FOR_ALL + "\" follows the " +
-                         "settings above. The button makes this theme's choice the one for every theme and clears " +
-                         "the other themes' own choices. Fonts are the ones installed on this computer."),
-                    Heading("Formatting"), Label("Date format"), _dateFormat, Label("Time format"), _timeFormat,
+        return Page(Heading(Tr.T("OPTIONS.THEME")), themes, Label(Tr.T("OPTIONS.COLOURS")), _colours, _preview,
+                    themeButtons,
+                    Note(Tr.T("OPTIONS.COLOURS_OFFERS_READY_MADE")),
+                    Heading(Tr.T("OPTIONS.TEXT_EVERY_THEME")), Label(Tr.T("OPTIONS.TEXT_SIZE")), _fontSize,
+                    Label(Tr.T("OPTIONS.FONT")), _font,
+                    _themeTextTitle, Label(Tr.T("OPTIONS.TEXT_SIZE")), _themeSize, Label(Tr.T("OPTIONS.FONT")),
+                    _themeFont, everywhere,
+                    Note(Tr.T("OPTIONS.THEME_TEXT_NOTE", ("same", SameForAll))),
+                    Heading(Tr.T("OPTIONS.FORMATTING")), Label(Tr.T("OPTIONS.DATE_FORMAT")), _dateFormat,
+                    Label(Tr.T("OPTIONS.TIME_FORMAT")), _timeFormat,
                     _relativeDates,
-                    Heading("Diffs"), Label("Tab size"), _tabSize, Label("Marked in changed lines"),
+                    Heading(Tr.T("OPTIONS.DIFFS")), Label(Tr.T("OPTIONS.TAB_SIZE")), _tabSize,
+                    Label(Tr.T("OPTIONS.MARKED_CHANGED_LINES")),
                     _inlineHighlight,
-                    Note("In a line that changed, the part that differs from the old line is marked. Whole words " +
-                         "marks every word holding a change; only the characters marks just what differs."),
-                    _jumpToChange, _fileGap, Label("Code colours"), _codeColours,
-                    Note("Code in diffs is coloured with Visual Studio Code's language grammars. \"" +
-                         FOLLOW_THEME_LABEL + "\" uses the theme's colours (or a scheme the theme names); a " +
-                         "scheme uses its own colours with any theme, so pick one that suits a dark or light look."),
-                    Label("Pictures in Markdown and HTML previews"), _previewImages,
-                    Note("Pictures from the internet, such as README badges, are downloaded when shown, so their " +
-                         "sites can see that. SVG pictures show as their description."),
-                    Heading("Scroll bars"), _fullScrollBars,
-                    Heading("Taskbar"), _windowsInTaskbar);
+                    Note(Tr.T("OPTIONS.LINE_CHANGED_PART_DIFFERS")),
+                    _jumpToChange, _fileGap, Label(Tr.T("OPTIONS.CODE_COLOURS")), _codeColours,
+                    Note(Tr.T("OPTIONS.CODE_COLOURS_NOTE", ("follow", FollowThemeLabel))),
+                    Label(Tr.T("OPTIONS.PICTURES_MARKDOWN_HTML_PREVIEWS")), _previewImages,
+                    Note(Tr.T("OPTIONS.PICTURES_INTERNET_SUCH_README")),
+                    Heading(Tr.T("OPTIONS.SCROLL_BARS")), _fullScrollBars,
+                    Heading(Tr.T("OPTIONS.TASKBAR")), _windowsInTaskbar);
     }
 
     private Control PromptsPage()
@@ -742,28 +742,28 @@ public sealed class OptionsWindow : Window
         foreach (RadioButton option in _switching)
             switching.Children.Add(option);
 
-        return Page(Heading("Ask before…"), _confirmRemoveRepository, _confirmDiscard, _confirmDropStash,
+        return Page(Heading(Tr.T("OPTIONS.ASK_BEFORE")), _confirmRemoveRepository, _confirmDiscard, _confirmDropStash,
                     _confirmCheckout, _confirmRemoveWorktree,
-                    Heading("If I have changes and switch branches…"), switching,
-                    Heading("Commit message"), _lengthWarning,
-                    Heading("When Git fails"), _gitErrors);
+                    Heading(Tr.T("OPTIONS.I_HAVE_CHANGES_SWITCH")), switching,
+                    Heading(Tr.T("OPTIONS.COMMIT_MESSAGE")), _lengthWarning,
+                    Heading(Tr.T("OPTIONS.WHEN_GIT_FAILS")), _gitErrors);
     }
 
     private Control AssistantPage()
     {
-        StackPanel service = Page(Label("Address"), _assistantEndpoint, Label("Model"), _assistantModel,
-                                  Label("Key"), _assistantKey);
-        StackPanel agent = Page(Label("Command"), _assistantCommand,
-                                Note("The request goes to the command's standard input and its answer is read " +
-                                     "from standard output."));
-        Button forget = new Button { Content = "Forget the saved key" };
+        StackPanel service = Page(Label(Tr.T("OPTIONS.ADDRESS")), _assistantEndpoint, Label(Tr.T("OPTIONS.MODEL")),
+                                  _assistantModel,
+                                  Label(Tr.T("OPTIONS.KEY")), _assistantKey);
+        StackPanel agent = Page(Label(Tr.T("OPTIONS.COMMAND")), _assistantCommand,
+                                Note(Tr.T("OPTIONS.REQUEST_GOES_COMMAND_STANDARD")));
+        Button forget = new Button { Content = Tr.T("OPTIONS.FORGET_SAVED_KEY") };
         forget.Click += (_, _) =>
         {
             _forgetKey = true;
             _assistantKey.Text = string.Empty;
             forget.IsEnabled = false;
         };
-        _assistantKey.Watermark = "Leave empty to keep the saved key (local services need none)";
+        _assistantKey.Watermark = Tr.T("OPTIONS.LEAVE_EMPTY_KEEP_SAVED");
 
         void Update()
         {
@@ -780,26 +780,20 @@ public sealed class OptionsWindow : Window
 
         _assistantKind.SelectionChanged += (_, _) => Update();
         Update();
-        return Page(Heading("AI assistant"), _assistantKind, service, forget, agent,
-                    Note("Writes commit messages from the staged changes, explains commits and suggests conflict " +
-                         "resolutions. Diffs are sent to the service you choose, so pick one you trust with this " +
-                         "code. For Ollama, use the address http://localhost:11434/v1. The key is kept in your " +
-                         "system's credential store."));
+        return Page(Heading(Tr.T("OPTIONS.AI_ASSISTANT")), _assistantKind, service, forget, agent,
+                    Note(Tr.T("OPTIONS.WRITES_COMMIT_MESSAGES_STAGED")));
     }
 
     private Control AdvancedPage()
     {
-        return Page(Heading("When clicking X (close window)"), _closeButton, _confirmExit,
-                    Note("In the tray, click the Urras icon to bring it back, or right-click it to exit. " +
-                         "File › Exit always exits."),
-                    Heading("Updates"), _checkUpdates,
-                    Heading("Background fetch"), _autoFetch,
-                    Note("Fetches every repository in the list now and then, so ahead and behind counts stay " +
-                         "current."),
-                    Heading("Changes"), _checkWhitespace, _hideUntracked,
-                    Heading("Files"),
-                    Note("Urras keeps its settings, a backup of them for each of the last seven days, and crash.log " +
-                         "(unexpected errors) in one folder."),
+        return Page(Heading(Tr.T("OPTIONS.WHEN_CLICKING_X_CLOSE")), _closeButton, _confirmExit,
+                    Note(Tr.T("OPTIONS.TRAY_CLICK_URRAS_ICON")),
+                    Heading(Tr.T("OPTIONS.UPDATES")), _checkUpdates,
+                    Heading(Tr.T("OPTIONS.BACKGROUND_FETCH")), _autoFetch,
+                    Note(Tr.T("OPTIONS.FETCHES_EVERY_REPOSITORY_LIST")),
+                    Heading(Tr.T("OPTIONS.CHANGES")), _checkWhitespace, _hideUntracked,
+                    Heading(Tr.T("OPTIONS.FILES")),
+                    Note(Tr.T("OPTIONS.URRAS_KEEPS_SETTINGS_BACKUP")),
                     Links.ToFolder(Path.GetDirectoryName(AppSettings.DefaultPath) ?? AppSettings.DefaultPath,
                                    Path.GetDirectoryName(AppSettings.DefaultPath) ?? AppSettings.DefaultPath));
     }
@@ -829,13 +823,15 @@ public sealed class OptionsWindow : Window
     // A new theme starts as a copy of the built-in dark or light colours, whichever look is chosen above
     private async Task NewThemeAsync()
     {
-        string? name = (await Dialogs.PromptAsync(this, "New theme", "Name of the theme:"))?.Trim();
+        string? name = (await Dialogs.PromptAsync(this, Tr.T("OPTIONS.NEW_THEME_2"),
+                                                  Tr.T("OPTIONS.NAME_THEME")))?.Trim();
         if (string.IsNullOrEmpty(name))
             return;
         if (name is Urras.Core.Settings.Theme.DARK or Urras.Core.Settings.Theme.LIGHT or BUILT_IN_COLOURS ||
             ThemePresets.IsPreset(name) || _themeStore.Find(name) != null)
         {
-            await Dialogs.ShowTextAsync(this, "New theme", "There's already a theme called " + name + ".");
+            await Dialogs.ShowTextAsync(this, Tr.T("OPTIONS.NEW_THEME_2"),
+                                        Tr.T("OPTIONS.THERE_ALREADY_THEME_CALLED", ("name", name)));
             return;
         }
 
@@ -849,7 +845,8 @@ public sealed class OptionsWindow : Window
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            await Dialogs.ShowTextAsync(this, "New theme", "Couldn't save the theme: " + exception.Message);
+            await Dialogs.ShowTextAsync(this, Tr.T("OPTIONS.NEW_THEME_2"),
+                                        Tr.T("OPTIONS.COULDN_SAVE_THEME", ("exception", exception.Message)));
             return;
         }
 
@@ -868,17 +865,17 @@ public sealed class OptionsWindow : Window
             ThemeBase look = ChosenBase();
             theme = _themeStore.BuiltIn(look).Copy(look == ThemeBase.Light ? Urras.Core.Settings.Theme.LIGHT
                                                                            : Urras.Core.Settings.Theme.DARK);
-            about = "the built-in " + theme.Name + " colours (the choice above picks Dark or Light)";
+            about = Tr.T("OPTIONS.BUILT_COLOURS_CHOICE_ABOVE", ("theme", theme.Name));
         }
         else if (ThemePresets.IsPreset(chosen))
         {
             theme = (_themeStore.Find(chosen) ?? ThemePresets.Find(chosen)!).Copy(chosen);
-            about = chosen + ", a ready-made theme";
+            about = Tr.T("OPTIONS.READY_MADE_THEME", ("chosen", chosen));
         }
         else if (_themeStore.Find(chosen) is { } custom)
         {
             theme = custom;
-            about = chosen + ", your theme";
+            about = Tr.T("OPTIONS.YOUR_THEME", ("chosen", chosen));
         }
         else
             return;
@@ -902,7 +899,7 @@ public sealed class OptionsWindow : Window
     {
         KeepThemeText();
         _textTheme = ThemeKey;
-        _themeTextTitle.Text = "Text, this theme only: " + _textTheme;
+        _themeTextTitle.Text = Tr.T("OPTIONS.TEXT_THEME_ONLY", ("textTheme", _textTheme));
         ThemeText? text = _themeText.GetValueOrDefault(_textTheme);
         TextLook.ChooseSize(_themeSize, true, text?.FontSize);
         TextLook.ChooseFont(_themeFont, _fonts, text?.FontFamily);
@@ -932,7 +929,7 @@ public sealed class OptionsWindow : Window
 
     private static string Describe(ThemeText text)
     {
-        string size = text.FontSize is { } points ? points + " pt" : string.Empty;
+        string size = text.FontSize is { } points ? Tr.T("OPTIONS.FONT_SIZE", ("size", points)) : string.Empty;
         return (size + " " + text.FontFamily).Trim();
     }
 
@@ -986,11 +983,11 @@ public sealed class OptionsWindow : Window
         bool signing = string.Equals(_loadedSigning, "true", StringComparison.OrdinalIgnoreCase);
         _signing.SelectedIndex = !signing ? 0 : _loadedFormat == "ssh" ? 1 : 2;
         _signingKey.Text = _loadedKey;
-        _tracker.Track(GIT, "Sign commits", () => Selected(_signing));
-        _tracker.Track(GIT, "Signing key", () => Text(_signingKey));
-        _tracker.Track(GIT, "Name", () => Text(_userName));
-        _tracker.Track(GIT, "Email", () => Text(_userEmail));
-        _tracker.Track(GIT, "Default branch", () => Text(_defaultBranch));
+        _tracker.Track(GitSection, Tr.T("OPTIONS.SIGN_COMMITS"), () => Selected(_signing));
+        _tracker.Track(GitSection, Tr.T("OPTIONS.SIGNING_KEY"), () => Text(_signingKey));
+        _tracker.Track(GitSection, Tr.T("COMMON.NAME"), () => Text(_userName));
+        _tracker.Track(GitSection, Tr.T("OPTIONS.EMAIL"), () => Text(_userEmail));
+        _tracker.Track(GitSection, Tr.T("OPTIONS.DEFAULT_BRANCH"), () => Text(_defaultBranch));
     }
 
     private async Task SaveAsync()
@@ -1145,7 +1142,7 @@ public sealed class OptionsWindow : Window
         if (icon.Source != null || !ProgramIcons.IsKnown(name) || ProgramIcons.Find(name) != null)
             return;
         label.Opacity = NOT_INSTALLED_OPACITY;
-        ToolTip.SetTip(label, "Not found where it usually installs; Urras will still try to start it by name");
+        ToolTip.SetTip(label, Tr.T("OPTIONS.NOT_FOUND_WHERE_USUALLY"));
     }
 
     private static ComboBox Combo(IReadOnlyList<string> items, string? selected)

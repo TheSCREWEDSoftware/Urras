@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -30,7 +31,7 @@ public sealed class MissingScanWindow : Window
     private readonly IReadOnlyDictionary<string, string> _addresses;
     private readonly StackPanel _places = new StackPanel { Spacing = 4 };
     private readonly List<(CheckBox Box, string Path)> _placeBoxes = new List<(CheckBox, string)>();
-    private readonly CheckBox _onStart = new CheckBox { Content = "Scan in the background each time Urras starts" };
+    private readonly CheckBox _onStart = new CheckBox { Content = Tr.T("MISSING.SCAN_BACKGROUND_EACH_TIME") };
     private readonly ContentControl _body = new ContentControl();
     private readonly StackPanel _buttons = new StackPanel
     {
@@ -49,13 +50,13 @@ public sealed class MissingScanWindow : Window
         _settings = settings;
         _missing = missing;
         _addresses = addresses;
-        Title = "Find missing repositories";
+        Title = Tr.T("MISSING.FIND_MISSING_REPOSITORIES");
         Width = WINDOW_WIDTH;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         _onStart.IsChecked = settings.ScanForMissingOnStart;
-        ToolTip.SetTip(_onStart, "Urras looks quietly after it opens and only asks when it finds something");
+        ToolTip.SetTip(_onStart, Tr.T("MISSING.URRAS_LOOKS_QUIETLY_AFTER"));
 
         StackPanel root = new StackPanel { Margin = new Thickness(16), Spacing = 8 };
         root.Children.Add(_body);
@@ -76,23 +77,20 @@ public sealed class MissingScanWindow : Window
         foreach (ScanPlace place in RepositoryScan.Places())
             AddPlace(place.Path, place.Label, Space(place));
         foreach (string folder in _settings.ScanExtraFolders.Where(Directory.Exists))
-            AddPlace(folder, folder, "added folder");
+            AddPlace(folder, folder, Tr.T("MISSING.ADDED_FOLDER"));
 
-        Button addFolder = new Button { Content = "Add a folder…" };
-        ToolTip.SetTip(addFolder, "A folder to look through too, such as a network share");
+        Button addFolder = new Button { Content = Tr.T("MISSING.ADD_FOLDER") };
+        ToolTip.SetTip(addFolder, Tr.T("MISSING.FOLDER_LOOK_THROUGH_TOO"));
         addFolder.Click += async (_, _) => await AddFolderAsync();
         StackPanel page = new StackPanel { Spacing = 8 };
-        page.Children.Add(Heading(Count(_missing.Count, "repository", "repositories") +
-                                  " in the list can't be found"));
-        page.Children.Add(Hint("Urras looks near your other repositories first, then through these drives, by " +
-                               "folder name and by remote. When one turns up somewhere new, the others moved the " +
-                               "same way are checked at once. Each one found is shown so you can pick the right one."));
+        page.Children.Add(Heading(Tr.Count("MISSING.CANT_BE_FOUND", _missing.Count)));
+        page.Children.Add(Hint(Tr.T("MISSING.LOOKS_NEAR_FIRST")));
         page.Children.Add(_places);
         page.Children.Add(addFolder);
         page.Children.Add(_onStart);
         _body.Content = page;
 
-        Button scan = new Button { Content = "Scan", IsDefault = true, Classes = { "accent" } };
+        Button scan = new Button { Content = Tr.T("MISSING.SCAN"), IsDefault = true, Classes = { "accent" } };
         scan.Click += async (_, _) => await ScanAsync(false);
         SetButtons(scan, CancelButton());
     }
@@ -114,12 +112,12 @@ public sealed class MissingScanWindow : Window
     private async Task AddFolderAsync()
     {
         IReadOnlyList<IStorageFolder> folders = await StorageProvider.OpenFolderPickerAsync(
-            new FolderPickerOpenOptions { Title = "Choose a folder to look through", AllowMultiple = false });
+            new FolderPickerOpenOptions { Title = Tr.T("MISSING.CHOOSE_FOLDER_LOOK_THROUGH"), AllowMultiple = false });
         if (folders.Count == 0 || folders[0].TryGetLocalPath() is not { } folder ||
             _placeBoxes.Any(place => string.Equals(place.Path, folder, StringComparison.OrdinalIgnoreCase)))
             return;
         _settings.ScanExtraFolders.Add(folder);
-        AddPlace(folder, folder, "added folder");
+        AddPlace(folder, folder, Tr.T("MISSING.ADDED_FOLDER"));
     }
 
     // thorough: every ticked drive to the end, not stopping once each has a good match
@@ -135,12 +133,12 @@ public sealed class MissingScanWindow : Window
         TextBlock where = Hint(string.Empty);
         ProgressBar bar = new ProgressBar { Minimum = 0, Maximum = _missing.Count };
         StackPanel page = new StackPanel { Spacing = 8 };
-        page.Children.Add(Heading("Looking for " + Count(_missing.Count, "repository", "repositories") + "…"));
+        page.Children.Add(Heading(Tr.Count("MISSING.LOOKING_FOR", _missing.Count)));
         page.Children.Add(bar);
         page.Children.Add(stage);
         page.Children.Add(where);
         _body.Content = page;
-        Button stop = new Button { Content = "Stop" };
+        Button stop = new Button { Content = Tr.T("MISSING.STOP") };
         stop.Click += (_, _) => _scan?.Cancel();
         SetButtons(stop);
 
@@ -149,8 +147,8 @@ public sealed class MissingScanWindow : Window
         Progress<ScanProgress> progress = new Progress<ScanProgress>(report =>
         {
             bar.Value = report.Matched;
-            stage.Text = (report.Drives ? "Looking through the drives" : "Looking near your other repositories") +
-                         " · found " + report.Matched + " of " + _missing.Count + " so far";
+            stage.Text = Tr.T(report.Drives ? "MISSING.LOOKING_THROUGH_DRIVES" : "MISSING.LOOKING_NEAR_OTHERS") +
+                         " · " + Tr.T("MISSING.FOUND_SO_FAR", ("found", report.Matched), ("total", _missing.Count));
             where.Text = report.Folder;
         });
         List<string> known = _settings.Repositories.Where(Directory.Exists).ToList();
@@ -171,7 +169,7 @@ public sealed class MissingScanWindow : Window
         List<MissingMatch> lost = matches.Where(match => match.Candidates.Count == 0).ToList();
         if (found.Count > 0)
         {
-            page.Children.Add(Heading("Found " + Count(found.Count, "repository", "repositories")));
+            page.Children.Add(Heading(Tr.Count("MISSING.FOUND", found.Count)));
             foreach (MissingMatch match in found)
                 page.Children.Add(FoundCard(match));
         }
@@ -179,13 +177,12 @@ public sealed class MissingScanWindow : Window
         if (lost.Count > 0)
             page.Children.Add(NotFoundPart(lost));
         if (early)
-            page.Children.Add(Hint("The search stopped once each one had a match by name and remote. Look " +
-                                   "everywhere goes through the rest of the drives too, for other copies."));
+            page.Children.Add(Hint(Tr.T("MISSING.STOPPED_EARLY")));
         _body.Content = new ScrollViewer { Content = page, MaxHeight = LIST_HEIGHT };
 
-        Button apply = new Button { Content = "Apply", IsDefault = true, Classes = { "accent" } };
+        Button apply = new Button { Content = Tr.T("COMMON.APPLY"), IsDefault = true, Classes = { "accent" } };
         apply.Click += (_, _) => Close(Result());
-        Button again = new Button { Content = early ? "Look everywhere" : "Scan again" };
+        Button again = new Button { Content = early ? Tr.T("MISSING.LOOK_EVERYWHERE") : Tr.T("MISSING.SCAN_AGAIN") };
         again.Click += async (_, _) =>
         {
             if (early)
@@ -200,7 +197,7 @@ public sealed class MissingScanWindow : Window
     {
         StackPanel card = new StackPanel { Spacing = 4 };
         card.Children.Add(new TextBlock { Text = FolderName(match.Missing), FontWeight = FontWeight.SemiBold });
-        card.Children.Add(Hint("Was at " + match.Missing));
+        card.Children.Add(Hint(Tr.T("MISSING.WAS_AT", ("path", match.Missing))));
         string group = "missing-" + match.Missing;
         List<(RadioButton Button, string? Path)> options = new List<(RadioButton, string?)>();
         foreach (FoundRepository candidate in match.Candidates)
@@ -213,7 +210,7 @@ public sealed class MissingScanWindow : Window
                          candidate.Path));
         }
 
-        options.Add((new RadioButton { GroupName = group, Content = "Leave it missing" }, null));
+        options.Add((new RadioButton { GroupName = group, Content = Tr.T("MISSING.LEAVE_MISSING") }, null));
         foreach ((RadioButton button, _) in options)
             card.Children.Add(button);
         _choices[match.Missing] = () => options.FirstOrDefault(option => option.Button.IsChecked == true).Path;
@@ -223,12 +220,13 @@ public sealed class MissingScanWindow : Window
     private Control NotFoundPart(List<MissingMatch> lost)
     {
         StackPanel part = new StackPanel { Spacing = 6 };
-        part.Children.Add(Heading("No repositories were found for:"));
+        part.Children.Add(Heading(Tr.T("MISSING.NO_REPOSITORIES_WERE_FOUND")));
         foreach (MissingMatch match in lost)
         {
             ComboBox action = new ComboBox
             {
-                ItemsSource = new[] { "Leave it in the list", "Remove it from the list", "Re-create it locally" },
+                ItemsSource = new[] { Tr.T("MISSING.LEAVE_IN_LIST"), Tr.T("MISSING.REMOVE_FROM_LIST"),
+                                     Tr.T("MISSING.RECREATE_LOCALLY") },
                 SelectedIndex = 0,
                 Width = 210
             };
@@ -247,17 +245,16 @@ public sealed class MissingScanWindow : Window
             part.Children.Add(row);
         }
 
-        Button removeAll = new Button { Content = "Remove all" };
+        Button removeAll = new Button { Content = Tr.T("MISSING.REMOVE_ALL") };
         removeAll.Click += (_, _) => SetAll(1);
-        Button recreateAll = new Button { Content = "Re-create all" };
+        Button recreateAll = new Button { Content = Tr.T("MISSING.RE_CREATE_ALL") };
         recreateAll.Click += (_, _) => SetAll(2);
-        part.Children.Add(Hint("Remove them from the list, or re-create them locally?"));
+        part.Children.Add(Hint(Tr.T("MISSING.REMOVE_THEM_LIST_RE")));
         part.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8,
                                            Children = { removeAll, recreateAll } });
         part.Children.Add(new TextBlock
         {
-            Text = "Re-creating clones it again when Urras knows its remote, or makes an empty repository at the " +
-                   "old path. It doesn't bring back the files that were in the folder.",
+            Text = Tr.T("MISSING.RE_CREATING_CLONES_AGAIN"),
             Foreground = ThemeBrushes.Warning,
             TextWrapping = TextWrapping.Wrap
         });
@@ -297,7 +294,7 @@ public sealed class MissingScanWindow : Window
 
     private Button CancelButton()
     {
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         cancel.Click += (_, _) =>
         {
             _settings.ScanForMissingOnStart = _onStart.IsChecked == true;
@@ -318,21 +315,16 @@ public sealed class MissingScanWindow : Window
     {
         if (place.TotalBytes <= 0)
             return string.Empty;
-        return Gigabytes(place.FreeBytes) + " free of " + Gigabytes(place.TotalBytes);
+        return Tr.T("MISSING.FREE_OF", ("free", Gigabytes(place.FreeBytes)), ("total", Gigabytes(place.TotalBytes)));
     }
 
     private static string Gigabytes(long bytes)
     {
         if (bytes >= TERABYTE)
-            return (bytes / TERABYTE).ToString("0.#", CultureInfo.CurrentCulture) + " TB";
+            return Tr.T("MISSING.TERABYTES", ("size", (bytes / TERABYTE).ToString("0.#", CultureInfo.CurrentCulture)));
         if (bytes < GIGABYTE)
-            return (bytes / MEGABYTE).ToString("0", CultureInfo.CurrentCulture) + " MB";
-        return (bytes / GIGABYTE).ToString("0.#", CultureInfo.CurrentCulture) + " GB";
-    }
-
-    private static string Count(int count, string one, string many)
-    {
-        return count + " " + (count == 1 ? one : many);
+            return Tr.T("MISSING.MEGABYTES", ("size", (bytes / MEGABYTE).ToString("0", CultureInfo.CurrentCulture)));
+        return Tr.T("MISSING.GIGABYTES", ("size", (bytes / GIGABYTE).ToString("0.#", CultureInfo.CurrentCulture)));
     }
 
     private static string FolderName(string path)

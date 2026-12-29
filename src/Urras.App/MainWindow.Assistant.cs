@@ -1,5 +1,6 @@
 using Urras.Core.Assistant;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -23,7 +24,7 @@ public partial class MainWindow
     {
         if (!_settings.Assistant.IsOn)
         {
-            SetStatus("Turn on the AI assistant in Options first.", true);
+            SetStatus(Tr.T("ASSISTANT.TURN_AI_ASSISTANT_OPTIONS"), true);
             return null;
         }
 
@@ -38,16 +39,17 @@ public partial class MainWindow
 
         if (_status.Staged.Count == 0)
         {
-            SetStatus("Stage the changes the message should describe first.", true);
+            SetStatus(Tr.T("ASSISTANT.STAGE_CHANGES_MESSAGE_SHOULD"), true);
             return;
         }
 
         if ((!string.IsNullOrWhiteSpace(SummaryBox.Text) || !string.IsNullOrWhiteSpace(DescriptionBox.Text)) &&
-            !await Dialogs.ConfirmAsync(this, "Write message", "Replace the message you've written?", "Replace"))
+            !await Dialogs.ConfirmAsync(this, Tr.T("ASSISTANT.WRITE_MESSAGE"), Tr.T("ASSISTANT.REPLACE_QUESTION"),
+                                        Tr.T("ASSISTANT.REPLACE")))
             return;
 
         WriteMessageButton.IsEnabled = false;
-        SetStatus("Asking the AI assistant for a message…", false);
+        SetStatus(Tr.T("ASSISTANT.ASKING_AI_ASSISTANT_MESSAGE"), false);
         try
         {
             string diff = await _repository.GetCombinedDiffAsync(_status.Staged, true);
@@ -59,7 +61,7 @@ public partial class MainWindow
             string[] parts = answer.Replace("\r\n", "\n").Split('\n', 2);
             SummaryBox.Text = parts[0].Trim();
             DescriptionBox.Text = parts.Length > 1 ? parts[1].Trim('\n') : string.Empty;
-            SetStatus("Message written; check it before committing.", false);
+            SetStatus(Tr.T("ASSISTANT.MESSAGE_WRITTEN_CHECK_BEFORE"), false);
         }
         catch (AssistantException exception)
         {
@@ -76,15 +78,15 @@ public partial class MainWindow
         if (_repository == null || await CreateAssistantAsync() is not { } assistant)
             return;
 
-        SetStatus("Asking the AI assistant about " + commit.ShortHash + "…", false);
+        SetStatus(Tr.T("ASSISTANT.ASKING_AI_ASSISTANT_ABOUT", ("commit", commit.ShortHash)), false);
         try
         {
             string diff = await _repository.GetCommitDiffAsync(commit.Hash);
             string answer = await assistant.AskAsync(AssistantPrompts.EXPLAIN_INSTRUCTIONS,
                                                      "Commit " + commit.ShortHash + ": " + commit.Subject + "\n\n" +
                                                      diff);
-            SetStatus("Ready", false);
-            await Dialogs.ShowTextAsync(this, "About " + commit.ShortHash, answer);
+            SetStatus(Tr.T("MAIN.READY"), false);
+            await Dialogs.ShowTextAsync(this, Tr.T("ASSISTANT.ABOUT", ("commit", commit.ShortHash)), answer);
         }
         catch (AssistantException exception)
         {

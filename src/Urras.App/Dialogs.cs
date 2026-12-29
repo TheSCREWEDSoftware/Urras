@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -27,10 +28,10 @@ public static partial class Dialogs
     // "You've unsaved changes": each change listed, then Save, Discard or Keep editing
     public static async Task<UnsavedChoice> UnsavedChangesAsync(Window owner, IReadOnlyList<string> changes)
     {
-        Window dialog = CreateWindow("Unsaved changes");
-        Button save = new Button { Content = "Save", IsDefault = true, Classes = { "accent" } };
-        Button discard = new Button { Content = "Discard" };
-        Button keep = new Button { Content = "Keep editing", IsCancel = true };
+        Window dialog = CreateWindow(Tr.T("DIALOGS.UNSAVED_CHANGES"));
+        Button save = new Button { Content = Tr.T("COMMON.SAVE"), IsDefault = true, Classes = { "accent" } };
+        Button discard = new Button { Content = Tr.T("COMMON.DISCARD") };
+        Button keep = new Button { Content = Tr.T("DIALOGS.KEEP_EDITING"), IsCancel = true };
         save.Click += (_, _) => dialog.Close(UnsavedChoice.Save);
         discard.Click += (_, _) => dialog.Close(UnsavedChoice.Discard);
         keep.Click += (_, _) => dialog.Close(UnsavedChoice.KeepEditing);
@@ -50,8 +51,7 @@ public static partial class Dialogs
         buttons.Children.Add(keep);
 
         StackPanel body = new StackPanel { Margin = new Thickness(BODY_MARGIN), Spacing = BODY_SPACING };
-        body.Children.Add(Paragraph("You've unsaved changes. Do you want to save them, or discard them before " +
-                                    "leaving?"));
+        body.Children.Add(Paragraph(Tr.T("DIALOGS.UNSAVED_TEXT")));
         body.Children.Add(new ScrollViewer { Content = list, MaxHeight = CHANGE_LIST_HEIGHT });
         dialog.Content = Framed(body, buttons);
         return await dialog.ShowDialog<UnsavedChoice>(owner);
@@ -67,7 +67,7 @@ public static partial class Dialogs
     {
         Window dialog = CreateWindow(title);
         Button confirm = new Button { Content = confirmText, IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         confirm.Click += (_, _) => dialog.Close(true);
         cancel.Click += (_, _) => dialog.Close(false);
 
@@ -100,7 +100,7 @@ public static partial class Dialogs
             buttons.Children.Add(button);
         }
 
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         cancel.Click += (_, _) => dialog.Close(-1);
         buttons.Children.Add(cancel);
 
@@ -113,7 +113,7 @@ public static partial class Dialogs
                 list.Children.Add(new TextBlock { Text = detail, TextWrapping = TextWrapping.Wrap });
             body.Children.Add(new Expander
             {
-                Header = details.Count == 1 ? "1 folder" : details.Count + " folders",
+                Header = Tr.Count("DIALOGS.FOLDERS", details.Count),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 Content = new ScrollViewer { Content = list, MaxHeight = LIST_HEIGHT }
             });
@@ -129,8 +129,8 @@ public static partial class Dialogs
     {
         Window dialog = CreateWindow(title);
         TextBox input = new TextBox { Text = initialText };
-        Button ok = new Button { Content = "OK", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button ok = new Button { Content = Tr.T("COMMON.OK"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         ok.Click += (_, _) => dialog.Close(input.Text?.Trim() ?? string.Empty);
         cancel.Click += (_, _) => dialog.Close(null);
         dialog.Opened += (_, _) => input.Focus();
@@ -160,7 +160,7 @@ public static partial class Dialogs
                 IsEnabled = open
             }, item);
         }).ToList();
-        TextBox filter = new TextBox { Watermark = "Filter", Classes = { "clearButton" } };
+        TextBox filter = new TextBox { Watermark = Tr.T("DIALOGS.FILTER"), Classes = { "clearButton" } };
         StackPanel list = new StackPanel { Spacing = 2 };
         foreach ((CheckBox box, T _) in boxes.Where(entry => entry.Box.IsEnabled))
             list.Children.Add(box);
@@ -185,8 +185,8 @@ public static partial class Dialogs
             heading.IsVisible = taken.Any(box => box.IsVisible);
         };
 
-        Button all = new Button { Content = "All" };
-        Button none = new Button { Content = "None" };
+        Button all = new Button { Content = Tr.T("DIALOGS.ALL") };
+        Button none = new Button { Content = Tr.T("COMMON.NONE") };
         all.Click += (_, _) => boxes.Where(entry => entry.Box.IsVisible && entry.Box.IsEnabled).ToList()
                                     .ForEach(entry => entry.Box.IsChecked = true);
         none.Click += (_, _) => boxes.Where(entry => entry.Box.IsVisible && entry.Box.IsEnabled).ToList()
@@ -196,7 +196,7 @@ public static partial class Dialogs
         selection.Children.Add(none);
 
         Button ok = new Button { Content = action, IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         ok.Click += (_, _) => dialog.Close(boxes.Where(entry => entry.Box.IsChecked == true)
                                                 .Select(entry => entry.Item).ToList());
         cancel.Click += (_, _) => dialog.Close(null);
@@ -217,7 +217,7 @@ public static partial class Dialogs
     public static async Task NoticeAsync(Window owner, string title, string message)
     {
         Window dialog = CreateWindow(title);
-        Button ok = new Button { Content = "OK", IsDefault = true, IsCancel = true };
+        Button ok = new Button { Content = Tr.T("COMMON.OK"), IsDefault = true, IsCancel = true };
         ok.Click += (_, _) => dialog.Close();
         // Layout always has room for a second button; here it stays hidden
         dialog.Content = Layout(Paragraph(message), null, ok, new Button { IsVisible = false });
@@ -241,8 +241,8 @@ public static partial class Dialogs
             TextWrapping = TextWrapping.NoWrap,
             FontFamily = new FontFamily("Cascadia Mono,Consolas,DejaVu Sans Mono,Liberation Mono,monospace")
         };
-        Button save = new Button { Content = "Save", IsDefault = false };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button save = new Button { Content = Tr.T("COMMON.SAVE"), IsDefault = false };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         save.Click += (_, _) => dialog.Close(editor.Text ?? string.Empty);
         cancel.Click += (_, _) => dialog.Close(null);
 
@@ -277,15 +277,15 @@ public static partial class Dialogs
             TextWrapping = TextWrapping.Wrap,
             Height = MESSAGE_HEIGHT
         };
-        Button ok = new Button { Content = "OK" };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button ok = new Button { Content = Tr.T("COMMON.OK") };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         ok.Click += (_, _) => dialog.Close(input.Text?.Trim() ?? string.Empty);
         cancel.Click += (_, _) => dialog.Close(null);
         dialog.Opened += (_, _) => input.Focus();
 
         TextBlock label = new TextBlock
         {
-            Text = "Summary on the first line, then a blank line and the description.",
+            Text = Tr.T("DIALOGS.MESSAGE_HINT"),
             TextWrapping = TextWrapping.Wrap
         };
         dialog.Content = Layout(label, input, ok, cancel);
@@ -302,8 +302,8 @@ public static partial class Dialogs
     {
         List<string> all = options.ToList();
         Window dialog = CreateWindow(title);
-        Button ok = new Button { Content = "OK", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button ok = new Button { Content = Tr.T("COMMON.OK"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         cancel.Click += (_, _) => dialog.Close(null);
 
         if (all.Count <= FILTER_THRESHOLD)
@@ -320,7 +320,7 @@ public static partial class Dialogs
             return await dialog.ShowDialog<string?>(owner);
         }
 
-        TextBox filter = new TextBox { Watermark = "Filter", Classes = { "clearButton" } };
+        TextBox filter = new TextBox { Watermark = Tr.T("DIALOGS.FILTER"), Classes = { "clearButton" } };
         ListBox list = new ListBox { ItemsSource = all, Height = LIST_HEIGHT, SelectedIndex = 0 };
         filter.TextChanged += (_, _) =>
         {
@@ -353,7 +353,7 @@ public static partial class Dialogs
             TextWrapping = TextWrapping.Wrap,
             MaxHeight = LIST_HEIGHT
         };
-        Button close = new Button { Content = "Close", IsDefault = true, IsCancel = true };
+        Button close = new Button { Content = Tr.T("MAIN.CLOSE"), IsDefault = true, IsCancel = true };
         Button unused = new Button { IsVisible = false };
         close.Click += (_, _) => dialog.Close(null);
 
@@ -363,26 +363,25 @@ public static partial class Dialogs
 
     public static async Task AboutAsync(Window owner, string version)
     {
-        Window dialog = CreateWindow("About Urras");
+        Window dialog = CreateWindow(Tr.T("ABOUT.TITLE"));
         StackPanel text = new StackPanel { Spacing = 8 };
         text.Children.Add(new TextBlock { Text = "Urras", FontSize = 22, FontWeight = FontWeight.SemiBold });
-        text.Children.Add(new TextBlock { Text = "Version " + version, Opacity = 0.7 });
-        text.Children.Add(Paragraph("A Git client for Windows and Linux."));
+        text.Children.Add(new TextBlock { Text = Tr.T("ABOUT.VERSION", ("version", version)), Opacity = 0.7 });
+        text.Children.Add(Paragraph(Tr.T("ABOUT.DESCRIPTION")));
         text.Children.Add(Paragraph("Copyright (C) 2026 TheSCREWEDSoftware"));
         text.Children.Add(Paragraph(
-            "Urras is free software: you can redistribute it and/or modify it under the terms of the GNU Affero " +
-            "General Public License as published by the Free Software Foundation, either version 3 of the License, " +
-            "or (at your option) any later version. It comes with ABSOLUTELY NO WARRANTY; see the licence for " +
-            "details."));
-        text.Children.Add(Links.ToPage("Source code: " + Links.REPOSITORY, Links.REPOSITORY));
-        text.Children.Add(Links.ToPage("Licence (GNU AGPL 3.0)", Links.Document("LICENSE")));
-        text.Children.Add(Sentence(("Built with ", null), ("Avalonia", AVALONIA_URL), (" (MIT) and ", null),
-                                   ("Tmds.DBus.Protocol", DBUS_URL), (" (MIT) on ", null), (".NET", DOTNET_URL),
+            Tr.T("ABOUT.LICENCE_NOTICE")));
+        text.Children.Add(Links.ToPage(Tr.T("ABOUT.SOURCE_CODE", ("address", Links.REPOSITORY)), Links.REPOSITORY));
+        text.Children.Add(Links.ToPage(Tr.T("ABOUT.LICENCE_LINK"), Links.Document("LICENSE")));
+        text.Children.Add(Sentence((Tr.T("ABOUT.BUILT_WITH"), null), ("Avalonia", AVALONIA_URL),
+                                   (Tr.T("ABOUT.MIT_AND"), null),
+                                   ("Tmds.DBus.Protocol", DBUS_URL), (Tr.T("ABOUT.MIT_ON"), null), (".NET", DOTNET_URL),
                                    (".", null)));
-        text.Children.Add(Sentence(("The licence is the ", null), ("GNU AGPL", AGPL_URL), (", by the ", null),
+        text.Children.Add(Sentence((Tr.T("ABOUT.LICENCE_IS"), null), ("GNU AGPL", AGPL_URL),
+                                   (Tr.T("ABOUT.BY_THE"), null),
                                    ("Free Software Foundation", FSF_URL), (".", null)));
 
-        Button close = new Button { Content = "Close", IsDefault = true, IsCancel = true };
+        Button close = new Button { Content = Tr.T("MAIN.CLOSE"), IsDefault = true, IsCancel = true };
         Button unused = new Button { IsVisible = false };
         close.Click += (_, _) => dialog.Close(null);
         dialog.Content = Layout(text, null, close, unused);
@@ -414,28 +413,28 @@ public static partial class Dialogs
     // Every keyboard shortcut, from Help > Keyboard shortcuts or F1
     private static readonly (string Keys, string Action)[] Shortcuts =
     {
-        ("F1", "This list"),
-        ("F5", "Refresh"),
-        ("Ctrl+F", "Search the repository list (Esc clears it)"),
-        ("Ctrl+P", "Quick Launch: open a repository, switch branch or run a command"),
-        ("Ctrl+B", "Switch branch"),
-        ("Ctrl+R", "Create a pull request from the current branch"),
-        ("Ctrl+Tab", "Next repository tab (Ctrl+Shift+Tab goes back)"),
-        ("Ctrl+W", "Close the repository tab"),
-        ("Middle-click", "Open a repository in a new tab, or close a tab"),
-        ("Ctrl+N", "New repository"),
-        ("Ctrl+O", "Add a local repository"),
-        ("Ctrl+Shift+O", "Clone a repository"),
-        ("Ctrl+,", "Options"),
-        ("Ctrl+Enter", "Commit, from the summary or description"),
-        ("Ctrl+click", "Select two commits in History to compare them"),
-        ("Enter", "Search the history, from its search box"),
-        ("Alt+F4", "Close Urras")
+        ("F1", Tr.T("SHORTCUTS.THIS_LIST")),
+        ("F5", Tr.T("MAIN.REFRESH")),
+        ("Ctrl+F", Tr.T("SHORTCUTS.SEARCH_LIST")),
+        ("Ctrl+P", Tr.T("SHORTCUTS.QUICK_LAUNCH")),
+        ("Ctrl+B", Tr.T("SHORTCUTS.SWITCH_BRANCH")),
+        ("Ctrl+R", Tr.T("SHORTCUTS.CREATE_PULL")),
+        ("Ctrl+Tab", Tr.T("SHORTCUTS.NEXT_TAB")),
+        ("Ctrl+W", Tr.T("SHORTCUTS.CLOSE_TAB")),
+        (Tr.T("SHORTCUTS.MIDDLE_CLICK"), Tr.T("SHORTCUTS.MIDDLE_CLICK_TEXT")),
+        ("Ctrl+N", Tr.T("SHORTCUTS.NEW_REPOSITORY")),
+        ("Ctrl+O", Tr.T("SHORTCUTS.ADD_LOCAL")),
+        ("Ctrl+Shift+O", Tr.T("SHORTCUTS.CLONE")),
+        ("Ctrl+,", Tr.T("SHORTCUTS.OPTIONS")),
+        ("Ctrl+Enter", Tr.T("SHORTCUTS.COMMIT")),
+        ("Ctrl+click", Tr.T("SHORTCUTS.SELECT_TWO")),
+        ("Enter", Tr.T("SHORTCUTS.SEARCH_HISTORY")),
+        ("Alt+F4", Tr.T("SHORTCUTS.CLOSE_URRAS"))
     };
 
     public static async Task ShortcutsAsync(Window owner)
     {
-        Window dialog = CreateWindow("Keyboard shortcuts");
+        Window dialog = CreateWindow(Tr.T("SHORTCUTS.TITLE"));
         Grid table = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         for (int row = 0; row < Shortcuts.Length; row++)
         {
@@ -459,7 +458,7 @@ public static partial class Dialogs
             table.Children.Add(action);
         }
 
-        Button close = new Button { Content = "Close", IsDefault = true, IsCancel = true };
+        Button close = new Button { Content = Tr.T("MAIN.CLOSE"), IsDefault = true, IsCancel = true };
         Button unused = new Button { IsVisible = false };
         close.Click += (_, _) => dialog.Close(null);
         dialog.Content = Layout(new TextBlock { IsVisible = false }, table, close, unused);
@@ -469,10 +468,10 @@ public static partial class Dialogs
     // A failed Git command, like GitHub Desktop's error window; true when the Git log should open
     public static Task<bool> GitErrorAsync(Window owner, string message)
     {
-        return ConfirmAsync(owner, "Git couldn't do that", message, "Show the Git log");
+        return ConfirmAsync(owner, Tr.T("DIALOGS.GIT_COULDNT"), message, Tr.T("DIALOGS.SHOW_GIT_LOG"));
     }
 
-    // A list with a button per action; returns the selected item and the action clicked, or nulls when closed
+    // A list with a button per action key (ACTION.RUN); returns the item and the key clicked, or nulls when closed
     public static async Task<(T? Item, string? Action)> ListActionsAsync<T>(Window owner, string title, string label,
                                                                            IReadOnlyList<T> items,
                                                                            params string[] actions)
@@ -488,12 +487,12 @@ public static partial class Dialogs
         WrapPanel buttons = new WrapPanel();
         foreach (string action in actions)
         {
-            Button button = new Button { Content = action, Margin = new Thickness(0, 0, 6, 6) };
+            Button button = new Button { Content = Tr.T(action), Margin = new Thickness(0, 0, 6, 6) };
             button.Click += (_, _) => dialog.Close((list.SelectedItem as T, (string?)action));
             buttons.Children.Add(button);
         }
 
-        Button close = new Button { Content = "Close", IsCancel = true };
+        Button close = new Button { Content = Tr.T("MAIN.CLOSE"), IsCancel = true };
         Button unused = new Button { IsVisible = false };
         close.Click += (_, _) => dialog.Close(((T?)null, (string?)null));
 
@@ -507,11 +506,11 @@ public static partial class Dialogs
     // Asks for a stash message and whether untracked files are included; null when cancelled
     public static async Task<(string Message, bool IncludeUntracked)?> StashAsync(Window owner)
     {
-        Window dialog = CreateWindow("Stash changes");
-        TextBox message = new TextBox { Watermark = "Message (optional)" };
-        CheckBox untracked = new CheckBox { Content = "Include untracked files", IsChecked = true };
-        Button stash = new Button { Content = "Stash", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Window dialog = CreateWindow(Tr.T("DIALOGS.STASH_CHANGES"));
+        TextBox message = new TextBox { Watermark = Tr.T("DIALOGS.STASH_MESSAGE") };
+        CheckBox untracked = new CheckBox { Content = Tr.T("DIALOGS.INCLUDE_UNTRACKED"), IsChecked = true };
+        Button stash = new Button { Content = Tr.T("DIALOGS.STASH"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         stash.Click += (_, _) => dialog.Close(((string, bool)?)(message.Text?.Trim() ?? string.Empty,
                                                                untracked.IsChecked == true));
         cancel.Click += (_, _) => dialog.Close(null);
@@ -520,7 +519,7 @@ public static partial class Dialogs
         StackPanel input = new StackPanel { Spacing = 8 };
         input.Children.Add(message);
         input.Children.Add(untracked);
-        dialog.Content = Layout(Paragraph("Put your uncommitted changes aside, to bring them back later."), input,
+        dialog.Content = Layout(Paragraph(Tr.T("DIALOGS.STASH_TEXT")), input,
                                 stash, cancel);
         return await dialog.ShowDialog<(string, bool)?>(owner);
     }
@@ -536,13 +535,13 @@ public static partial class Dialogs
     public static async Task<string?> AskPassAsync(Window owner, string prompt)
     {
         Window dialog = CreateWindow(prompt.Contains("passphrase", StringComparison.OrdinalIgnoreCase)
-                                         ? "SSH key passphrase"
-                                         : "Git is asking");
+                                         ? Tr.T("DIALOGS.SSH_PASSPHRASE")
+                                         : Tr.T("DIALOGS.GIT_IS_ASKING"));
         TextBlock question = Paragraph(prompt.Trim());
         if (prompt.Contains("(yes/no", StringComparison.OrdinalIgnoreCase))
         {
-            Button yes = new Button { Content = "Yes, connect", IsDefault = true };
-            Button no = new Button { Content = "No", IsCancel = true };
+            Button yes = new Button { Content = Tr.T("DIALOGS.YES_CONNECT"), IsDefault = true };
+            Button no = new Button { Content = Tr.T("DIALOGS.NO"), IsCancel = true };
             yes.Click += (_, _) => dialog.Close("yes");
             no.Click += (_, _) => dialog.Close("no");
             dialog.Content = Layout(question, null, yes, no);
@@ -551,14 +550,13 @@ public static partial class Dialogs
 
         bool secret = !prompt.TrimStart().StartsWith("Username", StringComparison.OrdinalIgnoreCase);
         TextBox answer = new TextBox { PasswordChar = secret ? '•' : default };
-        Button ok = new Button { Content = "OK", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button ok = new Button { Content = Tr.T("COMMON.OK"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         ok.Click += (_, _) => dialog.Close(answer.Text ?? string.Empty);
         cancel.Click += (_, _) => dialog.Close(null);
         StackPanel input = new StackPanel { Spacing = 6 };
         input.Children.Add(answer);
-        input.Children.Add(Hint("Urras passes this to Git once and doesn't keep it. A credential manager or SSH " +
-                                "agent can remember it instead."));
+        input.Children.Add(Hint(Tr.T("DIALOGS.ASK_PASS_HINT")));
         dialog.Content = Layout(question, input, ok, cancel);
         dialog.Opened += (_, _) => answer.Focus();
         return await dialog.ShowDialog<string?>(owner);
@@ -570,29 +568,27 @@ public static partial class Dialogs
     // Asks how a fork will be used, like GitHub Desktop does; null when cancelled
     public static async Task<ForkAnswer?> ForkTargetAsync(Window owner, ForkChoice choice)
     {
-        Window dialog = CreateWindow("How are you planning to use this fork?");
+        Window dialog = CreateWindow(Tr.T("DIALOGS.FORK_QUESTION"));
         (Control radios, Func<Urras.Core.Git.ForkTarget> selected) = ForkRadios(choice);
         CheckBox all = new CheckBox
         {
             Content = new TextBlock
             {
-                Text = "Use this for all my forks, without asking (Options > Accounts changes it)",
+                Text = Tr.T("DIALOGS.FORK_FOR_ALL"),
                 TextWrapping = TextWrapping.Wrap
             }
         };
-        Button save = new Button { Content = "Continue", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button save = new Button { Content = Tr.T("MAIN.CONTINUE"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         save.Click += (_, _) => dialog.Close(new ForkAnswer(selected(), all.IsChecked == true));
         cancel.Click += (_, _) => dialog.Close(null);
 
         StackPanel input = new StackPanel { Spacing = 10 };
         input.Children.Add(radios);
         input.Children.Add(all);
-        input.Children.Add(Hint("Pull requests, \"View on…\" and checking out pull requests use the repository you " +
-                                "choose. You can change it later in Repository settings."));
+        input.Children.Add(Hint(Tr.T("DIALOGS.FORK_HINT")));
         input.Children.Add(Hint(choice.Access));
-        dialog.Content = Layout(Paragraph("This repository is a fork of " + choice.Parent + ". How do you plan to " +
-                                          "use it?"), input, save, cancel);
+        dialog.Content = Layout(Paragraph(Tr.T("DIALOGS.FORK_OF", ("parent", choice.Parent))), input, save, cancel);
         return await dialog.ShowDialog<ForkAnswer?>(owner);
     }
 
@@ -601,13 +597,13 @@ public static partial class Dialogs
         RadioButton parent = new RadioButton
         {
             GroupName = "fork",
-            Content = Wrapped("To contribute to the parent project\n" + choice.Parent),
+            Content = Wrapped(Tr.T("DIALOGS.FORK_CONTRIBUTE", ("parent", choice.Parent))),
             IsChecked = UsesParent(choice)
         };
         RadioButton own = new RadioButton
         {
             GroupName = "fork",
-            Content = Wrapped("For my own purposes\n" + choice.Fork),
+            Content = Wrapped(Tr.T("DIALOGS.FORK_OWN", ("fork", choice.Fork))),
             IsChecked = !UsesParent(choice)
         };
         StackPanel radios = new StackPanel { Spacing = 4 };
@@ -646,25 +642,25 @@ public static partial class Dialogs
         };
         string[] labels =
         {
-            "Keep the current rules", "LF, with CRLF for Windows scripts (.bat, .cmd)", "LF everywhere",
-            "CRLF everywhere", "Automatic (stored as LF, checked out with the system's endings)"
+            Tr.T("DIALOGS.RULES_KEEP"), Tr.T("DIALOGS.RULES_LF_CRLF_SCRIPTS"), Tr.T("DIALOGS.RULES_LF"),
+            Tr.T("DIALOGS.RULES_CRLF"), Tr.T("DIALOGS.RULES_AUTO")
         };
 
-        Window dialog = CreateWindow("Repository settings: " + name);
+        Window dialog = CreateWindow(Tr.T("DIALOGS.REPOSITORY_SETTINGS", ("name", name)));
         ComboBox policy = new ComboBox
         {
             ItemsSource = labels,
             SelectedIndex = Math.Max(0, Array.IndexOf(policies, current)),
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
-        CheckBox editorConfig = new CheckBox { Content = "Also set end_of_line in .editorconfig", IsChecked = true };
+        CheckBox editorConfig = new CheckBox { Content = Tr.T("DIALOGS.ALSO_EDITORCONFIG"), IsChecked = true };
         CheckBox normalize = new CheckBox
         {
-            Content = "Normalize files already in the repository (shows the list first)",
+            Content = Tr.T("DIALOGS.NORMALIZE_EXISTING"),
             IsChecked = false
         };
-        Button save = new Button { Content = "Save", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button save = new Button { Content = Tr.T("COMMON.SAVE"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         Func<Urras.Core.Git.ForkTarget>? forkTarget = null;
         Control? forkRadios = null;
         if (fork.Parent != null)
@@ -684,12 +680,12 @@ public static partial class Dialogs
         input.Children.Add(policy);
         input.Children.Add(editorConfig);
         input.Children.Add(normalize);
-        input.Children.Add(new TextBlock { Text = "Fork", FontWeight = FontWeight.SemiBold, Margin = SectionGap });
+        input.Children.Add(new TextBlock { Text = Tr.T("DIALOGS.FORK"), FontWeight = FontWeight.SemiBold,
+                                          Margin = SectionGap });
         if (forkRadios != null)
             input.Children.Add(forkRadios);
         input.Children.Add(Hint(fork.Access));
-        TextBlock label = Paragraph("Line endings for this repository. Urras writes the rule to .gitattributes, and " +
-                                    "optionally .editorconfig; commit those files to share the rule.");
+        TextBlock label = Paragraph(Tr.T("DIALOGS.LINE_ENDINGS_HINT"));
         dialog.Content = Layout(label, input, save, cancel);
         return await dialog.ShowDialog<RepositorySettingsResult?>(owner);
     }
@@ -698,36 +694,38 @@ public static partial class Dialogs
     public static async Task<Urras.Core.Commands.CustomCommand?> CustomCommandAsync(
         Window owner, Urras.Core.Commands.CustomCommand? existing)
     {
-        Window dialog = CreateWindow(existing == null ? "Add a command" : "Edit command");
-        TextBox name = new TextBox { Text = existing?.Name, Watermark = "Name in the menu, such as Build" };
-        TextBox program = new TextBox { Text = existing?.Program, Watermark = "Program: git, code, cmd, dotnet…" };
+        Window dialog = CreateWindow(existing == null ? Tr.T("DIALOGS.ADD_COMMAND") : Tr.T("DIALOGS.EDIT_COMMAND"));
+        TextBox name = new TextBox { Text = existing?.Name, Watermark = Tr.T("DIALOGS.COMMAND_NAME") };
+        TextBox program = new TextBox { Text = existing?.Program, Watermark = Tr.T("DIALOGS.COMMAND_PROGRAM") };
         TextBox arguments = new TextBox
         {
             Text = existing?.Arguments,
-            Watermark = "Arguments, such as build \"${repo}/Urras.slnx\""
+            Watermark = Tr.T("DIALOGS.COMMAND_ARGUMENTS")
         };
         TextBlock noShell = new TextBlock
         {
-            Text = "Arguments go straight to the program, not through a shell, so pipes and && don't apply.",
+            Text = Tr.T("DIALOGS.ARGUMENTS_HINT"),
             TextWrapping = TextWrapping.Wrap,
             Opacity = HINT_OPACITY
         };
         ComboBox scope = new ComboBox
         {
-            ItemsSource = new[] { "Commands menu (repository)", "File menu", "Commit menu" },
+            ItemsSource = new[] { Tr.T("DIALOGS.SCOPE_REPOSITORY"), Tr.T("DIALOGS.SCOPE_FILE"),
+                                 Tr.T("DIALOGS.SCOPE_COMMIT") },
             SelectedIndex = (int)(existing?.Scope ?? Urras.Core.Commands.CommandScope.Repository),
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
-        CheckBox confirm = new CheckBox { Content = "Ask before running", IsChecked = existing?.Confirm ?? false };
+        CheckBox confirm = new CheckBox { Content = Tr.T("DIALOGS.ASK_BEFORE_RUNNING"),
+                                         IsChecked = existing?.Confirm ?? false };
         TextBlock problem = new TextBlock { Foreground = Brushes.IndianRed, TextWrapping = TextWrapping.Wrap };
 
-        Button save = new Button { Content = "Save", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button save = new Button { Content = Tr.T("COMMON.SAVE"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         save.Click += (_, _) =>
         {
             if (string.IsNullOrWhiteSpace(name.Text) || string.IsNullOrWhiteSpace(program.Text))
             {
-                problem.Text = "A command needs a name and a program.";
+                problem.Text = Tr.T("DIALOGS.COMMAND_NEEDS");
                 return;
             }
 
@@ -745,9 +743,7 @@ public static partial class Dialogs
         StackPanel input = new StackPanel { Spacing = 8 };
         foreach (Control control in new Control[] { name, program, arguments, noShell, scope, confirm, problem })
             input.Children.Add(control);
-        TextBlock label = Paragraph("Placeholders: ${repo} (repository folder), ${branch}, ${file} (path in the " +
-                                    "repository), ${filePath} (full path) and ${sha} (commit). Quote arguments " +
-                                    "with spaces. The command runs in the repository folder.");
+        TextBlock label = Paragraph(Tr.T("DIALOGS.PLACEHOLDERS"));
         dialog.Content = Layout(label, input, save, cancel);
         return await dialog.ShowDialog<Urras.Core.Commands.CustomCommand?>(owner);
     }

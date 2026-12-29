@@ -1,4 +1,5 @@
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -28,72 +29,79 @@ public partial class MainWindow
         {
             foreach (BranchInfo branch in _branches.Where(branch => !branch.IsCurrent))
             {
-                items.Add(new QuickItem("Switch to " + branch.Name, branch.IsRemote ? "remote branch" : "branch",
+                items.Add(new QuickItem(Tr.T("QUICK.SWITCH_TO", ("branch", branch.Name)),
+                                        branch.IsRemote ? Tr.T("QUICK.REMOTE_BRANCH") : "branch",
                                         () => SwitchFromQuickLaunchAsync(branch)));
             }
 
-            AddCommand(items, "Fetch", () => RunGitAsync("Fetching…", repository => repository.FetchAsync(),
-                                                         "Fetched."));
-            AddCommand(items, "Pull", () => RunGitAsync("Pulling…", repository => repository.PullAsync(), "Pulled."));
-            AddCommand(items, "Push", () => RunGitAsync("Pushing…", repository => repository.PushAsync(), "Pushed."));
-            AddCommand(items, "Commit…", () =>
+            AddCommand(items, Tr.T("QUICK.FETCH"),
+                       () => RunGitAsync(Tr.T("SYNC.FETCHING_2"), repository => repository.FetchAsync(),
+                                                         Tr.T("SYNC.FETCHED")));
+            AddCommand(items, Tr.T("QUICK.PULL"),
+                       () => RunGitAsync(Tr.T("SYNC.PULLING_2"), repository => repository.PullAsync(),
+                                         Tr.T("SYNC.PULLED")));
+            AddCommand(items, Tr.T("QUICK.PUSH"),
+                       () => RunGitAsync(Tr.T("SYNC.PUSHING_2"), repository => repository.PushAsync(),
+                                         Tr.T("SYNC.PUSHED")));
+            AddCommand(items, Tr.T("QUICK.COMMIT"), () =>
             {
                 MainTabs.SelectedIndex = CHANGES_TAB;
                 SummaryBox.Focus();
                 return Task.CompletedTask;
             });
-            AddCommand(items, "History", () =>
+            AddCommand(items, Tr.T("QUICK.HISTORY"), () =>
             {
                 MainTabs.SelectedIndex = HISTORY_TAB;
                 return Task.CompletedTask;
             });
-            AddCommand(items, "Search the history…", () =>
+            AddCommand(items, Tr.T("QUICK.SEARCH_HISTORY"), () =>
             {
                 MainTabs.SelectedIndex = HISTORY_TAB;
                 SearchBox.Focus();
                 return Task.CompletedTask;
             });
-            AddCommand(items, "New branch…", CreateBranchAsync);
-            AddCommand(items, "Rename branch…", RenameBranchAsync);
-            AddCommand(items, "Delete branch…", DeleteBranchAsync);
-            AddCommand(items, "Remotes…", ManageRemotesAsync);
-            AddCommand(items, "Clean up branches…", CleanUpBranchesAsync);
-            AddCommand(items, "Apply a patch…", ApplyPatchAsync);
-            AddCommand(items, "Merge a branch into the current one…", MergeBranchAsync);
-            AddCommand(items, "Rebase the current branch onto…", RebaseBranchAsync);
-            AddCommand(items, "Compare with a branch…", CompareWithBranchAsync);
-            AddCommand(items, "Create pull request", OpenNewPullRequestAsync);
-            AddCommand(items, "Pull requests…", ShowPullRequestsAsync);
-            AddCommand(items, "Stash changes…", StashChangesAsync);
-            AddCommand(items, "Stashes…", ManageStashesAsync);
-            AddCommand(items, "Tags…", ManageTagsAsync);
-            AddCommand(items, "Reflog (find lost commits)…", ShowReflogAsync);
-            AddCommand(items, "Submodules…", ManageSubmodulesAsync);
-            AddCommand(items, "Worktrees…", ManageWorktreesAsync);
-            AddCommand(items, "Git LFS…", ManageLfsAsync);
-            AddCommand(items, "Repository settings…", () => RepositorySettingsAsync(_repository.Path));
+            AddCommand(items, Tr.T("QUICK.NEW_BRANCH"), CreateBranchAsync);
+            AddCommand(items, Tr.T("QUICK.RENAME_BRANCH"), RenameBranchAsync);
+            AddCommand(items, Tr.T("QUICK.DELETE_BRANCH"), DeleteBranchAsync);
+            AddCommand(items, Tr.T("QUICK.REMOTES"), ManageRemotesAsync);
+            AddCommand(items, Tr.T("QUICK.CLEAN_UP_BRANCHES"), CleanUpBranchesAsync);
+            AddCommand(items, Tr.T("QUICK.APPLY_PATCH"), ApplyPatchAsync);
+            AddCommand(items, Tr.T("QUICK.MERGE_BRANCH_CURRENT_ONE"), MergeBranchAsync);
+            AddCommand(items, Tr.T("QUICK.REBASE_CURRENT_BRANCH_ONTO"), RebaseBranchAsync);
+            AddCommand(items, Tr.T("QUICK.COMPARE_BRANCH"), CompareWithBranchAsync);
+            AddCommand(items, Tr.T("QUICK.CREATE_PULL_REQUEST"), OpenNewPullRequestAsync);
+            AddCommand(items, Tr.T("QUICK.PULL_REQUESTS"), ShowPullRequestsAsync);
+            AddCommand(items, Tr.T("QUICK.STASH_CHANGES"), StashChangesAsync);
+            AddCommand(items, Tr.T("QUICK.STASHES"), ManageStashesAsync);
+            AddCommand(items, Tr.T("QUICK.TAGS"), ManageTagsAsync);
+            AddCommand(items, Tr.T("QUICK.REFLOG_FIND_LOST_COMMITS"), ShowReflogAsync);
+            AddCommand(items, Tr.T("QUICK.SUBMODULES"), ManageSubmodulesAsync);
+            AddCommand(items, Tr.T("QUICK.WORKTREES"), ManageWorktreesAsync);
+            AddCommand(items, Tr.T("QUICK.GIT_LFS"), ManageLfsAsync);
+            AddCommand(items, Tr.T("QUICK.REPOSITORY_SETTINGS"), () => RepositorySettingsAsync(_repository.Path));
             string folder = _repository.Path;
-            AddCommand(items, "Open in file explorer", () => Report(SystemShell.OpenFolder(folder)));
-            AddCommand(items, "Open in terminal", () => Report(SystemShell.OpenShell(_settings.Shell, folder)));
-            AddCommand(items, "Open in " + EditorName,
+            AddCommand(items, Tr.T("QUICK.OPEN_FILE_EXPLORER"), () => Report(SystemShell.OpenFolder(folder)));
+            AddCommand(items, Tr.T("QUICK.OPEN_TERMINAL"),
+                       () => Report(SystemShell.OpenShell(_settings.Shell, folder)));
+            AddCommand(items, Tr.T("QUICK.OPEN", ("editorName", EditorName)),
                        () => Report(SystemShell.OpenInEditor(_settings.Editor, folder)));
-            AddCommand(items, "Refresh", RefreshAsync);
-            AddCommand(items, "Commands…", ManageCommandsAsync);
-            AddCommand(items, "Statistics…", ShowStatisticsAsync);
+            AddCommand(items, Tr.T("QUICK.REFRESH"), RefreshAsync);
+            AddCommand(items, Tr.T("QUICK.COMMANDS"), ManageCommandsAsync);
+            AddCommand(items, Tr.T("QUICK.STATISTICS"), ShowStatisticsAsync);
             foreach (Urras.Core.Commands.CustomCommand command in _settings.CustomCommands
                          .Where(command => command.Scope == Urras.Core.Commands.CommandScope.Repository))
-                items.Add(new QuickItem(command.Name, "your command",
+                items.Add(new QuickItem(command.Name, Tr.T("QUICK.YOUR_COMMAND"),
                                         () => RunCustomCommandAsync(command, CurrentContext())));
         }
 
-        AddCommand(items, "Add repository…", AddRepositoryAsync);
-        AddCommand(items, "Clone…", CloneRepositoryAsync);
-        AddCommand(items, "Import all repositories in a folder…", ImportFromFolderAsync);
-        AddCommand(items, "Import repositories from GitHub Desktop", ImportFromGitHubDesktopAsync);
-        AddCommand(items, "Clone from your accounts…", CloneFromAccountAsync);
-        AddCommand(items, "Accounts…", ManageAccountsAsync);
-        AddCommand(items, "Notifications…", ShowNotificationsAsync);
-        AddCommand(items, "Settings…", OpenSettingsAsync);
+        AddCommand(items, Tr.T("QUICK.ADD_REPOSITORY"), AddRepositoryAsync);
+        AddCommand(items, Tr.T("QUICK.CLONE"), CloneRepositoryAsync);
+        AddCommand(items, Tr.T("QUICK.IMPORT_ALL_REPOSITORIES_FOLDER"), ImportFromFolderAsync);
+        AddCommand(items, Tr.T("QUICK.IMPORT_REPOSITORIES_GITHUB_DESKTOP"), ImportFromGitHubDesktopAsync);
+        AddCommand(items, Tr.T("QUICK.CLONE_YOUR_ACCOUNTS"), CloneFromAccountAsync);
+        AddCommand(items, Tr.T("QUICK.ACCOUNTS"), ManageAccountsAsync);
+        AddCommand(items, Tr.T("QUICK.NOTIFICATIONS"), ShowNotificationsAsync);
+        AddCommand(items, Tr.T("QUICK.SETTINGS"), OpenSettingsAsync);
         return items;
     }
 

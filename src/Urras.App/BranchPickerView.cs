@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -21,11 +22,12 @@ public sealed class BranchPickerView : UserControl
     private static IBrush MutedBrush => ThemeBrushes.MutedText;
     private static readonly Thickness RowPadding = new Thickness(8, 5);
 
-    private readonly TextBox _filter = new TextBox { Watermark = "Filter", Classes = { "clearButton" } };
+    private readonly TextBox _filter = new TextBox { Watermark = Tr.T("BRANCH_PICKER.FILTER"),
+                                                    Classes = { "clearButton" } };
     private readonly StackPanel _rows = new StackPanel { Spacing = ROW_GAP };
     private readonly StackPanel _pullRows = new StackPanel { Spacing = ROW_GAP };
     private readonly TabControl _tabs = new TabControl();
-    private readonly TabItem _pullTab = new TabItem { Header = "Pull requests" };
+    private readonly TabItem _pullTab = new TabItem { Header = Tr.T("BRANCH_PICKER.PULL_REQUESTS") };
     private readonly Button _createPull = new Button
     {
         HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -46,7 +48,8 @@ public sealed class BranchPickerView : UserControl
 
     public BranchPickerView()
     {
-        Button newBranch = new Button { Content = "New branch", Margin = new Thickness(8, 0, 0, 0) };
+        Button newBranch = new Button { Content = Tr.T("BRANCH_PICKER.NEW_BRANCH"),
+                                       Margin = new Thickness(8, 0, 0, 0) };
         newBranch.Click += (_, _) => NewBranchRequested?.Invoke();
         _merge.Click += (_, _) => MergeRequested?.Invoke();
 
@@ -69,7 +72,7 @@ public sealed class BranchPickerView : UserControl
         pulls.Children.Add(_createPull);
         pulls.Children.Add(new ScrollViewer { Content = _pullRows, MaxHeight = LIST_HEIGHT });
         _pullTab.Content = pulls;
-        _tabs.Items.Add(new TabItem { Header = "Branches", Content = branches });
+        _tabs.Items.Add(new TabItem { Header = Tr.T("BRANCH_PICKER.BRANCHES"), Content = branches });
         _tabs.Items.Add(_pullTab);
         _tabs.SelectionChanged += (_, _) =>
         {
@@ -108,9 +111,10 @@ public sealed class BranchPickerView : UserControl
         _defaultBranch = defaultBranch;
         _recent = recent;
         _dates = dates;
-        string current = branches.FirstOrDefault(branch => branch.IsCurrent)?.Name ?? "the current branch";
-        _merge.Content = "Choose a branch to merge into " + current;
-        _createPull.Content = "Create a pull request from " + current;
+        string current = branches.FirstOrDefault(branch => branch.IsCurrent)?.Name ??
+                         Tr.T("BRANCH_PICKER.CURRENT_BRANCH");
+        _merge.Content = Tr.T("BRANCH_PICKER.CHOOSE_BRANCH_MERGE", ("current", current));
+        _createPull.Content = Tr.T("BRANCH_PICKER.CREATE_PULL_REQUEST", ("current", current));
         _tabs.SelectedIndex = 0;
         _filter.Text = string.Empty;
         Rebuild();
@@ -121,10 +125,11 @@ public sealed class BranchPickerView : UserControl
     public void ShowPullRequests(string heading, IReadOnlyList<PlatformPullRequest> pulls, string? message)
     {
         _pullRows.Children.Clear();
-        _pullTab.Header = pulls.Count > 0 ? "Pull requests (" + pulls.Count + ")" : "Pull requests";
+        _pullTab.Header = pulls.Count > 0 ? Tr.T("BRANCH_PICKER.PULL_REQUESTS_COUNTED", ("count", pulls.Count))
+                                          : Tr.T("BRANCH_PICKER.PULL_REQUESTS");
         _pullRows.Children.Add(Header(heading));
         if (message != null || pulls.Count == 0)
-            _pullRows.Children.Add(Muted(message ?? "No open pull requests."));
+            _pullRows.Children.Add(Muted(message ?? Tr.T("BRANCH_PICKER.NO_OPEN_PULL_REQUESTS")));
 
         foreach (PlatformPullRequest pull in pulls)
         {
@@ -135,10 +140,10 @@ public sealed class BranchPickerView : UserControl
                 FontWeight = FontWeight.SemiBold,
                 TextTrimming = TextTrimming.CharacterEllipsis
             });
-            text.Children.Add(Muted("#" + pull.Number + " by " + pull.Author +
-                                    (pull.IsDraft ? " · Draft" : string.Empty)));
+            text.Children.Add(Muted(Tr.T("BRANCH_PICKER.PULL_BY", ("number", pull.Number), ("author", pull.Author)) +
+                                    (pull.IsDraft ? Tr.T("BRANCH_PICKER.DRAFT") : string.Empty)));
             Button row = RowButton(text);
-            ToolTip.SetTip(row, "Check out " + pull.SourceBranch);
+            ToolTip.SetTip(row, Tr.T("BRANCH_PICKER.CHECK_OUT", ("pull", pull.SourceBranch)));
             row.Click += (_, _) => PullRequestChosen?.Invoke(pull);
             _pullRows.Children.Add(row);
         }
@@ -149,7 +154,7 @@ public sealed class BranchPickerView : UserControl
         _rows.Children.Clear();
         List<BranchSection> sections = BranchLists.Sections(_branches, _defaultBranch, _recent, _filter.Text, _dates);
         if (sections.Count == 0)
-            _rows.Children.Add(Muted("No branches match."));
+            _rows.Children.Add(Muted(Tr.T("BRANCH_PICKER.NO_BRANCHES_MATCH")));
 
         DateTimeOffset now = DateTimeOffset.Now;
         foreach (BranchSection section in sections)
@@ -160,7 +165,7 @@ public sealed class BranchPickerView : UserControl
                 Grid content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
                 content.Children.Add(new TextBlock
                 {
-                    Text = branch.Name + (branch.IsCurrent ? "  (current)" : string.Empty),
+                    Text = branch.Name + (branch.IsCurrent ? Tr.T("WORKTREES.CURRENT") : string.Empty),
                     FontWeight = branch.IsCurrent ? FontWeight.SemiBold : FontWeight.Normal,
                     TextTrimming = TextTrimming.CharacterEllipsis
                 });

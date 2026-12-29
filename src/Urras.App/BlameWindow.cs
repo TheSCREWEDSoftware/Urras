@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -35,7 +36,7 @@ public sealed class BlameWindow : Window
 
         TextBlock help = new TextBlock
         {
-            Text = "Double-click a line to show its commit in History.",
+            Text = Tr.T("BLAME.DOUBLE_CLICK_LINE_SHOW"),
             Opacity = 0.6,
             Margin = new Thickness(10, 6)
         };
@@ -60,7 +61,7 @@ public sealed class BlameWindow : Window
             Background = line.IsShaded ? ShadedBrush : null
         };
 
-        Add(grid, 0, line.IsUncommitted ? "not committed" : line.ShortHash, MutedBrush, true);
+        Add(grid, 0, line.IsUncommitted ? Tr.T("BLAME.NOT_COMMITTED") : line.ShortHash, MutedBrush, true);
         Add(grid, 1, line.IsUncommitted ? string.Empty : line.Author, MutedBrush, false);
         Add(grid, 2, line.IsUncommitted ? string.Empty : line.DateText, MutedBrush, false);
         TextBlock number = Add(grid, 3, line.Number.ToString(), MutedBrush, true);
@@ -68,7 +69,7 @@ public sealed class BlameWindow : Window
         number.Margin = new Thickness(0, 0, 10, 0);
         Add(grid, 4, line.Text.Replace("\t", "    "), null, true);
 
-        ToolTip.SetTip(grid, line.IsUncommitted ? "Not committed yet" : line.Summary);
+        ToolTip.SetTip(grid, line.IsUncommitted ? Tr.T("BLAME.NOT_COMMITTED_2") : line.Summary);
         return grid;
     }
 

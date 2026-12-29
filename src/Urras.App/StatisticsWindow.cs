@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -17,9 +18,16 @@ public sealed class StatisticsWindow : Window
     private const int TOP_CONTRIBUTORS = 15;
     private const int HOUR_LABEL_STEP = 3;
 
-    private static readonly string[] Periods = { "All time", "Last year", "Last 3 months", "Last month" };
+    private static readonly string[] Periods =
+    {
+        Tr.T("STATISTICS.ALL_TIME"), Tr.T("STATISTICS.LAST_YEAR"), Tr.T("STATISTICS.LAST_3_MONTHS"),
+        Tr.T("STATISTICS.LAST_MONTH")
+    };
     private static readonly string?[] Since = { null, "1 year ago", "3 months ago", "1 month ago" };
-    private static readonly string[] Weekdays = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+    // Monday first, in the chosen language
+    private static readonly string[] Weekdays =
+        Tr.Culture.DateTimeFormat.AbbreviatedDayNames.Skip(1).Append(Tr.Culture.DateTimeFormat.AbbreviatedDayNames[0])
+          .ToArray();
     private static IBrush BarBrush => ThemeBrushes.Info;
     private static IBrush AddedBrush => ThemeBrushes.Added;
     private static IBrush RemovedBrush => ThemeBrushes.Removed;
@@ -32,7 +40,7 @@ public sealed class StatisticsWindow : Window
     public StatisticsWindow(GitRepository repository, string name)
     {
         _repository = repository;
-        Title = "Statistics: " + name;
+        Title = Tr.T("STATISTICS.STATISTICS", ("name", name));
         Width = WINDOW_WIDTH;
         Height = WINDOW_HEIGHT;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -42,7 +50,7 @@ public sealed class StatisticsWindow : Window
         DockPanel top = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
         DockPanel.SetDock(_period, Dock.Right);
         top.Children.Add(_period);
-        top.Children.Add(new TextBlock { Text = "Current branch, merges left out", Foreground = MutedBrush,
+        top.Children.Add(new TextBlock { Text = Tr.T("STATISTICS.CURRENT_BRANCH_MERGES_LEFT"), Foreground = MutedBrush,
                                          VerticalAlignment = VerticalAlignment.Center });
 
         DockPanel root = new DockPanel { Margin = new Thickness(14) };
@@ -56,42 +64,51 @@ public sealed class StatisticsWindow : Window
     private async Task LoadAsync()
     {
         _content.Children.Clear();
-        _content.Children.Add(new TextBlock { Text = "Counting…", Foreground = MutedBrush });
+        _content.Children.Add(new TextBlock { Text = Tr.T("STATISTICS.COUNTING"), Foreground = MutedBrush });
         RepositoryStatistics stats = await _repository.GetStatisticsAsync(Since[Math.Max(0, _period.SelectedIndex)]);
         _content.Children.Clear();
         if (stats.Commits == 0)
         {
-            _content.Children.Add(new TextBlock { Text = "No commits in this period." });
+            _content.Children.Add(new TextBlock { Text = Tr.T("STATISTICS.NO_COMMITS_PERIOD") });
             return;
         }
 
-        string span = DisplayFormats.Date(stats.First!.Value) + " to " + DisplayFormats.Date(stats.Last!.Value);
+        string span = Tr.T("STATISTICS.SPAN", ("first", DisplayFormats.Date(stats.First!.Value)),
+                           ("last", DisplayFormats.Date(stats.Last!.Value)));
         _content.Children.Add(new TextBlock
         {
-            Text = $"{stats.Commits:N0} commits by {stats.Contributors.Count} people, {span}.  " +
-                   $"+{stats.Added:N0}  −{stats.Removed:N0} lines",
+            Text = Tr.T("STATISTICS.SUMMARY", ("commits", stats.Commits.ToString("N0", Tr.Culture)),
+                        ("people", stats.Contributors.Count), ("span", span),
+                        ("added", stats.Added.ToString("N0", Tr.Culture)),
+                        ("removed", stats.Removed.ToString("N0", Tr.Culture))),
             FontSize = 15,
             FontWeight = FontWeight.SemiBold
         });
 
-        _content.Children.Add(Section("Contributors", Bars(
+        _content.Children.Add(Section(Tr.T("STATISTICS.CONTRIBUTORS"), Bars(
             stats.Contributors.Take(TOP_CONTRIBUTORS).Select(person => (person.Name, person.Commits,
-                                                          $"{person.Commits:N0} commits  +{person.Added:N0} " +
-                                                          $"−{person.Removed:N0}")))));
-        _content.Children.Add(Section("Commits per month",
+                                                          Tr.T("STATISTICS.PERSON",
+                                                               ("commits", person.Commits.ToString("N0", Tr.Culture)),
+                                                               ("added", person.Added.ToString("N0", Tr.Culture)),
+                                                               ("removed",
+                                                                person.Removed.ToString("N0", Tr.Culture))))))));
+        _content.Children.Add(Section(Tr.T("STATISTICS.COMMITS_PER_MONTH"),
                                       Columns(stats.ByMonth.Select(month => (month.Month[2..], month.Commits)))));
         Grid when = new Grid { ColumnDefinitions = new ColumnDefinitions("*,24,2*") };
-        Control weekdays = Section("Day of the week", Columns(Weekdays.Select((day, i) => (day, stats.ByWeekday[i]))));
+        Control weekdays = Section(Tr.T("STATISTICS.DAY_WEEK"),
+                                   Columns(Weekdays.Select((day, i) => (day, stats.ByWeekday[i]))));
         IEnumerable<(string, int)> byHour = stats.ByHour.Select((count, hour) =>
             (hour % HOUR_LABEL_STEP == 0 ? hour.ToString() : string.Empty, count));
-        Control hours = Section("Hour of the day", Columns(byHour));
+        Control hours = Section(Tr.T("STATISTICS.HOUR_DAY"), Columns(byHour));
         Grid.SetColumn(hours, 2);
         when.Children.Add(weekdays);
         when.Children.Add(hours);
         _content.Children.Add(when);
-        _content.Children.Add(Section("Most changed files", Bars(
+        _content.Children.Add(Section(Tr.T("STATISTICS.MOST_CHANGED_FILES"), Bars(
             stats.Files.Select(file => (file.Path, file.Commits,
-                                        $"{file.Commits:N0} commits  +{file.Added:N0} −{file.Removed:N0}")))));
+                                        Tr.T("STATISTICS.PERSON", ("commits", file.Commits.ToString("N0", Tr.Culture)),
+                                             ("added", file.Added.ToString("N0", Tr.Culture)),
+                                             ("removed", file.Removed.ToString("N0", Tr.Culture))))))));
     }
 
     private static Control Section(string title, Control body)

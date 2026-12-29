@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -34,23 +35,25 @@ public partial class MainWindow
         HashSet<int> changes = PatchBuilder.AllChanges(diff);
         HashSet<int> lines = selected.Where(changes.Contains).ToHashSet();
         HashSet<int> hunks = selected.SelectMany(line => PatchBuilder.HunkOf(diff, line)).ToHashSet();
-        string count = lines.Count == 1 ? "line" : lines.Count + " lines";
+        string count = Tr.Count("LINES.LINES", lines.Count);
         int hunkTotal = selected.Select(line => PatchBuilder.HunkOf(diff, line))
                                 .Where(hunk => hunk.Count > 0).Select(hunk => hunk.Min()).Distinct().Count();
-        string hunkCount = hunkTotal > 1 ? hunkTotal + " hunks" : "hunk";
+        string hunkCount = Tr.Count("LINES.HUNKS", Math.Max(hunkTotal, 1));
 
         if (_changesDiffStaged)
         {
-            AddLineItem(menu, "Unstage " + count, lines, () => UnstageLinesAsync(diff, lines));
-            AddLineItem(menu, "Unstage " + hunkCount, hunks, () => UnstageLinesAsync(diff, hunks));
+            AddLineItem(menu, Tr.T("LINES.UNSTAGE", ("what", count)), lines, () => UnstageLinesAsync(diff, lines));
+            AddLineItem(menu, Tr.T("LINES.UNSTAGE", ("what", hunkCount)), hunks,
+                        () => UnstageLinesAsync(diff, hunks));
             return;
         }
 
-        AddLineItem(menu, "Stage " + count, lines, () => StageLinesAsync(diff, lines));
-        AddLineItem(menu, "Stage " + hunkCount, hunks, () => StageLinesAsync(diff, hunks));
+        AddLineItem(menu, Tr.T("LINES.STAGE", ("what", count)), lines, () => StageLinesAsync(diff, lines));
+        AddLineItem(menu, Tr.T("LINES.STAGE", ("what", hunkCount)), hunks, () => StageLinesAsync(diff, hunks));
         menu.Items.Add(new Separator());
-        AddLineItem(menu, "Discard " + count + "…", lines, () => DiscardLinesAsync(diff, lines, count));
-        AddLineItem(menu, "Discard " + hunkCount + "…", hunks, () => DiscardLinesAsync(diff, hunks, hunkCount));
+        AddLineItem(menu, Tr.T("LINES.DISCARD", ("what", count)), lines, () => DiscardLinesAsync(diff, lines, count));
+        AddLineItem(menu, Tr.T("LINES.DISCARD", ("what", hunkCount)), hunks,
+                    () => DiscardLinesAsync(diff, hunks, hunkCount));
     }
 
     private void AddLineItem(ContextMenu menu, string header, HashSet<int> lines, Func<Task> action)
@@ -62,26 +65,26 @@ public partial class MainWindow
 
     private async Task StageLinesAsync(string diff, HashSet<int> lines)
     {
-        await RunGitAsync("Staging lines…", repository => repository.StageLinesAsync(diff, lines), "Lines staged.");
+        await RunGitAsync(Tr.T("LINES.STAGING_LINES"), repository => repository.StageLinesAsync(diff, lines),
+                          Tr.T("LINES.LINES_STAGED"));
         await ReloadChangesDiffAsync();
     }
 
     private async Task UnstageLinesAsync(string diff, HashSet<int> lines)
     {
-        await RunGitAsync("Unstaging lines…", repository => repository.UnstageLinesAsync(diff, lines),
-                          "Lines unstaged.");
+        await RunGitAsync(Tr.T("LINES.UNSTAGING_LINES"), repository => repository.UnstageLinesAsync(diff, lines),
+                          Tr.T("LINES.LINES_UNSTAGED"));
         await ReloadChangesDiffAsync();
     }
 
     private async Task DiscardLinesAsync(string diff, HashSet<int> lines, string what)
     {
-        if (!await ConfirmIfAsync(_settings.Prompts.DiscardingChanges, "Discard changes",
-                                  "Discard the selected " + what + "? Git can't undo this, but Urras keeps a " +
-                                  "copy of the file for a week.", "Discard"))
+        if (!await ConfirmIfAsync(_settings.Prompts.DiscardingChanges, Tr.T("LINES.DISCARD_CHANGES"),
+                                  Tr.T("LINES.DISCARD_QUESTION", ("what", what)), Tr.T("COMMON.DISCARD")))
             return;
 
-        if (await RunGitAsync("Discarding lines…", repository => repository.DiscardLinesAsync(diff, lines),
-                              "Lines discarded."))
+        if (await RunGitAsync(Tr.T("LINES.DISCARDING_LINES"), repository => repository.DiscardLinesAsync(diff, lines),
+                              Tr.T("LINES.LINES_DISCARDED")))
             ShowDiscardCopy();
         await ReloadChangesDiffAsync();
     }

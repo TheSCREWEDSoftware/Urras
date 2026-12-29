@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -36,8 +37,8 @@ public partial class MainWindow
             MenuItem item = new MenuItem
             {
                 Header = Literal(Path.GetFileName(worktree.Path.TrimEnd('/', '\\')) + "  ·  " + where +
-                                 (current ? "  (current)" : string.Empty) +
-                                 (worktree.IsPrunable ? "  (missing)" : string.Empty)),
+                                 (current ? Tr.T("WORKTREES.CURRENT") : string.Empty) +
+                                 (worktree.IsPrunable ? Tr.T("WORKTREES.MISSING") : string.Empty)),
                 IsEnabled = !current && !worktree.IsPrunable
             };
             ToolTip.SetTip(item, worktree.Path);
@@ -47,8 +48,8 @@ public partial class MainWindow
         }
 
         menu.Items.Add(new Separator());
-        AddMenuItem(menu, "New worktree…", AddWorktreeAsync);
-        AddMenuItem(menu, "Manage worktrees…", ManageWorktreesAsync);
+        AddMenuItem(menu, Tr.T("WORKTREES.NEW_WORKTREE"), AddWorktreeAsync);
+        AddMenuItem(menu, Tr.T("WORKTREES.MANAGE_WORKTREES"), ManageWorktreesAsync);
         menu.Open(WorktreeButton);
     }
 }

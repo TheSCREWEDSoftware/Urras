@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -49,8 +50,7 @@ public partial class MainWindow
         if (HistoryList.ItemsSource is not IEnumerable<CommitInfo> commits ||
             commits.FirstOrDefault(commit => commit.Hash == hash) is not { } found)
         {
-            SetStatus(Hashes.Short(hash) + " isn't in the history loaded so far; Show more history loads older " +
-                      "commits.", false);
+            SetStatus(Tr.T("HISTORY.NOT_LOADED", ("hash", Hashes.Short(hash))), false);
             return;
         }
 
@@ -130,9 +130,9 @@ public partial class MainWindow
     {
         ClearSearchButton.IsVisible = _historyFilter != null;
         HistoryFilterText.Text = _historyFilter == null ? string.Empty
-                                                        : _historyFilter.Description + " · " + _history.Count +
-                                                              (_history.Count == 1 ? " commit" : " commits");
-        HistoryHint.Text = _historyFilter == null ? "No commits yet" : "No commits match the search";
+                                                        : _historyFilter.Description + " · " +
+                                                              Tr.Count("NO_CHANGES.COMMITS", _history.Count);
+        HistoryHint.Text = _historyFilter == null ? Tr.T("MAIN.NO_COMMITS") : Tr.T("HISTORY.NO_COMMITS_MATCH_SEARCH");
     }
 
     private async Task ShowFileHistoryAsync(string path)
@@ -151,7 +151,8 @@ public partial class MainWindow
             return false;
 
         List<CommitInfo> ordered = selected.OrderByDescending(commit => _history.IndexOf(commit)).ToList();
-        await ShowSourceAsync(new DiffSource("Compare " + ordered[0].ShortHash + " → " + ordered[1].ShortHash,
+        await ShowSourceAsync(new DiffSource(Tr.T("HISTORY.COMPARE_TWO", ("from", ordered[0].ShortHash),
+                                                  ("to", ordered[1].ShortHash)),
                                              ordered[1].Hash, ordered[0].Hash));
         return true;
     }
@@ -161,13 +162,13 @@ public partial class MainWindow
         if (_repository == null)
             return;
 
-        string? branch = await Dialogs.ChooseAsync(this, "Compare", "Compare the current branch with:",
+        string? branch = await Dialogs.ChooseAsync(this, Tr.T("HISTORY.COMPARE"), Tr.T("HISTORY.COMPARE_WITH"),
                                                     OtherBranchNames());
         if (branch == null)
             return;
 
         MainTabs.SelectedIndex = HISTORY_TAB;
-        await ShowSourceAsync(new DiffSource("Compare HEAD → " + branch, branch, "HEAD"));
+        await ShowSourceAsync(new DiffSource(Tr.T("HISTORY.COMPARE_HEAD", ("branch", branch)), branch, "HEAD"));
     }
 
     // Blame and file views
@@ -180,14 +181,14 @@ public partial class MainWindow
         try
         {
             List<BlameLine> lines = await _repository.GetBlameAsync(path, revision);
-            string at = revision == null ? "working copy" : Hashes.Short(revision);
-            BlameWindow window = new BlameWindow("Blame: " + path + " (" + at + ")", lines);
+            string at = revision == null ? Tr.T("HISTORY.WORKING_COPY") : Hashes.Short(revision);
+            BlameWindow window = new BlameWindow(Tr.T("HISTORY.BLAME", ("path", path), ("at", at)), lines);
             window.CommitRequested += async hash => await ShowCommitByHashAsync(hash);
             window.Show(this);
         }
         catch (GitException exception)
         {
-            SetStatus("Can't blame " + path + ": " + FirstLine(exception.Message), true);
+            SetStatus(Tr.T("HISTORY.BLAME_2", ("path", path), ("exception", FirstLine(exception.Message))), true);
         }
     }
 
@@ -222,9 +223,9 @@ public partial class MainWindow
             return;
 
         List<string> files = await _repository.GetTreeFilesAsync(commit.Hash);
-        string? file = await Dialogs.ChooseAsync(this, "Files at " + commit.ShortHash,
-                                                  files.Count + " files at " + commit.ShortHash + " \"" +
-                                                      commit.Subject + "\":",
+        string? file = await Dialogs.ChooseAsync(this, Tr.T("HISTORY.FILES_AT", ("commit", commit.ShortHash)),
+                                                  Tr.Count("HISTORY.FILES_AT_COMMIT", files.Count,
+                                                           ("commit", commit.ShortHash), ("subject", commit.Subject)),
                                                   files);
         if (file != null)
             await ViewFileAsync(commit.Hash, file);
@@ -239,35 +240,34 @@ public partial class MainWindow
 
         List<ReflogEntry> entries = await _repository.GetReflogAsync();
         (ReflogEntry? entry, string? action) = await Dialogs.ListActionsAsync(
-            this, "Reflog",
-            "Everything HEAD pointed at recently, including commits no branch keeps any more. Create a branch to " +
-                "bring one back.",
-            entries, "Show changes", "Create branch here…", "Check out");
+            this, Tr.T("HISTORY.REFLOG"),
+            Tr.T("HISTORY.REFLOG_HELP"),
+            entries, "ACTION.SHOW_CHANGES", "ACTION.CREATE_BRANCH_HERE", "ACTION.CHECK_OUT");
         if (entry == null || action == null)
             return;
 
         switch (action)
         {
-            case "Show changes":
+            case "ACTION.SHOW_CHANGES":
             {
                 MainTabs.SelectedIndex = HISTORY_TAB;
                 await ShowSourceAsync(new DiffSource(entry.ShortHash + "  " + entry.Action, entry.Hash, null));
                 break;
             }
-            case "Create branch here…":
+            case "ACTION.CREATE_BRANCH_HERE":
             {
-                string? name = await Dialogs.PromptAsync(this, "Create branch",
-                                                         "Name of the new branch at " + entry.ShortHash + ":");
+                string? name = await Dialogs.PromptAsync(this, Tr.T("HISTORY.CREATE_BRANCH"),
+                                                         Tr.T("HISTORY.NEW_BRANCH_AT", ("commit", entry.ShortHash)));
                 if (name != null)
-                    await RunGitAsync("Creating " + name + "…",
+                    await RunGitAsync(Tr.T("STATUS.CREATING", ("repository", name)),
                                       repository => repository.CreateBranchAtAsync(name, entry.Hash),
-                                      "Created " + name + " at " + entry.ShortHash + ".");
+                                      Tr.T("HISTORY.CREATED_AT", ("name", name), ("commit", entry.ShortHash)));
                 break;
             }
-            case "Check out":
-                await RunGitAsync("Checking out " + entry.ShortHash + "…",
+            case "ACTION.CHECK_OUT":
+                await RunGitAsync(Tr.T("STATUS.CHECKING_OUT", ("branch", entry.ShortHash)),
                                   repository => repository.CheckoutCommitAsync(entry.Hash),
-                                  "Checked out " + entry.ShortHash + ".");
+                                  Tr.T("STATUS.CHECKED_OUT", ("branch", entry.ShortHash)));
                 break;
             default:
                 break;
@@ -279,10 +279,10 @@ public partial class MainWindow
     // History and blame items for a file in the change lists
     private void AddFileHistoryItems(ContextMenu menu, FileChange change)
     {
-        AddMenuItem(menu, "File history", () => ShowFileHistoryAsync(change.Path));
+        AddMenuItem(menu, Tr.T("HISTORY.FILE_HISTORY"), () => ShowFileHistoryAsync(change.Path));
         if (change.Kind != ChangeKind.Untracked && change.Kind != ChangeKind.Deleted &&
             change.Kind != ChangeKind.Added)
-            AddMenuItem(menu, "Blame", () => ShowBlameAsync(change.Path, null));
+            AddMenuItem(menu, Tr.T("HISTORY.BLAME_3"), () => ShowBlameAsync(change.Path, null));
         menu.Items.Add(new Separator());
     }
 
@@ -296,11 +296,11 @@ public partial class MainWindow
                 return;
 
             string target = _shownSource.Target;
-            AddMenuItem(menu, "File history", () => ShowFileHistoryAsync(file.Path));
+            AddMenuItem(menu, Tr.T("HISTORY.FILE_HISTORY"), () => ShowFileHistoryAsync(file.Path));
             if (file.Kind != ChangeKind.Deleted)
             {
-                AddMenuItem(menu, "Blame at this revision", () => ShowBlameAsync(file.Path, target));
-                AddMenuItem(menu, "View file at this revision", () => ViewFileAsync(target, file.Path));
+                AddMenuItem(menu, Tr.T("HISTORY.BLAME_REVISION"), () => ShowBlameAsync(file.Path, target));
+                AddMenuItem(menu, Tr.T("HISTORY.VIEW_FILE_REVISION"), () => ViewFileAsync(target, file.Path));
             }
 
             // The file as it is now on disk, when it still exists there
@@ -312,9 +312,9 @@ public partial class MainWindow
             }
 
             menu.Items.Add(new Separator());
-            AddMenuItem(menu, "Copy relative path", () => CopyAsync(file.Path));
+            AddMenuItem(menu, Tr.T("HISTORY.COPY_RELATIVE_PATH"), () => CopyAsync(file.Path));
             if (_repository != null)
-                AddMenuItem(menu, "Copy full path", () => CopyAsync(fullPath));
+                AddMenuItem(menu, Tr.T("HISTORY.COPY_FULL_PATH"), () => CopyAsync(fullPath));
             AddViewFileOnlineItem(menu, file.Path, LastRevision(target));
         };
         return menu;
@@ -329,8 +329,9 @@ public partial class MainWindow
 
     private void AddHistoryBrowseItems(ContextMenu menu, CommitInfo commit)
     {
-        AddMenuItem(menu, "Browse files at this commit…", () => BrowseFilesAsync(commit));
+        AddMenuItem(menu, Tr.T("HISTORY.BROWSE_FILES_COMMIT"), () => BrowseFilesAsync(commit));
         if ((HistoryList.SelectedItems?.Count ?? 0) == 2)
-            AddMenuItem(menu, "Compare the two selected commits", async () => await CompareSelectedCommitsAsync());
+            AddMenuItem(menu, Tr.T("HISTORY.COMPARE_TWO_SELECTED_COMMITS"),
+                        async () => await CompareSelectedCommitsAsync());
     }
 }

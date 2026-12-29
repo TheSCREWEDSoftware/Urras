@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -19,22 +20,22 @@ public static partial class Dialogs
     // The folder a finished clone went into, or null when cancelled
     public static async Task<string?> CloneAsync(Window owner, string? startFolder, string initialAddress = "")
     {
-        Window dialog = CreateWindow("Clone a repository");
+        Window dialog = CreateWindow(Tr.T("CLONE.CLONE_REPOSITORY"));
         TextBox address = new TextBox { Text = initialAddress, Watermark = "https://github.com/owner/name" };
-        TextBox branch = new TextBox { Watermark = "The repository's default branch" };
+        TextBox branch = new TextBox { Watermark = Tr.T("CLONE.REPOSITORY_DEFAULT_BRANCH") };
         TextBox parent = new TextBox
         {
             Text = startFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
         };
         TextBox name = new TextBox();
         TextBlock target = Hint(string.Empty);
-        Button choose = new Button { Content = "Choose…" };
-        Button open = new Button { Content = "Open" };
-        ToolTip.SetTip(open, "Open this folder in the file explorer");
+        Button choose = new Button { Content = Tr.T("CLONE.CHOOSE") };
+        Button open = new Button { Content = Tr.T("CLONE.OPEN") };
+        ToolTip.SetTip(open, Tr.T("CLONE.OPEN_FOLDER_FILE_EXPLORER"));
         ProgressBar bar = new ProgressBar { Minimum = 0, Maximum = FULL_PROGRESS, IsVisible = false };
         TextBlock detail = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
-        Button clone = new Button { Content = "Clone", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button clone = new Button { Content = Tr.T("CLONE.CLONE"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
 
         // Name and branch follow the address until the user types their own
         string autoName = string.Empty;
@@ -67,9 +68,9 @@ public static partial class Dialogs
         {
             string path = TargetPath();
             bool taken = path.Length > 0 && HasEntries(path);
-            target.Text = path.Length == 0 ? "Choose a folder and a name."
-                        : taken ? path + " already exists and isn't empty."
-                        : "Clones into " + path;
+            target.Text = path.Length == 0 ? Tr.T("CLONE.CHOOSE_FOLDER_NAME")
+                        : taken ? Tr.T("CLONE.ALREADY_EXISTS_ISN_EMPTY", ("path", path))
+                        : Tr.T("CLONE.CLONES", ("path", path));
             SetErrorColour(target, taken);
             open.IsEnabled = Directory.Exists((parent.Text ?? string.Empty).Trim());
             clone.IsEnabled = running == null && path.Length > 0 && !taken &&
@@ -85,7 +86,8 @@ public static partial class Dialogs
             IStorageFolder? start = Directory.Exists(parent.Text)
                 ? await dialog.StorageProvider.TryGetFolderFromPathAsync(parent.Text!) : null;
             IReadOnlyList<IStorageFolder> picked = await dialog.StorageProvider.OpenFolderPickerAsync(
-                new FolderPickerOpenOptions { Title = "Choose where to clone into", SuggestedStartLocation = start });
+                new FolderPickerOpenOptions { Title = Tr.T("CLONE.CHOOSE_WHERE_CLONE"),
+                                             SuggestedStartLocation = start });
             if (picked.Count > 0 && picked[0].TryGetLocalPath() is { } chosen)
                 parent.Text = chosen;
         };
@@ -110,7 +112,7 @@ public static partial class Dialogs
             bar.IsVisible = detail.IsVisible = true;
             bar.IsIndeterminate = true;
             SetErrorColour(detail, false);
-            detail.Text = "Connecting to " + source.Url + "…";
+            detail.Text = Tr.T("CLONE.CONNECTING", ("source", source.Url));
 
             GitResult result;
             try
@@ -126,7 +128,7 @@ public static partial class Dialogs
             }
             catch (OperationCanceledException)
             {
-                result = new GitResult(-1, string.Empty, "Cancelled.");
+                result = new GitResult(-1, string.Empty, Tr.T("CLONE.CANCELLED"));
             }
 
             bool cancelled = running.IsCancellationRequested;
@@ -145,7 +147,7 @@ public static partial class Dialogs
             foreach (Control field in new Control[] { address, branch, parent, name, choose })
                 field.IsEnabled = true;
             bar.IsVisible = false;
-            detail.Text = cancelled ? "Cancelled." : result.Message.Trim();
+            detail.Text = cancelled ? Tr.T("CLONE.CANCELLED") : result.Message.Trim();
             SetErrorColour(detail, !cancelled);
             TargetChanged();
         };
@@ -160,11 +162,11 @@ public static partial class Dialogs
         folderRow.Children.Add(open);
 
         StackPanel fields = new StackPanel { Spacing = BODY_SPACING };
-        fields.Children.Add(Field("Address, a page of the repository, or owner/name for GitHub",
+        fields.Children.Add(Field(Tr.T("CLONE.ADDRESS_FIELD"),
                                   address));
-        fields.Children.Add(Field("Branch", branch));
-        fields.Children.Add(Field("Clone into", folderRow));
-        fields.Children.Add(Field("Folder name", name));
+        fields.Children.Add(Field(Tr.T("CLONE.BRANCH"), branch));
+        fields.Children.Add(Field(Tr.T("CLONE.CLONE_INTO"), folderRow));
+        fields.Children.Add(Field(Tr.T("CLONE.FOLDER_NAME"), name));
         fields.Children.Add(target);
         fields.Children.Add(bar);
         fields.Children.Add(detail);

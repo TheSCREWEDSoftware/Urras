@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -83,8 +84,8 @@ public partial class MainWindow : Window
         UnstagedList.DoubleTapped += async (_, _) => await StageSelectedAsync();
         StagedList.DoubleTapped += async (_, _) => await UnstageSelectedAsync();
 
-        StageAllButton.Click += async (_, _) => await RunGitAsync("Staging…", StageAllOrTrackedAsync);
-        UnstageAllButton.Click += async (_, _) => await RunGitAsync("Unstaging…",
+        StageAllButton.Click += async (_, _) => await RunGitAsync(Tr.T("STATUS.STAGING"), StageAllOrTrackedAsync);
+        UnstageAllButton.Click += async (_, _) => await RunGitAsync(Tr.T("STATUS.UNSTAGING"),
                                                                     repository => repository.UnstageAllAsync());
         StageSelectedButton.Click += async (_, _) => await StageSelectedAsync();
         UnstageSelectedButton.Click += async (_, _) => await UnstageSelectedAsync();
@@ -164,7 +165,7 @@ public partial class MainWindow : Window
 
         if (ShowIfMissing(_repository.Path))
         {
-            SetStatus(_repository.Path + " no longer exists.", true);
+            SetStatus(Tr.T("STATUS.NO_LONGER_EXISTS", ("repository", _repository.Path)), true);
             return;
         }
 
@@ -227,7 +228,8 @@ public partial class MainWindow : Window
             _suppressSelection = true;
             try
             {
-                RepositoryTitle.Text = status.IsDetached ? _repository.Name + " (detached HEAD)" : _repository.Name;
+                RepositoryTitle.Text = status.IsDetached ? Tr.T("STATUS.DETACHED_TITLE",
+                                                                ("repository", _repository.Name)) : _repository.Name;
                 ShowWindowTitle(_repository.Name, _repository.Path);
                 // A remote added since the repository opened (published, cloned, added by hand) shows here too
                 UpdateViewOnlineButton();
@@ -237,7 +239,8 @@ public partial class MainWindow : Window
                 List<BranchInfo> ordered = branches.Where(branch => !branch.IsRemote)
                     .Concat(branches.Where(branch => branch.IsRemote)).ToList();
                 _branches = ordered;
-                BranchButtonText.Text = status.IsDetached ? "(detached HEAD)" : status.Branch ?? "No branch";
+                BranchButtonText.Text = status.IsDetached ? Tr.T("STATUS.DETACHED_BUTTON")
+                                                          : status.Branch ?? Tr.T("MAIN.NO_BRANCH");
                 UpdateWorktreeButton();
 
                 // Only a branch that's both ahead and behind can have been rewritten, so the check is rarely run
@@ -266,7 +269,7 @@ public partial class MainWindow : Window
             await LoadTemplateAsync();
             UpdateHints();
 
-            if (!_busy && StatusText.Text == "Ready")
+            if (!_busy && StatusText.Text == Tr.T("MAIN.READY"))
                 SetStatus(DescribeStatus(status), false);
         }
         catch (GitException exception)
@@ -285,7 +288,7 @@ public partial class MainWindow : Window
         _history = new List<CommitInfo>();
         ClearCommitFiles();
         OperationBanner.IsVisible = false;
-        RepositoryTitle.Text = "No repository";
+        RepositoryTitle.Text = Tr.T("MAIN.NO_REPOSITORY");
         ShowWindowTitle(null);
         ToolTip.SetTip(RepositoryTitle, null);
         UnstagedList.ItemsSource = null;
@@ -293,12 +296,12 @@ public partial class MainWindow : Window
         HistoryList.ItemsSource = null;
         ShowMoreHistoryButton.IsVisible = false;
         _branches = new List<BranchInfo>();
-        BranchButtonText.Text = "No branch";
+        BranchButtonText.Text = Tr.T("MAIN.NO_BRANCH");
         UpdateWorktreeButton();
         ShowChangesDiff(null, string.Empty);
         ShowCommitDiff(null, string.Empty);
-        UnstagedHeader.Text = "Changes";
-        StagedHeader.Text = "Staged";
+        UnstagedHeader.Text = Tr.T("MAIN.CHANGES");
+        StagedHeader.Text = Tr.T("MAIN.STAGED");
         ShowSync(null, null);
         _suppressSelection = false;
         UpdateHints();
@@ -307,11 +310,13 @@ public partial class MainWindow : Window
 
     private static string DescribeStatus(RepositoryStatus status)
     {
-        string branch = status.IsDetached ? "detached HEAD" : status.Branch!;
-        string upstream = status.Upstream == null ? "not published" :
-                          status.Ahead == 0 && status.Behind == 0 ? "up to date with " + status.Upstream :
-                          $"{status.Ahead} ahead, {status.Behind} behind {status.Upstream}";
-        return $"On {branch}, {upstream}.";
+        string branch = status.IsDetached ? Tr.T("STATUS.DETACHED_HEAD") : status.Branch!;
+        string upstream = status.Upstream == null ? Tr.T("STATUS.NOT_PUBLISHED") :
+                          status.Ahead == 0 && status.Behind == 0 ? Tr.T("STATUS.UP_TO_DATE",
+                                                                         ("upstream", status.Upstream)) :
+                          Tr.T("STATUS.AHEAD_BEHIND", ("ahead", status.Ahead), ("behind", status.Behind),
+                               ("upstream", status.Upstream));
+        return Tr.T("STATUS.ON_BRANCH", ("branch", branch), ("upstream", upstream));
     }
 
     // Changes
@@ -354,7 +359,8 @@ public partial class MainWindow : Window
         if (changes.Count == 0)
             return;
 
-        await RunGitAsync("Staging…", repository => repository.StageAsync(changes.Select(change => change.Path)));
+        await RunGitAsync(Tr.T("STATUS.STAGING"),
+                          repository => repository.StageAsync(changes.Select(change => change.Path)));
     }
 
     private async Task UnstageSelectedAsync()
@@ -366,7 +372,7 @@ public partial class MainWindow : Window
         // A rename is unstaged by resetting both its old and new paths
         IEnumerable<string> paths = changes.SelectMany(change =>
             change.OriginalPath == null ? new[] { change.Path } : new[] { change.OriginalPath, change.Path });
-        await RunGitAsync("Unstaging…", repository => repository.UnstageAsync(paths));
+        await RunGitAsync(Tr.T("STATUS.UNSTAGING"), repository => repository.UnstageAsync(paths));
     }
 
     private async Task DiscardSelectedAsync()
@@ -374,19 +380,19 @@ public partial class MainWindow : Window
         List<FileChange> changes = Selected(UnstagedList);
         if (changes.Count == 0)
         {
-            SetStatus("Select unstaged changes to discard.", false);
+            SetStatus(Tr.T("STATUS.SELECT_UNSTAGED_CHANGES_DISCARD"), false);
             return;
         }
 
-        string what = changes.Count == 1 ? changes[0].Path : changes.Count + " files";
-        bool discard = await ConfirmIfAsync(_settings.Prompts.DiscardingChanges, "Discard changes",
-                                            "Discard the changes to " + what +
-                                            "? Git can't undo this, but Urras keeps a copy of the files for " +
-                                            "a week.", "Discard");
+        string what = changes.Count == 1 ? changes[0].Path : Tr.Count("STATUS.FILES", changes.Count);
+        bool discard = await ConfirmIfAsync(_settings.Prompts.DiscardingChanges, Tr.T("LINES.DISCARD_CHANGES"),
+                                            Tr.T("STATUS.DISCARD_FILES_QUESTION", ("what", what)),
+                                            Tr.T("COMMON.DISCARD"));
         if (!discard)
             return;
 
-        if (await RunGitAsync("Discarding…", repository => repository.DiscardAsync(changes), "Discarded."))
+        if (await RunGitAsync(Tr.T("STATUS.DISCARDING"), repository => repository.DiscardAsync(changes),
+                              Tr.T("STATUS.DISCARDED")))
             ShowDiscardCopy();
     }
 
@@ -396,7 +402,7 @@ public partial class MainWindow : Window
         if (_repository?.LastDiscardBackup is not { } folder)
             return;
 
-        SetStatus("Discarded. A copy of the files is kept for a week in " + folder + " (click to open).", false);
+        SetStatus(Tr.T("STATUS.DISCARDED_COPY_FILES_KEPT", ("folder", folder)), false);
         _statusFolder = folder;
     }
 
@@ -427,14 +433,14 @@ public partial class MainWindow : Window
 
         if (summary.Length == 0)
         {
-            SetStatus("Write a summary first.", true);
+            SetStatus(Tr.T("STATUS.WRITE_SUMMARY_FIRST"), true);
             SummaryBox.Focus();
             return;
         }
 
         if (_status.Staged.Count == 0 && !amend)
         {
-            SetStatus("Nothing is staged. Stage changes first.", true);
+            SetStatus(Tr.T("STATUS.NOTHING_STAGED_STAGE_CHANGES"), true);
             return;
         }
 
@@ -444,8 +450,9 @@ public partial class MainWindow : Window
         string message = CoAuthor.Append(description.Length == 0 ? summary : summary + "\n\n" + description,
                                          _coAuthors);
         List<CoAuthor> coAuthors = _coAuthors.ToList();
-        bool success = await RunGitAsync("Committing…", repository => repository.CommitAsync(message, amend),
-                                         amend ? "Amended the last commit." : "Committed.");
+        bool success = await RunGitAsync(Tr.T("STATUS.COMMITTING"),
+                                         repository => repository.CommitAsync(message, amend),
+                                         amend ? Tr.T("STATUS.AMENDED_LAST_COMMIT") : Tr.T("STATUS.COMMITTED"));
         if (success)
         {
             await RememberCommitAsync(summary, description, coAuthors);
@@ -479,26 +486,26 @@ public partial class MainWindow : Window
         bool switched;
         string arrived = branch.Name;
         if (!branch.IsRemote)
-            switched = await RunGitAsync("Switching to " + branch.Name + "…",
+            switched = await RunGitAsync(Tr.T("STATUS.SWITCHING", ("branch", branch.Name)),
                                          repository => repository.SwitchAsync(branch.Name),
-                                         "Switched to " + branch.Name + ".");
+                                         Tr.T("STATUS.SWITCHED", ("branch", branch.Name)));
         else
         {
             // Use an existing local branch with the same name, otherwise create one that tracks the remote
             arrived = branch.Name.Substring(branch.Name.IndexOf('/') + 1);
             string localName = arrived;
             bool localExists = _branches.Any(other => !other.IsRemote && other.Name == localName);
-            switched = await RunGitAsync("Switching to " + localName + "…",
+            switched = await RunGitAsync(Tr.T("STATUS.SWITCHING", ("branch", localName)),
                                          repository => localExists ? repository.SwitchAsync(localName)
                                                                    : repository.SwitchToRemoteAsync(branch.Name),
-                                         "Switched to " + localName + ".");
+                                         Tr.T("STATUS.SWITCHED", ("branch", localName)));
         }
 
         // Changes kept with the branch come back when nothing else was brought along to clash with them
         if (switched && (clean || handled != BranchSwitchChanges.Bring))
-            await RestoreKeptChangesAsync(arrived, "Switched to " + arrived + " and brought back its changes.");
+            await RestoreKeptChangesAsync(arrived, Tr.T("STATUS.SWITCHED_BROUGHT_BACK", ("branch", arrived)));
         else if (!switched && handled == BranchSwitchChanges.KeepWithBranch)
-            await RestoreKeptChangesAsync(leaving, "Couldn't switch, so your changes were put back.");
+            await RestoreKeptChangesAsync(leaving, Tr.T("STATUS.COULDN_SWITCH_YOUR_CHANGES"));
     }
 
     // Brings back what was kept with the branch now checked out (or with the one left, if switching failed)
@@ -529,14 +536,14 @@ public partial class MainWindow : Window
         if (untrackedOnly && !keeping)
             return BranchSwitchChanges.Bring;
 
-        string current = _status.Branch ?? "the current branch";
+        string current = _status.Branch ?? Tr.T("BRANCH_PICKER.CURRENT_BRANCH");
         if (mode == BranchSwitchChanges.Ask)
         {
-            string bring = "Bring my changes to " + target;
-            string leave = "Stash them and leave them on " + current;
-            string keep = "Keep them with " + current + " (they come back when you switch back)";
-            string? choice = await Dialogs.ChooseAsync(this, "Uncommitted changes",
-                                                       "You have uncommitted changes. Where should they go?",
+            string bring = Tr.T("STATUS.BRING", ("target", target));
+            string leave = Tr.T("STATUS.LEAVE", ("current", current));
+            string keep = Tr.T("STATUS.KEEP", ("current", current));
+            string? choice = await Dialogs.ChooseAsync(this, Tr.T("STATUS.UNCOMMITTED_CHANGES"),
+                                                       Tr.T("STATUS.WHERE_SHOULD_THEY_GO"),
                                                        new[] { bring, leave, keep });
             if (choice == null)
                 return null;
@@ -550,11 +557,12 @@ public partial class MainWindow : Window
         if (mode == BranchSwitchChanges.KeepWithBranch && _status.Branch != null)
         {
             GitResult kept = await _repository.KeepChangesWithBranchAsync(_status.Branch);
-            return ReportResult(kept, "Your changes stay with " + current + ".") ? mode : null;
+            return ReportResult(kept, Tr.T("STATUS.STAY_WITH", ("current", current))) ? mode : null;
         }
 
-        GitResult stash = await _repository.StashAsync("Left on " + current + " when switching to " + target, false);
-        return ReportResult(stash, "Stashed your changes on " + current + ".") ? BranchSwitchChanges.Stash : null;
+        GitResult stash = await _repository.StashAsync(Tr.T("STATUS.LEFT_ON", ("current", current), ("target", target)),
+                                                       false);
+        return ReportResult(stash, Tr.T("STATUS.STASHED_ON", ("current", current))) ? BranchSwitchChanges.Stash : null;
     }
 
     private async Task CreateBranchAsync()
@@ -562,13 +570,14 @@ public partial class MainWindow : Window
         if (_repository == null)
             return;
 
-        string? name = await Dialogs.PromptAsync(this, "New branch",
-                                                 "Name of the new branch (created from the current one):");
+        string? name = await Dialogs.PromptAsync(this, Tr.T("STATUS.NEW_BRANCH"),
+                                                 Tr.T("STATUS.NEW_BRANCH_NAME"));
         if (name == null)
             return;
 
-        await RunGitAsync("Creating " + name + "…", repository => repository.CreateBranchAsync(name, true),
-                          "Created and switched to " + name + ".");
+        await RunGitAsync(Tr.T("STATUS.CREATING", ("repository", name)),
+                          repository => repository.CreateBranchAsync(name, true),
+                          Tr.T("STATUS.CREATED_SWITCHED", ("name", name)));
     }
 
     private async Task DeleteBranchAsync()
@@ -580,29 +589,28 @@ public partial class MainWindow : Window
             .Where(branch => !branch.IsRemote && !branch.IsCurrent).Select(branch => branch.Name).ToList();
         if (candidates.Count == 0)
         {
-            SetStatus("There are no other local branches to delete.", false);
+            SetStatus(Tr.T("STATUS.THERE_NO_OTHER_LOCAL"), false);
             return;
         }
 
-        string? name = await Dialogs.ChooseAsync(this, "Delete branch", "Local branch to delete:", candidates);
+        string? name = await Dialogs.ChooseAsync(this, Tr.T("STATUS.DELETE_BRANCH"), Tr.T("STATUS.BRANCH_TO_DELETE"),
+                                                 candidates);
         if (name == null)
             return;
 
         GitResult result = await _repository.DeleteBranchAsync(name, false);
         if (!result.Success)
         {
-            bool force = await Dialogs.ConfirmAsync(this, "Branch not merged",
-                                                    name + " has commits that are not merged anywhere. " +
-                                                        "Delete it anyway? " +
-                                                    "Those commits may be lost.",
-                                                    "Delete anyway");
+            bool force = await Dialogs.ConfirmAsync(this, Tr.T("STATUS.NOT_MERGED"),
+                                                    Tr.T("STATUS.NOT_MERGED_QUESTION", ("name", name)),
+                                                    Tr.T("STATUS.DELETE_ANYWAY"));
             if (!force)
                 return;
 
             result = await _repository.DeleteBranchAsync(name, true);
         }
 
-        ReportResult(result, "Deleted " + name + ".");
+        ReportResult(result, Tr.T("STATUS.DELETED", ("name", name)));
         await RefreshAsync();
     }
 
@@ -808,20 +816,20 @@ public partial class MainWindow : Window
     {
         if (result.Success)
         {
-            SetStatus(successText ?? "Done.", false);
+            SetStatus(successText ?? Tr.T("STATUS.DONE"), false);
             return true;
         }
 
         // GitHub says the same for a deleted repository and for one this account can't see
         if (MissingRemote.UrlIn(result.Message) is { } missing)
         {
-            SetStatus(missing + " was deleted, or this account can't reach it.  (see Git log)", true);
-            _ = ShowGitErrorAsync(missing + " was deleted, or this account can't reach it. If it was deleted, Sync " +
-                                  "offers to publish it again.\n\n" + result.Message);
+            SetStatus(Tr.T("STATUS.DELETED_OR_UNREACHABLE", ("remote", missing)), true);
+            _ = ShowGitErrorAsync(Tr.T("STATUS.DELETED_OR_UNREACHABLE_LONG", ("remote", missing),
+                                       ("details", result.Message)));
             return false;
         }
 
-        SetStatus(FirstLine(result.Message) + "  (see Git log)", true);
+        SetStatus(Tr.T("STATUS.SEE_GIT_LOG", ("message", FirstLine(result.Message))), true);
         if (PushRefusal.Parse(result.Message) is { } refusal)
             _ = ExplainPushRefusalAsync(refusal);
         else
@@ -838,7 +846,7 @@ public partial class MainWindow : Window
 
         string[] lines = message.Trim().Split('\n');
         string shown = string.Join("\n", lines.Take(MAX_ERROR_LINES)) +
-                       (lines.Length > MAX_ERROR_LINES ? "\n…the rest is in the Git log." : string.Empty);
+                       (lines.Length > MAX_ERROR_LINES ? Tr.T("STATUS.REST_IN_LOG") : string.Empty);
         _showingGitError = true;
         bool openLog;
         try
@@ -865,11 +873,9 @@ public partial class MainWindow : Window
         if (await CanForkInsteadAsync(refusal) is { } client)
         {
             int choice = await Dialogs.PickActionAsync(
-                this, "Push refused",
-                refusal.User + " can't write to " + refusal.Repository + ". Fork it to your account and push there " +
-                "instead?\n\nUrras makes the fork on GitHub, points origin at it and keeps " + refusal.Repository +
-                " as upstream, so you can open a pull request from your fork.",
-                null, "Fork and push", "Open GitHub's page for Urras");
+                this, Tr.T("STATUS.PUSH_REFUSED"),
+                Tr.T("STATUS.FORK_INSTEAD", ("user", refusal.User), ("repository", refusal.Repository)),
+                null, Tr.T("STATUS.FORK_AND_PUSH"), Tr.T("STATUS.OPEN_GITHUB_PAGE"));
             if (choice == 0)
                 await ForkAndPushAsync(client, refusal);
             else if (choice == 1)
@@ -877,14 +883,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        string message =
-            "GitHub refused to let " + refusal.User + " push to " + refusal.Repository + ".\n\n" +
-            "This is usually one of two things:\n\n" +
-            "- " + refusal.Owner + " only lets apps it has approved reach its repositories, and Urras isn't " +
-            "approved yet. On GitHub's page for Urras, choose Grant next to " + refusal.Owner + " if you own it, " +
-            "or Request if you don't, and an owner will be asked.\n\n" +
-            "- " + refusal.User + " can't write to this repository. Ask an owner for access, or push to a fork.";
-        if (await Dialogs.ConfirmAsync(this, "Push refused", message, "Open GitHub's page for Urras"))
+        string message = Tr.T("STATUS.PUSH_REFUSED_TEXT", ("user", refusal.User), ("repository", refusal.Repository),
+                              ("owner", refusal.Owner));
+        if (await Dialogs.ConfirmAsync(this, Tr.T("STATUS.PUSH_REFUSED"), message, Tr.T("STATUS.OPEN_GITHUB_PAGE")))
             OpenGitHubAppPage();
     }
 
@@ -911,7 +912,7 @@ public partial class MainWindow : Window
         if (_repository is not { } repository || RemoteIdentity.Read(repository.Path) is not { } original)
             return;
 
-        SetBusy(true, "Forking " + refusal.Repository + "…");
+        SetBusy(true, Tr.T("STATUS.FORKING", ("repository", refusal.Repository)));
         try
         {
             PlatformRepository fork = await PlatformClient.SafelyAsync(() =>
@@ -930,7 +931,7 @@ public partial class MainWindow : Window
             await repository.SaveForkSettingsAsync(original, ForkTarget.Parent);
 
             // A fresh fork can take a moment before it takes pushes
-            SetBusy(true, "Pushing to " + fork.FullName + "…");
+            SetBusy(true, Tr.T("STATUS.PUSHING_TO", ("repository", fork.FullName)));
             GitResult pushed = await repository.PushToAsync(RemoteIdentity.ORIGIN);
             for (int attempt = 1; !pushed.Success && attempt < FORK_PUSH_ATTEMPTS; attempt++)
             {
@@ -938,12 +939,13 @@ public partial class MainWindow : Window
                 pushed = await repository.PushToAsync(RemoteIdentity.ORIGIN);
             }
 
-            ReportResult(pushed, "Forked to " + fork.FullName + " and pushed. Create a pull request to send the " +
-                                 "changes to " + refusal.Repository + ".");
+            ReportResult(pushed, Tr.T("STATUS.FORKED_AND_PUSHED", ("fork", fork.FullName),
+                                      ("repository", refusal.Repository)));
         }
         catch (PlatformException exception)
         {
-            SetStatus("Couldn't fork " + refusal.Repository + ": " + exception.Message, true);
+            SetStatus(Tr.T("STATUS.COULDNT_FORK", ("repository", refusal.Repository), ("error", exception.Message)),
+                      true);
         }
         finally
         {
@@ -1073,7 +1075,7 @@ public partial class MainWindow : Window
             Key.N when !shift => NewRepositoryAsync,
             Key.O when shift => CloneRepositoryAsync,
             Key.O => AddRepositoryAsync,
-            Key.OemComma => () => OpenOptionsAsync(OptionsWindow.ACCOUNTS),
+            Key.OemComma => () => OpenOptionsAsync(OptionsWindow.AccountsSection),
             _ => null
         };
     }

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -47,7 +48,7 @@ public partial class MainWindow
                 return;
             bool maximised = WindowState == WindowState.Maximized;
             MaximiseGlyph.Data = Avalonia.Media.Geometry.Parse(maximised ? RESTORE_GLYPH : MAXIMISE_GLYPH);
-            ToolTip.SetTip(MaximiseButton, maximised ? "Restore" : "Maximise");
+            ToolTip.SetTip(MaximiseButton, maximised ? Tr.T("TITLE.RESTORE") : Tr.T("TITLE.MAXIMISE"));
         };
 
         // The empty parts of the title bar drag the window; a double-click maximises or restores it
@@ -79,7 +80,8 @@ public partial class MainWindow
     private void ShowWindowTitle(string? repository, string? path = null)
     {
         string? host = path == null ? null : RemoteHost(path);
-        string where = path == null ? string.Empty : " (" + (host == null ? "Local" : PlatformNameFor(host)) + ")";
+        string where = path == null ? string.Empty
+                                    : " (" + (host == null ? Tr.T("TITLE.LOCAL") : PlatformNameFor(host)) + ")";
         string title = string.IsNullOrEmpty(repository) ? "Urras" : repository + where + " - Urras";
         Title = title;
         WindowTitle.Text = title;

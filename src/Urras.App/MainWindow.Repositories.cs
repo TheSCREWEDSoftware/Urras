@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -322,7 +323,7 @@ public partial class MainWindow
 
     private async Task AddRepositoryAsync()
     {
-        string? folder = await PickFolderAsync("Add a repository");
+        string? folder = await PickFolderAsync(Tr.T("REPOSITORIES.ADD_REPOSITORY"));
         if (folder == null)
             return;
 
@@ -330,32 +331,30 @@ public partial class MainWindow
         if (root == null)
         {
             // A folder holding repositories was most likely meant as "add all of these", not a new repository
-            SetStatus("Looking for repositories in " + folder + "…", false);
+            SetStatus(Tr.T("IMPORT.LOOKING_REPOSITORIES", ("folder", folder)), false);
             List<string> inside = await Task.Run(() => RepositoryImport.FindUnder(folder));
             SetStatus(string.Empty, false);
             if (inside.Count > 0)
             {
-                string found = inside.Count == 1 ? "1 repository" : inside.Count + " repositories";
-                string are = inside.Count == 1 ? " is" : " are";
-                int choice = await Dialogs.PickActionAsync(this, "Not a repository",
-                                                           folder + " isn't a Git repository itself, but " + found +
-                                                           are + " inside it. Add them, or create a new " +
-                                                           "repository in this folder?",
+                int choice = await Dialogs.PickActionAsync(this, Tr.T("REPOSITORIES.NOT_A_REPOSITORY"),
+                                                           Tr.Count("REPOSITORIES.FOUND_INSIDE", inside.Count,
+                                                                    ("folder", folder)),
                                                            inside.Select(path => Path.GetRelativePath(folder, path))
                                                                  .ToList(),
-                                                           "Add " + found + "…", "Create repository here");
+                                                           Tr.Count("REPOSITORIES.ADD_FOUND", inside.Count),
+                                                           Tr.T("REPOSITORIES.CREATE_HERE"));
                 if (choice == 0)
                     await AddFoundAsync(inside, string.Empty);
                 if (choice != 1)
                     return;
             }
-            else if (!await Dialogs.ConfirmAsync(this, "Not a repository",
-                                                 folder + " is not a Git repository. Create one here?",
-                                                 "Create repository"))
+            else if (!await Dialogs.ConfirmAsync(this, Tr.T("REPOSITORIES.NOT_A_REPOSITORY"),
+                                                 Tr.T("REPOSITORIES.CREATE_ONE_HERE", ("folder", folder)),
+                                                 Tr.T("REPOSITORIES.CREATE_REPOSITORY")))
                 return;
 
             GitResult result = await GitRepository.InitAsync(folder);
-            if (!ReportResult(result, "Created a repository."))
+            if (!ReportResult(result, Tr.T("REPOSITORIES.CREATED_REPOSITORY")))
                 return;
             root = folder;
         }
@@ -370,7 +369,7 @@ public partial class MainWindow
             return;
 
         _settings.CloneFolder = Path.GetDirectoryName(target);
-        SetStatus("Cloned into " + target + ".", false);
+        SetStatus(Tr.T("REPOSITORIES.CLONED_INTO", ("folder", target)), false);
         await AddAndOpenRepositoryAsync(target);
     }
 
@@ -402,10 +401,10 @@ public partial class MainWindow
 
     private async Task RemoveRepositoryAsync(RepositoryNode node)
     {
-        bool remove = await ConfirmIfAsync(_settings.Prompts.RemovingRepositories, "Remove repository",
-                                           "Remove " + node.Name +
-                                               " from the list? Files on disk are not touched.",
-                                           "Remove");
+        bool remove = await ConfirmIfAsync(_settings.Prompts.RemovingRepositories,
+                                           Tr.T("REPOSITORIES.REMOVE_REPOSITORY"),
+                                           Tr.T("REPOSITORIES.REMOVE_QUESTION", ("name", node.Name)),
+                                           Tr.T("MAIN.REMOVE"));
         if (!remove || node.Path == null)
             return;
 
@@ -419,9 +418,9 @@ public partial class MainWindow
     private async Task RemoveRepositoriesAsync(List<RepositoryNode> nodes)
     {
         string names = string.Join("\n", nodes.Select(node => "• " + node.Name));
-        if (!await Dialogs.ConfirmAsync(this, "Remove repositories",
-                                        "Remove these from the list? Files on disk are not touched.\n\n" + names,
-                                        "Remove"))
+        if (!await Dialogs.ConfirmAsync(this, Tr.T("REPOSITORIES.REMOVE_REPOSITORIES"),
+                                        Tr.T("REPOSITORIES.REMOVE_THESE_QUESTION") + "\n\n" + names,
+                                        Tr.T("MAIN.REMOVE")))
             return;
 
         foreach (RepositoryNode node in nodes)
@@ -442,8 +441,8 @@ public partial class MainWindow
 
         if (node == null)
         {
-            AddMenuItem(menu, "Add repository…", AddRepositoryAsync);
-            AddMenuItem(menu, "New group…", () => NewGroupAsync(null));
+            AddMenuItem(menu, Tr.T("REPOSITORIES.ADD_REPOSITORY_2"), AddRepositoryAsync);
+            AddMenuItem(menu, Tr.T("REPOSITORIES.NEW_GROUP"), () => NewGroupAsync(null));
             return;
         }
 
@@ -455,39 +454,41 @@ public partial class MainWindow
         }
 
         if (node.Path != null)
-            AddMenuItem(menu, "Open in a new tab", () => OpenInNewTabAsync(node.Path));
+            AddMenuItem(menu, Tr.T("REPOSITORIES.OPEN_NEW_TAB"), () => OpenInNewTabAsync(node.Path));
         AddOpenItems(menu, node);
 
-        string scope = node.IsGroup ? " all" : string.Empty;
-        AddSyncItems(menu, new[] { node }, "Fetch" + scope, "Pull" + scope, "Push" + scope);
+        AddSyncItems(menu, new[] { node }, Tr.T(node.IsGroup ? "REPOSITORIES.FETCH_ALL" : "REPOSITORIES.FETCH"),
+                     Tr.T(node.IsGroup ? "REPOSITORIES.PULL_ALL" : "REPOSITORIES.PULL"),
+                     Tr.T(node.IsGroup ? "REPOSITORIES.PUSH_ALL" : "REPOSITORIES.PUSH"));
         menu.Items.Add(new Separator());
 
         if (node.IsGroup)
         {
-            AddMenuItem(menu, "New group inside…", () => NewGroupAsync(node));
-            AddMenuItem(menu, "Rename…", () => RenameGroupAsync(node));
+            AddMenuItem(menu, Tr.T("REPOSITORIES.NEW_GROUP_INSIDE"), () => NewGroupAsync(node));
+            AddMenuItem(menu, Tr.T("REPOSITORIES.RENAME"), () => RenameGroupAsync(node));
         }
 
         AddPinItems(menu, node);
-        AddMenuItem(menu, "Move up", () => MoveAsync(node, -1));
-        AddMenuItem(menu, "Move down", () => MoveAsync(node, 1));
-        AddMenuItem(menu, "Move to group…", () => MoveToGroupAsync(node));
+        AddMenuItem(menu, Tr.T("REPOSITORIES.MOVE_UP"), () => MoveAsync(node, -1));
+        AddMenuItem(menu, Tr.T("REPOSITORIES.MOVE_DOWN"), () => MoveAsync(node, 1));
+        AddMenuItem(menu, Tr.T("REPOSITORIES.MOVE_GROUP"), () => MoveToGroupAsync(node));
         menu.Items.Add(new Separator());
         if (node.Path != null)
-            AddMenuItem(menu, "Repository settings…", () => RepositorySettingsAsync(node.Path));
-        AddMenuItem(menu, node.IsGroup ? "Remove group" : "Remove from list",
+            AddMenuItem(menu, Tr.T("REPOSITORIES.REPOSITORY_SETTINGS"), () => RepositorySettingsAsync(node.Path));
+        AddMenuItem(menu, node.IsGroup ? Tr.T("REPOSITORIES.REMOVE_GROUP") : Tr.T("REPOSITORIES.REMOVE_LIST"),
                     () => node.IsGroup ? RemoveGroupAsync(node) : RemoveRepositoryAsync(node));
     }
 
     // Several repositories or groups picked with Ctrl or Shift: the same action on every repository in them
     private void FillSelectionMenu(ContextMenu menu, List<RepositoryNode> selected)
     {
-        string what = Count(Repositories(selected).Count);
-        AddSyncItems(menu, selected, "Fetch " + what, "Pull " + what, "Push " + what);
+        int count = Repositories(selected).Count;
+        AddSyncItems(menu, selected, Tr.Count("REPOSITORIES.FETCH_SEVERAL", count),
+                     Tr.Count("REPOSITORIES.PULL_SEVERAL", count), Tr.Count("REPOSITORIES.PUSH_SEVERAL", count));
         menu.Items.Add(new Separator());
         List<RepositoryNode> listed = selected.Where(node => node.Path != null).ToList();
         if (listed.Count > 0)
-            AddMenuItem(menu, "Remove " + Count(listed.Count) + " from the list…",
+            AddMenuItem(menu, Tr.Count("REPOSITORIES.REMOVE_SEVERAL", listed.Count),
                         () => RemoveRepositoriesAsync(listed));
     }
 
@@ -497,20 +498,20 @@ public partial class MainWindow
     {
         List<string> paths = Repositories(nodes);
         int behind = paths.Count(path => SummaryOf(path)?.Behind > 0);
-        AddMenuItem(menu, fetch, () => RunOnRepositoriesAsync(paths, "Fetched", "Fetching",
+        AddMenuItem(menu, fetch, () => RunOnRepositoriesAsync(paths, Tr.T("REPOSITORIES.FETCHED"),
+                                                              Tr.T("REPOSITORIES.FETCHING"),
                                                               repository => repository.FetchAsync()));
-        AddMenuItem(menu, pull + (paths.Count > 1 && behind > 0 ? "  (" + behind + " behind)" : string.Empty),
-                    () => RunOnRepositoriesAsync(paths, "Pulled", "Pulling", repository => repository.PullAsync()));
+        AddMenuItem(menu, pull + (paths.Count > 1 && behind > 0
+                                      ? "  " + Tr.T("REPOSITORIES.BEHIND_COUNTED", ("count", behind))
+                                      : string.Empty),
+                    () => RunOnRepositoriesAsync(paths, Tr.T("REPOSITORIES.PULLED"), Tr.T("REPOSITORIES.PULLING"),
+                                                 repository => repository.PullAsync()));
         List<string> pushable = paths.Where(path => SummaryOf(path) is { Ahead: > 0, Upstream: not null }).ToList();
         if (pushable.Count > 0)
-            AddMenuItem(menu, paths.Count > 1 ? "Push the " + Count(pushable.Count) + " with commits to push" : push,
-                        () => RunOnRepositoriesAsync(pushable, "Pushed", "Pushing",
+            AddMenuItem(menu, paths.Count > 1 ? Tr.Count("REPOSITORIES.PUSH_THOSE_AHEAD", pushable.Count) : push,
+                        () => RunOnRepositoriesAsync(pushable, Tr.T("REPOSITORIES.PUSHED"),
+                                                     Tr.T("REPOSITORIES.PUSHING"),
                                                      repository => repository.PushAsync()));
-    }
-
-    private static string Count(int repositories)
-    {
-        return repositories + (repositories == 1 ? " repository" : " repositories");
     }
 
     private static List<string> Repositories(IEnumerable<RepositoryNode> nodes)
@@ -546,12 +547,11 @@ public partial class MainWindow
             return true;
 
         string replaced = _settings.ManualLayout == null ? string.Empty
-                                                         : " Your previous manual layout will be replaced.";
+                                                         : " " + Tr.T("REPOSITORIES.LAYOUT_REPLACED");
         bool confirm = await Dialogs.ConfirmAsync(
-            this, "Turn off automatic grouping",
-            "This turns off automatic grouping. Groups you haven't touched keep their current layout, but " + change +
-                "." + replaced,
-            "Switch to manual");
+            this, Tr.T("REPOSITORIES.TURN_OFF_GROUPING"),
+            Tr.T("REPOSITORIES.TURNS_OFF_GROUPING", ("change", change)) + replaced,
+            Tr.T("REPOSITORIES.SWITCH_TO_MANUAL"));
         if (!confirm)
             return false;
 
@@ -586,48 +586,51 @@ public partial class MainWindow
 
     private async Task NewGroupAsync(RepositoryNode? parent)
     {
-        string? name = await Dialogs.PromptAsync(this, "New group", "Name of the new group:");
+        string? name = await Dialogs.PromptAsync(this, Tr.T("REPOSITORIES.NEW_GROUP_TITLE"),
+                                                 Tr.T("REPOSITORIES.NEW_GROUP_NAME"));
         if (name == null)
             return;
 
-        string where = parent == null ? string.Empty : " inside \"" + parent.Name + "\"";
-        if (!await EnsureManualAsync("a new group \"" + name + "\" will be added" + where))
+        string where = parent == null ? string.Empty : Tr.T("REPOSITORIES.INSIDE", ("parent", parent.Name));
+        if (!await EnsureManualAsync(Tr.T("REPOSITORIES.NEW_GROUP_WILL_BE_ADDED", ("name", name), ("where", where))))
             return;
 
         LayoutGroup target = ResolveItem(parent)?.Group ?? _settings.ManualLayout!;
         RepositoryLayout.AddGroup(target, name);
-        SaveLayout("Added the group " + name + ".");
+        SaveLayout(Tr.T("REPOSITORIES.ADDED_GROUP", ("name", name)));
     }
 
     private async Task RenameGroupAsync(RepositoryNode node)
     {
-        string? name = await Dialogs.PromptAsync(this, "Rename group", "New name for \"" + node.Name + "\":",
+        string? name = await Dialogs.PromptAsync(this, Tr.T("REPOSITORIES.RENAME_GROUP"),
+                                                 Tr.T("REPOSITORIES.NEW_NAME_FOR", ("name", node.Name)),
                                                  node.Name);
         if (name == null || name == node.Name)
             return;
 
-        if (!await EnsureManualAsync("\"" + node.Name + "\" will be renamed to \"" + name + "\""))
+        if (!await EnsureManualAsync(Tr.T("REPOSITORIES.WILL_BE_RENAMED", ("old", node.Name), ("name", name))))
             return;
 
         if (ResolveItem(node)?.Group is LayoutGroup group)
             group.Name = name;
-        SaveLayout("Renamed the group to " + name + ".");
+        SaveLayout(Tr.T("REPOSITORIES.RENAMED_GROUP", ("name", name)));
     }
 
     private async Task MoveAsync(RepositoryNode node, int direction)
     {
-        string where = direction < 0 ? "up" : "down";
-        if (!await EnsureManualAsync("\"" + node.Name + "\" will move " + where))
+        bool up = direction < 0;
+        if (!await EnsureManualAsync(Tr.T(up ? "REPOSITORIES.WILL_MOVE_UP" : "REPOSITORIES.WILL_MOVE_DOWN",
+                                          ("name", node.Name))))
             return;
 
         LayoutItem? item = ResolveItem(node);
         if (item == null || !RepositoryLayout.Move(_settings.ManualLayout!, item, direction))
         {
-            SaveLayout(node.Name + " can't move further " + where + ".");
+            SaveLayout(Tr.T(up ? "REPOSITORIES.CANT_MOVE_UP" : "REPOSITORIES.CANT_MOVE_DOWN", ("name", node.Name)));
             return;
         }
 
-        SaveLayout("Moved " + node.Name + " " + where + ".");
+        SaveLayout(Tr.T(up ? "REPOSITORIES.MOVED_UP" : "REPOSITORIES.MOVED_DOWN", ("name", node.Name)));
     }
 
     private async Task MoveToGroupAsync(RepositoryNode node)
@@ -636,18 +639,19 @@ public partial class MainWindow
         List<RepositoryNode> groups = _rootNodes.SelectMany(root => root.SelfAndDescendants())
             .Where(candidate => candidate.IsGroup && !node.SelfAndDescendants().Contains(candidate))
             .ToList();
-        List<string> labels = new List<string> { "(Top level)" };
+        List<string> labels = new List<string> { Tr.T("REPOSITORIES.TOP_LEVEL") };
         labels.AddRange(groups.Select(group => group.FullName));
 
-        string? choice = await Dialogs.ChooseAsync(this, "Move to group", "Move \"" + node.Name + "\" to:", labels);
+        string? choice = await Dialogs.ChooseAsync(this, Tr.T("REPOSITORIES.MOVE_TO_GROUP"),
+                                                   Tr.T("REPOSITORIES.MOVE_TO", ("name", node.Name)), labels);
         if (choice == null)
             return;
 
         int index = labels.IndexOf(choice);
         RepositoryNode? target = index > 0 ? groups[index - 1] : null;
-        string targetName = target?.FullName ?? "the top level";
+        string targetName = target?.FullName ?? Tr.T("REPOSITORIES.THE_TOP_LEVEL");
 
-        if (!await EnsureManualAsync("\"" + node.Name + "\" will move to " + targetName))
+        if (!await EnsureManualAsync(Tr.T("REPOSITORIES.WILL_MOVE_TO", ("name", node.Name), ("target", targetName))))
             return;
 
         LayoutItem? item = ResolveItem(node);
@@ -655,31 +659,30 @@ public partial class MainWindow
         if (item == null || (target != null && targetGroup == null) ||
             !RepositoryLayout.MoveInto(_settings.ManualLayout!, item, targetGroup))
         {
-            SaveLayout(node.Name + " is already there.");
+            SaveLayout(Tr.T("REPOSITORIES.ALREADY_THERE", ("name", node.Name)));
             return;
         }
 
-        SaveLayout("Moved " + node.Name + " to " + targetName + ".");
+        SaveLayout(Tr.T("REPOSITORIES.MOVED_TO", ("name", node.Name), ("target", targetName)));
     }
 
     private async Task RemoveGroupAsync(RepositoryNode node)
     {
         // Switching to manual already asked, so only a manual layout asks here
         bool wasAutomatic = _settings.GroupByFolder;
-        if (!await EnsureManualAsync("the group \"" + node.Name + "\" will be removed (its repositories stay)"))
+        if (!await EnsureManualAsync(Tr.T("REPOSITORIES.GROUP_WILL_BE_REMOVED", ("name", node.Name))))
             return;
 
         bool confirm = wasAutomatic ||
-                       await Dialogs.ConfirmAsync(this, "Remove group",
-                                                  "Remove the group \"" + node.Name +
-                                                      "\"? Its repositories and groups move up a level.",
-                                                  "Remove group");
+                       await Dialogs.ConfirmAsync(this, Tr.T("REPOSITORIES.REMOVE_GROUP"),
+                                                  Tr.T("REPOSITORIES.REMOVE_GROUP_QUESTION", ("name", node.Name)),
+                                                  Tr.T("REPOSITORIES.REMOVE_GROUP"));
         if (!confirm)
             return;
 
         if (ResolveItem(node) is LayoutItem item)
             RepositoryLayout.RemoveGroup(_settings.ManualLayout!, item);
-        SaveLayout("Removed the group " + node.Name + ".");
+        SaveLayout(Tr.T("REPOSITORIES.REMOVED_GROUP", ("name", node.Name)));
     }
 
     private const int MANUAL_INDEX = 3;
@@ -713,13 +716,15 @@ public partial class MainWindow
         if (node.IsGroup && folder != null && Directory.Exists(folder))
         {
             bool pinned = _settings.PinnedFolders.Contains(folder, RepositoryLayout.PathComparer);
-            AddMenuItem(menu, pinned ? "Unpin" : "Pin", () => SetPinnedAsync(folder, !pinned));
+            AddMenuItem(menu, pinned ? Tr.T("PINS.UNPIN") : Tr.T("REPOSITORIES.PIN"),
+                        () => SetPinnedAsync(folder, !pinned));
         }
         else if (node.Path is { } path)
         {
             bool pinned = _settings.PinnedRepositories.Contains(path, RepositoryLayout.PathComparer);
-            AddMenuItem(menu, pinned ? "Unpin" : "Pin", () => SetPinnedRepositoryAsync(path, !pinned));
-            AddMenuItem(menu, "Pin its folder…", () => PinFolderOfAsync(path));
+            AddMenuItem(menu, pinned ? Tr.T("PINS.UNPIN") : Tr.T("REPOSITORIES.PIN"),
+                        () => SetPinnedRepositoryAsync(path, !pinned));
+            AddMenuItem(menu, Tr.T("REPOSITORIES.PIN_FOLDER"), () => PinFolderOfAsync(path));
         }
     }
 
@@ -729,7 +734,7 @@ public partial class MainWindow
         if (pinned)
             _settings.PinnedRepositories.Add(path);
 
-        SaveLayout(Path.GetFileName(path) + (pinned ? " is pinned." : " is unpinned."));
+        SaveLayout(Tr.T(pinned ? "REPOSITORIES.PINNED" : "REPOSITORIES.UNPINNED", ("name", Path.GetFileName(path))));
         return Task.CompletedTask;
     }
 
@@ -745,9 +750,8 @@ public partial class MainWindow
         if (folders.Count == 0)
             return;
 
-        string? chosen = await Dialogs.ChooseAsync(this, "Pin a folder",
-                                                   "Which folder should be pinned? It goes to the top of the list, " +
-                                                       "laid out as on disk, and to the toolbar.", folders);
+        string? chosen = await Dialogs.ChooseAsync(this, Tr.T("REPOSITORIES.PIN_A_FOLDER"),
+                                                   Tr.T("REPOSITORIES.PIN_WHICH_FOLDER"), folders);
         if (chosen != null)
             await SetPinnedAsync(chosen, true);
     }
@@ -758,7 +762,8 @@ public partial class MainWindow
         if (pinned)
             _settings.PinnedFolders.Add(folder);
 
-        SaveLayout(Path.GetFileName(folder) + (pinned ? " is pinned." : " is unpinned."));
+        SaveLayout(Tr.T(pinned ? "REPOSITORIES.PINNED" : "REPOSITORIES.UNPINNED",
+                        ("name", Path.GetFileName(folder))));
         return Task.CompletedTask;
     }
 
@@ -776,10 +781,9 @@ public partial class MainWindow
         // Leaving the manual layout keeps it, so choosing Manual again brings it back
         if (!_settings.GroupByFolder && index != MANUAL_INDEX)
         {
-            bool confirm = await Dialogs.ConfirmAsync(this, "Automatic grouping",
-                                                      "Group repositories automatically? Your manual layout is " +
-                                                          "kept and comes back if you choose Manual again.",
-                                                      "Group automatically");
+            bool confirm = await Dialogs.ConfirmAsync(this, Tr.T("REPOSITORIES.AUTOMATIC_GROUPING"),
+                                                      Tr.T("REPOSITORIES.GROUP_AUTOMATICALLY_QUESTION"),
+                                                      Tr.T("REPOSITORIES.GROUP_AUTOMATICALLY"));
             if (!confirm)
             {
                 _suppressGrouping = true;
@@ -794,10 +798,10 @@ public partial class MainWindow
             _settings.Grouping = (RepositoryGrouping)index;
         SaveLayout(index switch
         {
-            0 => "Grouping repositories by name, with forks and clones inside.",
-            1 => "Grouping repositories by folder.",
-            2 => "Grouping repositories by owner.",
-            _ => "Manual layout: organise it from the right-click menu."
+            0 => Tr.T("REPOSITORIES.GROUPING_BY_NAME"),
+            1 => Tr.T("REPOSITORIES.GROUPING_BY_FOLDER"),
+            2 => Tr.T("REPOSITORIES.GROUPING_BY_OWNER"),
+            _ => Tr.T("REPOSITORIES.MANUAL_LAYOUT")
         });
     }
 
@@ -812,7 +816,7 @@ public partial class MainWindow
         List<string> paths = repositories.Where(Directory.Exists).ToList();
         if (paths.Count == 0)
         {
-            SetStatus("No repositories to update there.", false);
+            SetStatus(Tr.T("REPOSITORIES.NOTHING_TO_UPDATE_THERE"), false);
             return;
         }
 
@@ -823,7 +827,8 @@ public partial class MainWindow
             for (int i = 0; i < paths.Count; ++i)
             {
                 string name = Path.GetFileName(paths[i]);
-                SetStatus($"{busyVerb} {i + 1}/{paths.Count}: {name}…", false);
+                SetStatus(Tr.T("REPOSITORIES.WORKING_ON", ("verb", busyVerb), ("number", i + 1),
+                               ("total", paths.Count), ("name", name)), false);
                 GitResult result = await action(new GitRepository(paths[i]));
                 if (!result.Success)
                     failed.Add(name);
@@ -834,12 +839,12 @@ public partial class MainWindow
             SetBusy(false, null);
         }
 
-        string count = paths.Count == 1 ? Path.GetFileName(paths[0]) : paths.Count + " repositories";
+        string count = paths.Count == 1 ? Path.GetFileName(paths[0]) : Tr.Count("TREE.REPOSITORIES", paths.Count);
         if (failed.Count == 0)
-            SetStatus(doneVerb + " " + count + ".", false);
+            SetStatus(Tr.T("REPOSITORIES.DONE", ("verb", doneVerb), ("what", count)), false);
         else
-            SetStatus($"{doneVerb} {count}, but {failed.Count} failed: {string.Join(", ", failed)}  (see Git log)",
-                      true);
+            SetStatus(Tr.T("REPOSITORIES.DONE_FAILED", ("verb", doneVerb), ("what", count), ("failed", failed.Count),
+                           ("names", Words.List(failed))), true);
 
         await RefreshSummariesAsync();
         await RefreshAsync();

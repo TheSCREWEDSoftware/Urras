@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Urras.Core.Accounts;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -38,7 +39,7 @@ public partial class MainWindow
 
     private Task ManageAccountsAsync()
     {
-        return OpenOptionsAsync(OptionsWindow.ACCOUNTS);
+        return OpenOptionsAsync(OptionsWindow.AccountsSection);
     }
 
     // Asks for the server where the platform can be self-hosted, opens the token page, then signs in
@@ -57,7 +58,7 @@ public partial class MainWindow
                 AccountKind.Gitea => "https://codeberg.org",
                 _ => "https://"
             };
-            server = await Dialogs.PromptAsync(owner, name, "Server address:", suggestion);
+            server = await Dialogs.PromptAsync(owner, name, Tr.T("ACCOUNTS.SERVER_ADDRESS"), suggestion);
             if (server == null)
                 return;
         }
@@ -86,13 +87,13 @@ public partial class MainWindow
             Account account = await _accounts.AddAsync(kind, token, Account.ApiFor(kind, server),
                                                        fromBrowser ? grant!.RefreshToken : null,
                                                        fromBrowser ? grant!.ExpiresAt : null);
-            SetStatus("Signed in to " + name + " as @" + account.Username + ".", false);
+            SetStatus(Tr.T("ACCOUNTS.SIGNED", ("name", name), ("account", account.Username)), false);
             return account;
         }
         catch (PlatformException exception)
         {
-            SetStatus("Couldn't add the account: " + exception.Message, true);
-            await Dialogs.ShowTextAsync(owner, "Couldn't add the account", exception.Message);
+            SetStatus(Tr.T("ACCOUNTS.COULDN_ADD_ACCOUNT", ("exception", exception.Message)), true);
+            await Dialogs.ShowTextAsync(owner, Tr.T("ACCOUNTS.COULDN_ADD_ACCOUNT_2"), exception.Message);
             return null;
         }
     }
@@ -125,7 +126,7 @@ public partial class MainWindow
         }
         catch (PlatformException exception)
         {
-            SetStatus("Browser sign-in isn't available (" + exception.Message + "); paste a token instead.", true);
+            SetStatus(Tr.T("ACCOUNTS.BROWSER_SIGN_ISN_AVAILABLE", ("exception", exception.Message)), true);
             return (DeviceSignInWindow.TOKEN_INSTEAD, null);
         }
     }
@@ -134,10 +135,10 @@ public partial class MainWindow
     {
         await Report(SystemShell.OpenUrl(TokenPage(kind, server?.TrimEnd('/') ?? string.Empty)));
         string hint = kind == AccountKind.Bitbucket
-            ? "Paste an access token, or username:app-password for an app password."
-            : "Paste a personal access token from the page that opened.";
-        return await Dialogs.PromptAsync(owner, "Sign in to " + name,
-                                         hint + " It is kept in your system's credential store.");
+            ? Tr.T("ACCOUNTS.PASTE_ACCESS_TOKEN_USERNAME")
+            : Tr.T("ACCOUNTS.PASTE_PERSONAL_ACCESS_TOKEN");
+        return await Dialogs.PromptAsync(owner, Tr.T("ACCOUNTS.SIGN", ("name", name)),
+                                         Tr.T("ACCOUNTS.KEPT_YOUR_SYSTEM_CREDENTIAL", ("hint", hint)));
     }
 
     // Where each platform creates tokens, with the right permissions ticked where the page allows it

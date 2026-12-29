@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -23,7 +24,7 @@ public sealed class PublishRepositoryWindow : Window
     private readonly TextBox _name = new TextBox();
     private readonly TextBlock _renamed = new TextBlock { Foreground = MutedBrush, TextWrapping = TextWrapping.Wrap };
     private readonly TextBox _description = new TextBox();
-    private readonly CheckBox _private = new CheckBox { Content = "Keep this code private", IsChecked = true };
+    private readonly CheckBox _private = new CheckBox { Content = Tr.T("PUBLISH.KEEP_CODE_PRIVATE"), IsChecked = true };
     // The signed-in account first (a repository of your own), then its organisations, each with its picture
     private readonly ComboBox _organization = new ComboBox
     {
@@ -32,9 +33,9 @@ public sealed class PublishRepositoryWindow : Window
     };
     private readonly TextBlock _problem = new TextBlock { Foreground = Brushes.IndianRed,
                                                           TextWrapping = TextWrapping.Wrap, IsVisible = false };
-    private readonly Button _publish = new Button { Content = "Publish repository", IsDefault = true,
+    private readonly Button _publish = new Button { Content = Tr.T("PUBLISH.PUBLISH_REPOSITORY"), IsDefault = true,
                                                     Classes = { "accent" } };
-    private readonly Button _signIn = new Button { Content = "Sign in again", IsVisible = false };
+    private readonly Button _signIn = new Button { Content = Tr.T("PUBLISH.SIGN_AGAIN"), IsVisible = false };
     private int _organizationsLoad;
     // The owner of a deleted repository being published again; its organisation is chosen once listed
     private readonly string? _owner;
@@ -46,7 +47,7 @@ public sealed class PublishRepositoryWindow : Window
         _choices = choices;
         _owner = owner;
         _signInAgain = signInAgain;
-        Title = owner == null ? "Publish repository" : "Publish repository again";
+        Title = owner == null ? Tr.T("PUBLISH.PUBLISH_REPOSITORY") : Tr.T("PUBLISH.PUBLISH_REPOSITORY_AGAIN");
         Width = WINDOW_WIDTH;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -59,7 +60,7 @@ public sealed class PublishRepositoryWindow : Window
         // With a single account there's nothing to choose
         _account.IsVisible = choices.Count > 1;
 
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         cancel.Click += (_, _) => Close(null);
         _publish.Click += async (_, _) => await PublishAsync();
         _signIn.Click += async (_, _) => await SignInAgainAsync();
@@ -75,12 +76,13 @@ public sealed class PublishRepositoryWindow : Window
         buttons.Children.Add(cancel);
 
         StackPanel root = new StackPanel { Margin = new Thickness(20), Spacing = 6 };
-        TextBlock accountLabel = Label("Account");
+        TextBlock accountLabel = Label(Tr.T("PUBLISH.ACCOUNT"));
         accountLabel.IsVisible = _account.IsVisible;
         foreach (Control control in new Control[]
                  {
-                     accountLabel, _account, Label("Name"), _name, _renamed, Label("Description"), _description,
-                     _private, Label("Owner"), _organization, _problem, buttons
+                     accountLabel, _account, Label(Tr.T("PUBLISH.NAME")), _name, _renamed,
+                     Label(Tr.T("PUBLISH.DESCRIPTION")), _description,
+                     _private, Label(Tr.T("PUBLISH.OWNER")), _organization, _problem, buttons
                  })
             root.Children.Add(control);
         Content = root;
@@ -105,7 +107,8 @@ public sealed class PublishRepositoryWindow : Window
     {
         string typed = _name.Text?.Trim() ?? string.Empty;
         _publish.IsEnabled = typed.Length > 0;
-        _renamed.Text = typed.Length > 0 && FinalName != typed ? "Will be published as " + FinalName : string.Empty;
+        _renamed.Text = typed.Length > 0 && FinalName != typed ? Tr.T("PUBLISH.WILL_PUBLISHED",
+                                                                      ("finalName", FinalName)) : string.Empty;
         _renamed.IsVisible = _renamed.Text.Length > 0;
     }
 
@@ -133,8 +136,7 @@ public sealed class PublishRepositoryWindow : Window
         }
         catch (PlatformException exception)
         {
-            ShowProblem("Couldn't list your organizations (" + exception.Message + "). You can still publish to " +
-                        "your own account.");
+            ShowProblem(Tr.T("PUBLISH.COULDN_LIST_YOUR_ORGANIZATIONS", ("exception", exception.Message)));
         }
     }
 
@@ -156,7 +158,7 @@ public sealed class PublishRepositoryWindow : Window
         }
         catch (PlatformException exception)
         {
-            ShowProblem("Couldn't publish: " + exception.Message);
+            ShowProblem(Tr.T("PUBLISH.COULDN_PUBLISH", ("exception", exception.Message)));
             _publish.IsEnabled = true;
         }
     }
@@ -165,8 +167,8 @@ public sealed class PublishRepositoryWindow : Window
     private void ShowRefused()
     {
         Account account = SelectedAccount;
-        ShowProblem(Account.PlatformName(account.Kind) + " refused Urras's sign-in for @" + account.Username +
-                    "; it may have been revoked. Sign in again to publish.");
+        ShowProblem(Tr.T("PUBLISH.REFUSED_URRAS_SIGN_MAY", ("platform", Account.PlatformName(account.Kind)),
+                         ("username", account.Username)));
         _signIn.IsVisible = true;
     }
 

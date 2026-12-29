@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -31,7 +32,7 @@ public static class SystemShell
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) || (uri.Scheme != Uri.UriSchemeHttps &&
                                                                      uri.Scheme != Uri.UriSchemeHttp))
-            return "Not a web address: " + url;
+            return Tr.T("SHELL.NOT_WEB_ADDRESS", ("address", url));
         return OpenFile(uri.AbsoluteUri);
     }
 
@@ -68,7 +69,7 @@ public static class SystemShell
                 return null;
         }
 
-        return "No terminal program was found.";
+        return Tr.T("SHELL.NO_TERMINAL_PROGRAM_WAS");
     }
 
     public static string? OpenInVisualStudioCode(string path)
@@ -121,8 +122,7 @@ public static class SystemShell
         if (editor.IsCustom)
             return StartCustom(editor, path);
         if (FileOnlyEditors.Contains(editor.Name) && Directory.Exists(path))
-            return editor.Name + " opens files, not whole repositories: right-click a file and choose Open in " +
-                   editor.Name + ", or pick another editor for repositories in Options.";
+            return Tr.T("SHELL.FILES_ONLY", ("editor", editor.Name));
 
         (string Name, string Windows, string Unix, bool Script) known =
             KnownEditors.FirstOrDefault(item => item.Name == editor.Name);
@@ -181,7 +181,7 @@ public static class SystemShell
     private static string? StartCustom(Urras.Core.Settings.ProgramChoice program, string target)
     {
         if (string.IsNullOrWhiteSpace(program.Path))
-            return "Choose the program's path in Options first.";
+            return Tr.T("SHELL.CHOOSE_PROGRAM_PATH_OPTIONS");
 
         ProcessStartInfo start = new ProcessStartInfo(program.Path)
         {
@@ -206,11 +206,11 @@ public static class SystemShell
         try
         {
             using Process? process = Process.Start(startInfo);
-            return process == null ? "Could not start " + startInfo.FileName + "." : null;
+            return process == null ? Tr.T("SHELL.COULD_NOT_START", ("program", startInfo.FileName)) : null;
         }
         catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
         {
-            return "Could not start " + startInfo.FileName + ": " + exception.Message;
+            return Tr.T("SHELL.COULD_NOT_START_BECAUSE", ("program", startInfo.FileName), ("error", exception.Message));
         }
     }
 }

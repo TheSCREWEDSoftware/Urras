@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -14,15 +15,15 @@ public sealed record StatusChip(string Text, string Tip, IBrush Foreground, IBru
     public const string UNPUBLISHED = "◌";
     public const string MISSING = "×";
 
-    // In the order the badges show, with what each means for a repository
-    public static readonly (RepositoryNeeds Need, string What)[] Kinds =
+    // In the order the badges show, with the text that says how many repositories wait on each
+    public static readonly (RepositoryNeeds Need, string Key)[] Kinds =
     {
-        (RepositoryNeeds.Conflicts, "with merge conflicts to resolve"),
-        (RepositoryNeeds.Push, "with commits to push"),
-        (RepositoryNeeds.Pull, "with commits to pull"),
-        (RepositoryNeeds.Changes, "with changes not committed yet"),
-        (RepositoryNeeds.Unpublished, "not published, or with a branch not published"),
-        (RepositoryNeeds.Missing, "whose folder can't be found")
+        (RepositoryNeeds.Conflicts, "NEEDS.REPOSITORIES_CONFLICTED"),
+        (RepositoryNeeds.Push, "NEEDS.REPOSITORIES_TO_PUSH"),
+        (RepositoryNeeds.Pull, "NEEDS.REPOSITORIES_TO_PULL"),
+        (RepositoryNeeds.Changes, "NEEDS.REPOSITORIES_CHANGED"),
+        (RepositoryNeeds.Unpublished, "NEEDS.REPOSITORIES_UNPUBLISHED"),
+        (RepositoryNeeds.Missing, "NEEDS.REPOSITORIES_MISSING")
     };
 
     public static StatusChip Of(RepositoryNeeds need, string text, string tip)
@@ -59,17 +60,15 @@ public sealed record StatusChip(string Text, string Tip, IBrush Foreground, IBru
         List<StatusChip> chips = new List<StatusChip>();
         if (summary.Conflicts > 0)
             chips.Add(Of(RepositoryNeeds.Conflicts, CONFLICTS + summary.Conflicts,
-                         Count(summary.Conflicts, "conflicted file", "conflicted files") + " to resolve"));
+                         Tr.Count("NEEDS.FILES_CONFLICTED", summary.Conflicts)));
         if (summary.Ahead > 0)
-            chips.Add(Of(RepositoryNeeds.Push, PUSH + summary.Ahead,
-                         Count(summary.Ahead, "commit", "commits") + " to push"));
+            chips.Add(Of(RepositoryNeeds.Push, PUSH + summary.Ahead, Tr.Count("NEEDS.COMMITS_TO_PUSH", summary.Ahead)));
         if (summary.Behind > 0)
             chips.Add(Of(RepositoryNeeds.Pull, PULL + summary.Behind,
-                         Count(summary.Behind, "commit", "commits") + " to pull"));
+                         Tr.Count("NEEDS.COMMITS_TO_PULL", summary.Behind)));
         int changes = summary.Changes - summary.Conflicts;
         if (changes > 0)
-            chips.Add(Of(RepositoryNeeds.Changes, CHANGES + changes,
-                         Count(changes, "changed file", "changed files") + ", not committed yet"));
+            chips.Add(Of(RepositoryNeeds.Changes, CHANGES + changes, Tr.Count("NEEDS.FILES_CHANGED", changes)));
         return chips;
     }
 
@@ -77,12 +76,11 @@ public sealed record StatusChip(string Text, string Tip, IBrush Foreground, IBru
     public static List<StatusChip> ForGroup(IReadOnlyList<RepositorySummary> summaries)
     {
         List<StatusChip> chips = new List<StatusChip>();
-        foreach ((RepositoryNeeds need, string what) in Kinds)
+        foreach ((RepositoryNeeds need, string key) in Kinds)
         {
             int count = summaries.Count(summary => summary.Needs.HasFlag(need));
             if (count > 0)
-                chips.Add(Of(need, Symbol(need) + count,
-                             Count(count, "repository", "repositories") + " " + what));
+                chips.Add(Of(need, Symbol(need) + count, Tr.Count(key, count)));
         }
 
         return chips;
@@ -91,19 +89,14 @@ public sealed record StatusChip(string Text, string Tip, IBrush Foreground, IBru
     // "to push", for a group's badge and the summary above the list
     public static string Short(RepositoryNeeds need)
     {
-        return need switch
+        return Tr.T(need switch
         {
-            RepositoryNeeds.Push => "to push",
-            RepositoryNeeds.Pull => "to pull",
-            RepositoryNeeds.Changes => "changed",
-            RepositoryNeeds.Conflicts => "conflicted",
-            RepositoryNeeds.Unpublished => "unpublished",
-            _ => "missing"
-        };
-    }
-
-    private static string Count(int count, string one, string many)
-    {
-        return count + " " + (count == 1 ? one : many);
+            RepositoryNeeds.Push => "NEEDS.TO_PUSH",
+            RepositoryNeeds.Pull => "NEEDS.TO_PULL",
+            RepositoryNeeds.Changes => "NEEDS.CHANGED",
+            RepositoryNeeds.Conflicts => "NEEDS.CONFLICTED",
+            RepositoryNeeds.Unpublished => "NEEDS.UNPUBLISHED",
+            _ => "NEEDS.MISSING"
+        });
     }
 }

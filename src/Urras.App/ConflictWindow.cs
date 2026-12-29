@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -31,7 +32,7 @@ public sealed class ConflictWindow : Window
     private readonly string _theirsShort;
     private readonly StackPanel _blocks = new StackPanel { Spacing = 10 };
     private readonly TextBlock _progress = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
-    private readonly Button _save = new Button { Content = "Save and mark resolved", IsDefault = true };
+    private readonly Button _save = new Button { Content = Tr.T("CONFLICT.SAVE_MARK_RESOLVED"), IsDefault = true };
 
     // suggest asks the AI assistant for a conflict's result; null when the assistant is off
     public ConflictWindow(string path, ConflictFile file, bool rebase,
@@ -39,23 +40,29 @@ public sealed class ConflictWindow : Window
     {
         _file = file;
         _suggest = suggest;
-        Title = "Resolve conflicts: " + path;
+        Title = Tr.T("CONFLICT.RESOLVE_CONFLICTS", ("path", path));
         Width = WINDOW_WIDTH;
         Height = WINDOW_HEIGHT;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         // In a rebase git's "ours" is the branch being rebased onto, and "theirs" is your commit
-        _oursName = (rebase ? "Rebasing onto" : "Current branch") + Suffix(file.OursLabel);
-        _theirsName = (rebase ? "Your commit" : "Incoming") + Suffix(file.TheirsLabel);
-        _oursShort = rebase ? "base" : "current";
-        _theirsShort = rebase ? "your commit" : "incoming";
+        _oursName = Tr.T(rebase ? "CONFLICT.REBASING_ONTO" : "CONFLICT.CURRENT_BRANCH") + Suffix(file.OursLabel);
+        _theirsName = Tr.T(rebase ? "CONFLICT.YOUR_COMMIT" : "CONFLICT.INCOMING") + Suffix(file.TheirsLabel);
+        _oursShort = Tr.T(rebase ? "CONFLICT.BASE_SHORT" : "CONFLICT.CURRENT_SHORT");
+        _theirsShort = Tr.T(rebase ? "CONFLICT.YOUR_COMMIT_SHORT" : "CONFLICT.INCOMING_SHORT");
 
-        Button allOurs = new Button { Content = "Use " + (rebase ? "the base" : "current") + " for all" };
-        Button allTheirs = new Button { Content = "Use " + (rebase ? "your commits" : "incoming") + " for all" };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button allOurs = new Button
+        {
+            Content = Tr.T(rebase ? "CONFLICT.USE_BASE_FOR_ALL" : "CONFLICT.USE_CURRENT_FOR_ALL")
+        };
+        Button allTheirs = new Button
+        {
+            Content = Tr.T(rebase ? "CONFLICT.USE_YOURS_FOR_ALL" : "CONFLICT.USE_INCOMING_FOR_ALL")
+        };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         allOurs.Click += (_, _) => ChooseAll(ConflictChoice.Ours);
         allTheirs.Click += (_, _) => ChooseAll(ConflictChoice.Theirs);
-        Button wholeFile = new Button { Content = "Edit the whole file…" };
+        Button wholeFile = new Button { Content = Tr.T("CONFLICT.EDIT_WHOLE_FILE") };
         wholeFile.Click += async (_, _) => await EditWholeFileAsync();
         _save.Click += (_, _) => Close(true);
         cancel.Click += (_, _) => Close(false);
@@ -107,7 +114,7 @@ public sealed class ConflictWindow : Window
         }
 
         int resolved = _file.Conflicts.Count(block => block.Choice != ConflictChoice.Unresolved);
-        _progress.Text = $"{resolved} of {total} conflicts resolved";
+        _progress.Text = Tr.T("CONFLICT.PROGRESS", ("resolved", resolved), ("total", total));
         _save.IsEnabled = _file.IsResolved;
     }
 
@@ -120,7 +127,7 @@ public sealed class ConflictWindow : Window
         if (lines.Count > before + after + 1)
         {
             shown = lines.Take(before).ToList();
-            shown.Add($"… {lines.Count - before - after} unchanged lines …");
+            shown.Add(Tr.T("CONFLICT.UNCHANGED_LINES", ("count", lines.Count - before - after)));
             shown.AddRange(lines.Skip(lines.Count - after));
         }
 
@@ -134,22 +141,22 @@ public sealed class ConflictWindow : Window
         StackPanel choices = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         choices.Children.Add(new TextBlock
         {
-            Text = $"Conflict {number} of {total}",
+            Text = Tr.T("CONFLICT.CONFLICT", ("number", number), ("total", total)),
             FontWeight = FontWeight.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0)
         });
-        AddChoice(choices, block, ConflictChoice.Ours, "Use " + _oursShort);
-        AddChoice(choices, block, ConflictChoice.Theirs, "Use " + _theirsShort);
-        AddChoice(choices, block, ConflictChoice.OursThenTheirs, "Both, " + _oursShort + " first");
-        AddChoice(choices, block, ConflictChoice.TheirsThenOurs, "Both, " + _theirsShort + " first");
+        AddChoice(choices, block, ConflictChoice.Ours, Tr.T("CONFLICT.USE", ("side", _oursShort)));
+        AddChoice(choices, block, ConflictChoice.Theirs, Tr.T("CONFLICT.USE", ("side", _theirsShort)));
+        AddChoice(choices, block, ConflictChoice.OursThenTheirs, Tr.T("CONFLICT.BOTH_FIRST", ("side", _oursShort)));
+        AddChoice(choices, block, ConflictChoice.TheirsThenOurs, Tr.T("CONFLICT.BOTH_FIRST", ("side", _theirsShort)));
         if (_suggest != null)
         {
-            Button ask = new Button { Content = "Suggest with AI", Padding = new Thickness(8, 2) };
+            Button ask = new Button { Content = Tr.T("CONFLICT.SUGGEST_AI"), Padding = new Thickness(8, 2) };
             ask.Click += async (_, _) =>
             {
                 ask.IsEnabled = false;
-                ask.Content = "Asking…";
+                ask.Content = Tr.T("CONFLICT.ASKING");
                 string? answer = await _suggest(block);
                 if (answer != null)
                     block.SetCustom(answer, _file.UsesCrlf);
@@ -159,7 +166,7 @@ public sealed class ConflictWindow : Window
         }
 
         if (block.Choice != ConflictChoice.Unresolved)
-            AddChoice(choices, block, ConflictChoice.Unresolved, "Undo");
+            AddChoice(choices, block, ConflictChoice.Unresolved, Tr.T("CONFLICT.UNDO"));
 
         Grid sides = new Grid { ColumnDefinitions = new ColumnDefinitions("*,8,*") };
         Control ours = Side(_oursName, block.Ours!, OursBrush, block.Choice is ConflictChoice.Ours
@@ -195,7 +202,7 @@ public sealed class ConflictWindow : Window
         TextBox editor = new TextBox
         {
             Text = string.Join('\n', block.ResolvedLines.Select(line => line.TrimEnd('\r'))),
-            Watermark = "Choose a side above, or type the result here",
+            Watermark = Tr.T("CONFLICT.CHOOSE_SIDE_ABOVE_TYPE"),
             AcceptsReturn = true,
             FontFamily = MonoFont,
             Background = resolved ? ResultBrush : UnresolvedBrush,
@@ -215,7 +222,8 @@ public sealed class ConflictWindow : Window
         StackPanel panel = new StackPanel();
         panel.Children.Add(new TextBlock
         {
-            Text = "Result" + (block.Choice == ConflictChoice.Custom ? "  (written by hand)" : string.Empty),
+            Text = Tr.T("CONFLICT.RESULT") +
+                   (block.Choice == ConflictChoice.Custom ? Tr.T("CONFLICT.WRITTEN_HAND") : string.Empty),
             Foreground = MutedBrush,
             FontSize = 11,
             Margin = new Thickness(0, 0, 0, 2)
@@ -227,14 +235,14 @@ public sealed class ConflictWindow : Window
     // The whole file as text, markers included, for resolving it freely in one place
     private async Task EditWholeFileAsync()
     {
-        string? text = await Dialogs.EditTextAsync(this, "Edit the whole file", _file.Render());
+        string? text = await Dialogs.EditTextAsync(this, Tr.T("CONFLICT.EDIT_WHOLE_FILE_2"), _file.Render());
         if (text == null)
             return;
 
         if (ConflictFile.HasMarkers(text))
         {
-            await Dialogs.ShowTextAsync(this, "Conflict markers left",
-                                        "Remove every <<<<<<<, ======= and >>>>>>> line before saving.");
+            await Dialogs.ShowTextAsync(this, Tr.T("CONFLICT.CONFLICT_MARKERS_LEFT"),
+                                        Tr.T("CONFLICT.REMOVE_MARKERS"));
             return;
         }
 
@@ -263,12 +271,12 @@ public sealed class ConflictWindow : Window
         StackPanel panel = new StackPanel();
         panel.Children.Add(new TextBlock
         {
-            Text = title + (chosen ? "  (kept)" : string.Empty),
+            Text = title + (chosen ? Tr.T("CONFLICT.KEPT") : string.Empty),
             Foreground = MutedBrush,
             FontSize = 11,
             Margin = new Thickness(0, 0, 0, 2)
         });
-        TextBlock code = Code(lines.Count == 0 ? new List<string> { "(nothing)" } : lines);
+        TextBlock code = Code(lines.Count == 0 ? new List<string> { Tr.T("CONFLICT.NOTHING") } : lines);
         panel.Children.Add(new Border { Background = background, Padding = new Thickness(6, 4), Child = code });
         return panel;
     }

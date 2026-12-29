@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 using Urras.Core.Syntax;
 
@@ -13,7 +14,7 @@ public partial class MainWindow
 {
     private Task OpenSettingsAsync()
     {
-        return OpenOptionsAsync(OptionsWindow.INTEGRATIONS);
+        return OpenOptionsAsync(OptionsWindow.IntegrationsSection);
     }
 
     private async Task OpenOptionsAsync(string section)
@@ -40,7 +41,7 @@ public partial class MainWindow
         _forkSettings.Clear();
         UpdateViewOnlineButton();
         UpdateAssistantButtons();
-        SetStatus("Options saved.", false);
+        SetStatus(Tr.T("STATUS.OPTIONS_SAVED"), false);
         await RefreshAsync();
         // The open commit was laid out with the old tab size, file gaps or code colours
         if (layout && HistoryList.SelectedItem is CommitInfo commit)

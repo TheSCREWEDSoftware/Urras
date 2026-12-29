@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -49,7 +50,7 @@ public partial class MainWindow
         TemplateButton.Click += async (_, _) =>
         {
             if (_template != null)
-                await Dialogs.ShowTextAsync(this, "Commit message template", TemplateText(_template));
+                await Dialogs.ShowTextAsync(this, Tr.T("BASICS.COMMIT_MESSAGE_TEMPLATE"), TemplateText(_template));
         };
 
         AboutButton.Click += async (_, _) => await Dialogs.AboutAsync(this, AppVersion());
@@ -125,10 +126,12 @@ public partial class MainWindow
         }
 
         int hidden = _status.Unstaged.Count - unstaged.Count;
-        UnstagedHeader.Text = hidden > 0 ? $"Changes ({unstaged.Count}, {hidden} hidden)"
-                                         : $"Changes ({unstaged.Count})";
-        StagedHeader.Text = staged.Count < _status.Staged.Count ? $"Staged ({staged.Count} of {_status.Staged.Count})"
-                                                                : $"Staged ({staged.Count})";
+        UnstagedHeader.Text = hidden > 0 ? Tr.T("BASICS.CHANGES_HIDDEN", ("count", unstaged.Count), ("hidden", hidden))
+                                         : Tr.T("BASICS.CHANGES_COUNTED", ("count", unstaged.Count));
+        StagedHeader.Text = staged.Count < _status.Staged.Count ? Tr.T("BASICS.STAGED_OF", ("staged", staged.Count),
+                                                                       ("total", _status.Staged.Count))
+                                                                : Tr.T("BASICS.STAGED_COUNTED",
+                                                                       ("count", staged.Count));
         UpdateHints();
     }
 
@@ -162,11 +165,11 @@ public partial class MainWindow
     {
         bool hasRepository = _repository != null;
         RepositoryHint.IsVisible = _settings.Repositories.Count == 0 || (_searching && _rootNodes.Count == 0);
-        RepositoryHint.Text = _settings.Repositories.Count == 0 ? "Add a repository with Add… or Clone… to get started"
-                                                                : "No repositories match the search";
+        RepositoryHint.Text = _settings.Repositories.Count == 0 ? Tr.T("MAIN.ADD_REPOSITORY_ADD_CLONE")
+                                                                : Tr.T("BASICS.NO_REPOSITORIES_MATCH_SEARCH");
         UnstagedHint.IsVisible = hasRepository && UnstagedList.ItemCount == 0;
         bool filtered = _status != null && _status.Unstaged.Count > 0;
-        UnstagedHint.Text = filtered ? "No changes match the filter, or they are hidden untracked files" : "No changes";
+        UnstagedHint.Text = filtered ? Tr.T("BASICS.NO_CHANGES_MATCH_FILTER") : Tr.T("MAIN.NO_CHANGES");
         StagedHint.IsVisible = hasRepository && StagedList.ItemCount == 0;
         HistoryHint.IsVisible = hasRepository && HistoryList.ItemCount == 0;
         DiffHint.IsVisible =
@@ -194,12 +197,12 @@ public partial class MainWindow
         string list = string.Join("\n", problems.Take(MAX_WARNINGS_LISTED)
                                                .Select(change => "• " + change.Path + ": " + change.Warning));
         if (problems.Count > MAX_WARNINGS_LISTED)
-            list += "\n• and " + (problems.Count - MAX_WARNINGS_LISTED) + " more";
+            list += "\n• " + Tr.T("LINE_ENDINGS.AND_MORE", ("count", problems.Count - MAX_WARNINGS_LISTED));
 
-        string files = problems.Count == 1 ? "1 staged file has" : problems.Count + " staged files have";
-        return await Dialogs.ConfirmAsync(this, "Line endings",
-                                          files + " line-ending problems:\n\n" + list + "\n\nCommit anyway?",
-                                          "Commit anyway");
+        return await Dialogs.ConfirmAsync(this, Tr.T("LINE_ENDINGS.TITLE"),
+                                          Tr.Count("LINE_ENDINGS.PROBLEMS", problems.Count) + "\n\n" + list +
+                                              "\n\n" + Tr.T("LINE_ENDINGS.COMMIT_ANYWAY_QUESTION"),
+                                          Tr.T("LINE_ENDINGS.COMMIT_ANYWAY"));
     }
 
     // Commit message helpers
@@ -227,7 +230,7 @@ public partial class MainWindow
 
         if (menu.Items.Count == 0)
         {
-            SetStatus("No commits yet.", false);
+            SetStatus(Tr.T("BASICS.NO_COMMITS_YET"), false);
             return;
         }
 
@@ -273,7 +276,8 @@ public partial class MainWindow
     {
         string text = template.Guide;
         if (template.Message.Length > 0)
-            text += (text.Length > 0 ? "\n\n" : string.Empty) + "Prefilled message:\n" + template.Message;
+            text += (text.Length > 0 ? "\n\n" : string.Empty) + Tr.T("BASICS.PREFILLED_MESSAGE") + "\n" +
+                    template.Message;
         return text;
     }
 
@@ -300,8 +304,8 @@ public partial class MainWindow
                 menu.Items.Add(new Separator());
             }
 
-            AddMenuItem(menu, "Copy relative path", () => CopyAsync(change.Path));
-            AddMenuItem(menu, "Copy full path", () => CopyAsync(fullPath));
+            AddMenuItem(menu, Tr.T("HISTORY.COPY_RELATIVE_PATH"), () => CopyAsync(change.Path));
+            AddMenuItem(menu, Tr.T("HISTORY.COPY_FULL_PATH"), () => CopyAsync(fullPath));
             // New files aren't on the website yet
             if (change.Kind is not (ChangeKind.Untracked or ChangeKind.Added))
                 AddViewFileOnlineItem(menu, change.Path, _status?.Branch ?? "HEAD");
@@ -320,21 +324,21 @@ public partial class MainWindow
 
             if (commit.Stash is { } stash)
             {
-                foreach (string action in new[] { "Apply", "Apply and drop", "Drop" })
-                    AddMenuItem(menu, action, () => RunStashActionAsync(stash, action));
+                foreach (string action in new[] { "ACTION.APPLY", "ACTION.APPLY_DROP", "ACTION.DROP" })
+                    AddMenuItem(menu, Tr.T(action), () => RunStashActionAsync(stash, action));
                 return;
             }
 
-            AddMenuItem(menu, "Copy SHA", () => CopyAsync(commit.Hash));
-            AddMenuItem(menu, "Copy short SHA", () => CopyAsync(commit.ShortHash));
-            AddMenuItem(menu, "Copy summary", () => CopyAsync(commit.Subject));
-            AddMenuItem(menu, "Use this message", () => UseMessageOfAsync(commit.Hash));
+            AddMenuItem(menu, Tr.T("BASICS.COPY_SHA"), () => CopyAsync(commit.Hash));
+            AddMenuItem(menu, Tr.T("BASICS.COPY_SHORT_SHA"), () => CopyAsync(commit.ShortHash));
+            AddMenuItem(menu, Tr.T("BASICS.COPY_SUMMARY"), () => CopyAsync(commit.Subject));
+            AddMenuItem(menu, Tr.T("BASICS.USE_MESSAGE"), () => UseMessageOfAsync(commit.Hash));
             AddCommitActions(menu, commit);
             AddHistoryBrowseItems(menu, commit);
             AddBisectItems(menu, commit);
             AddCustomCommandItems(menu, Urras.Core.Commands.CommandScope.Commit, CurrentContext(commit: commit.Hash));
             if (_settings.Assistant.IsOn)
-                AddMenuItem(menu, "Explain this commit (AI)", () => ExplainCommitAsync(commit));
+                AddMenuItem(menu, Tr.T("BASICS.EXPLAIN_COMMIT_AI"), () => ExplainCommitAsync(commit));
         };
         return menu;
     }
@@ -346,15 +350,16 @@ public partial class MainWindow
         if (folder == null || !Directory.Exists(folder))
             return;
 
-        AddMenuItem(menu, "Open in file explorer", () => Report(SystemShell.OpenFolder(folder)));
+        AddMenuItem(menu, Tr.T("BASICS.OPEN_FILE_EXPLORER"), () => Report(SystemShell.OpenFolder(folder)));
         if (node.Path != null)
         {
-            AddMenuItem(menu, "Open in terminal", () => Report(SystemShell.OpenShell(_settings.Shell, folder)));
-            AddMenuItem(menu, "Open in " + EditorName,
+            AddMenuItem(menu, Tr.T("BASICS.OPEN_TERMINAL"),
+                        () => Report(SystemShell.OpenShell(_settings.Shell, folder)));
+            AddMenuItem(menu, Tr.T("NO_CHANGES.OPEN_IN", ("editorName", EditorName)),
                         () => Report(SystemShell.OpenInEditor(_settings.Editor, folder)));
         }
 
-        AddMenuItem(menu, "Copy path", () => CopyAsync(folder));
+        AddMenuItem(menu, Tr.T("BASICS.COPY_PATH"), () => CopyAsync(folder));
         if (node.Path != null)
             AddViewOnlineItems(menu, node.Path);
         menu.Items.Add(new Separator());
@@ -364,8 +369,8 @@ public partial class MainWindow
     public void ShowUnexpectedError(Exception exception, string? log)
     {
         SetBusy(false, null);
-        SetStatus("Something went wrong: " + FirstLine(exception.Message) +
-                  (log == null ? string.Empty : " Click here to open crash.log's folder."), true);
+        SetStatus(Tr.T("BASICS.SOMETHING_WENT_WRONG", ("error", FirstLine(exception.Message))) +
+                  (log == null ? string.Empty : " " + Tr.T("BASICS.CLICK_FOR_CRASH_LOG")), true);
         if (log != null)
         {
             _statusFolder = Path.GetDirectoryName(log);
@@ -377,26 +382,25 @@ public partial class MainWindow
     // The last run ended without closing normally: a dialog, since the first refresh replaces any status text
     public async Task ShowLastRunEndedAsync(bool logged)
     {
-        const string TITLE = "Urras closed unexpectedly";
+        string title = Tr.T("BASICS.CLOSED_UNEXPECTEDLY");
         if (!logged)
         {
-            await Dialogs.ShowTextAsync(this, TITLE, "Urras closed unexpectedly last time and left no error. " +
-                                                     "Windows' Event Viewer may have it under Windows Logs > " +
-                                                     "Application.");
+            await Dialogs.ShowTextAsync(this, title, Tr.T("BASICS.NO_ERROR_LEFT"));
             return;
         }
 
-        if (await Dialogs.ConfirmAsync(this, TITLE, "Urras closed unexpectedly last time. What happened is in " +
-                                                    CrashLog.DefaultPath + ".", "Open its folder"))
+        if (await Dialogs.ConfirmAsync(this, title, Tr.T("BASICS.CRASH_LOG_IN", ("path", CrashLog.DefaultPath)),
+                                       Tr.T("BASICS.OPEN_ITS_FOLDER")))
             await Report(SystemShell.OpenFolder(Path.GetDirectoryName(CrashLog.DefaultPath) ?? string.Empty));
     }
 
     // Show in file explorer, open in the editor, open with the program the system uses for the file
     private void AddLocalFileItems(ContextMenu menu, string fullPath)
     {
-        AddMenuItem(menu, "Show in file explorer", () => Report(SystemShell.ShowFile(fullPath)));
-        AddMenuItem(menu, "Open in " + EditorName, () => Report(SystemShell.OpenInEditor(_settings.Editor, fullPath)));
-        AddMenuItem(menu, "Open with default program", () => Report(SystemShell.OpenFile(fullPath)));
+        AddMenuItem(menu, Tr.T("NO_CHANGES.SHOW_FILE_EXPLORER"), () => Report(SystemShell.ShowFile(fullPath)));
+        AddMenuItem(menu, Tr.T("NO_CHANGES.OPEN_IN", ("editorName", EditorName)),
+                    () => Report(SystemShell.OpenInEditor(_settings.Editor, fullPath)));
+        AddMenuItem(menu, Tr.T("BASICS.OPEN_DEFAULT_PROGRAM"), () => Report(SystemShell.OpenFile(fullPath)));
     }
 
     private Task Report(string? error)
@@ -412,7 +416,7 @@ public partial class MainWindow
             return;
 
         await Clipboard.SetTextAsync(text);
-        SetStatus("Copied " + text, false);
+        SetStatus(Tr.T("BASICS.COPIED", ("text", text)), false);
     }
 
     // Settings, About and background fetching
@@ -459,7 +463,7 @@ public partial class MainWindow
                     await NoteRemoteAsync(path, await new GitRepository(path).FetchAsync(true), true);
             }
 
-            AutoFetchText.Text = "Fetched " + DateTime.Now.ToString(DisplayFormats.TimeFormat);
+            AutoFetchText.Text = Tr.T("BASICS.FETCHED_AT", ("time", DateTime.Now.ToString(DisplayFormats.TimeFormat)));
             await RefreshSummariesAsync();
             await RefreshAsync();
             await UpdateNotificationCountAsync();

@@ -1,5 +1,6 @@
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -28,8 +29,8 @@ public partial class MainWindow
 
         if (choices.Count == 0)
         {
-            SetStatus("Sign in to GitHub, GitLab or Gitea to publish this repository.", true);
-            await OpenOptionsAsync(OptionsWindow.ACCOUNTS);
+            SetStatus(Tr.T("PUBLISH.SIGN_GITHUB_GITLAB_GITEA"), true);
+            await OpenOptionsAsync(OptionsWindow.AccountsSection);
             return;
         }
 
@@ -48,11 +49,11 @@ public partial class MainWindow
         StartSyncAnimation(SyncKind.Publish);
         try
         {
-            if (await RunGitAsync("Publishing " + online.FullName + "…",
+            if (await RunGitAsync(Tr.T("PUBLISH.PUBLISHING", ("online", online.FullName)),
                               repository => RepositoryPublisher.ConnectAsync(repository, online, ReportSyncProgress),
                               hasCommits
-                                  ? "Published " + online.FullName + "."
-                                  : "Made " + online.FullName + "; commit something, then publish the branch."))
+                                  ? Tr.T("PUBLISH.PUBLISHED", ("online", online.FullName))
+                                  : Tr.T("PUBLISH.MADE_COMMIT_SOMETHING_PUBLISH", ("online", online.FullName))))
                 _missingRemotes.Remove(_repository.Path);
         }
         finally

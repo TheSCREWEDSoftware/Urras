@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -68,7 +69,7 @@ public static class TextLook
     // Text sizes in points, with an optional first entry meaning none chosen
     public static ComboBox SizePicker(string? unchosen)
     {
-        IEnumerable<string> sizes = AppSettings.FontSizes.Select(size => size + " pt");
+        IEnumerable<string> sizes = AppSettings.FontSizes.Select(size => Tr.T("OPTIONS.FONT_SIZE", ("size", size)));
         return new ComboBox
         {
             ItemsSource = (unchosen == null ? sizes : sizes.Prepend(unchosen)).ToList(),

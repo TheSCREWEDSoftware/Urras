@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -24,31 +25,31 @@ public partial class MainWindow
     private void ShowBranchMenu()
     {
         ContextMenu menu = new ContextMenu();
-        AddMenuItem(menu, "All branches (every remote)…", ChooseAnyBranchAsync);
-        AddMenuItem(menu, "New branch…", CreateBranchAsync);
-        AddMenuItem(menu, "Rename branch…", RenameBranchAsync);
-        AddMenuItem(menu, "Delete branch…", DeleteBranchAsync);
-        AddMenuItem(menu, "Clean up branches…", CleanUpBranchesAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.ALL_BRANCHES_EVERY_REMOTE"), ChooseAnyBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.NEW_BRANCH"), CreateBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.RENAME_BRANCH"), RenameBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.DELETE_BRANCH"), DeleteBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.CLEAN_UP_BRANCHES"), CleanUpBranchesAsync);
         menu.Items.Add(new Separator());
-        AddMenuItem(menu, "Merge a branch into the current one…", MergeBranchAsync);
-        AddMenuItem(menu, "Rebase the current branch onto…", RebaseBranchAsync);
-        AddMenuItem(menu, "Compare with a branch…", CompareWithBranchAsync);
-        AddMenuItem(menu, "Create pull request (Ctrl+R)", OpenNewPullRequestAsync);
-        AddMenuItem(menu, "Pull requests…", ShowPullRequestsAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.MERGE_BRANCH_CURRENT_ONE"), MergeBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.REBASE_CURRENT_BRANCH_ONTO"), RebaseBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.COMPARE_BRANCH"), CompareWithBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.CREATE_PULL_REQUEST_CTRL"), OpenNewPullRequestAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.PULL_REQUESTS"), ShowPullRequestsAsync);
         menu.Items.Add(new Separator());
-        AddMenuItem(menu, "Tags…", ManageTagsAsync);
-        AddMenuItem(menu, "Remotes…", ManageRemotesAsync);
-        AddMenuItem(menu, "Apply a patch…", ApplyPatchAsync);
-        AddMenuItem(menu, "Reflog (find lost commits)…", ShowReflogAsync);
-        AddMenuItem(menu, "Submodules…", ManageSubmodulesAsync);
-        AddMenuItem(menu, "Worktrees…", ManageWorktreesAsync);
-        AddMenuItem(menu, "Git LFS…", ManageLfsAsync);
-        AddMenuItem(menu, "Statistics…", ShowStatisticsAsync);
-        AddMenuItem(menu, "Commands…", ManageCommandsAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.TAGS"), ManageTagsAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.REMOTES"), ManageRemotesAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.APPLY_PATCH"), ApplyPatchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.REFLOG_FIND_LOST_COMMITS"), ShowReflogAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.SUBMODULES"), ManageSubmodulesAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.WORKTREES"), ManageWorktreesAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.GIT_LFS"), ManageLfsAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.STATISTICS"), ShowStatisticsAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.COMMANDS"), ManageCommandsAsync);
         foreach (Urras.Core.Commands.CustomCommand command in _settings.CustomCommands
                      .Where(command => command.Scope == Urras.Core.Commands.CommandScope.Repository))
             AddMenuItem(menu, "▸ " + command.Name, () => RunCustomCommandAsync(command, CurrentContext()));
-        AddMenuItem(menu, "Repository settings…", () => RepositorySettingsAsync(_repository?.Path));
+        AddMenuItem(menu, Tr.T("ACTIONS.REPOSITORY_SETTINGS"), () => RepositorySettingsAsync(_repository?.Path));
         menu.Open(BranchMenuButton);
     }
 
@@ -56,7 +57,7 @@ public partial class MainWindow
     private async Task ChooseAnyBranchAsync()
     {
         List<BranchInfo> others = _branches.Where(branch => !branch.IsCurrent).ToList();
-        string? name = await Dialogs.ChooseAsync(this, "All branches", "Type to filter, then pick a branch:",
+        string? name = await Dialogs.ChooseAsync(this, Tr.T("ACTIONS.ALL_BRANCHES"), Tr.T("ACTIONS.TYPE_TO_FILTER"),
                                                  others.Select(branch => branch.Name));
         if (others.FirstOrDefault(branch => branch.Name == name) is { } chosen)
             await SwitchFromQuickLaunchAsync(chosen);
@@ -65,8 +66,8 @@ public partial class MainWindow
     private void ShowStashMenu()
     {
         ContextMenu menu = new ContextMenu();
-        AddMenuItem(menu, "Stash changes…", StashChangesAsync);
-        AddMenuItem(menu, "Stashes…", ManageStashesAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.STASH_CHANGES"), StashChangesAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.STASHES"), ManageStashesAsync);
         menu.Open(StashMenuButton);
     }
 
@@ -74,14 +75,14 @@ public partial class MainWindow
     private void AddCommitActions(ContextMenu menu, CommitInfo commit)
     {
         menu.Items.Add(new Separator());
-        AddMenuItem(menu, "Create tag here…", () => CreateTagAsync(commit));
-        AddMenuItem(menu, "Check out this commit…", () => CheckoutCommitAsync(commit));
-        AddMenuItem(menu, "Revert this commit…", () => RevertCommitAsync(commit));
-        AddMenuItem(menu, "Reset the current branch to this commit…", () => ResetToCommitAsync(commit));
-        AddMenuItem(menu, "Save as a patch…", () => SaveCommitPatchAsync(commit));
-        AddMenuItem(menu, "Export the files as a zip…", () => ExportZipAsync(commit));
-        AddMenuItem(menu, "Cherry-pick into the current branch…", () => CherryPickAsync(commit));
-        AddMenuItem(menu, "Interactive rebase of the commits after this one…", () => InteractiveRebaseAsync(commit));
+        AddMenuItem(menu, Tr.T("ACTIONS.CREATE_TAG_HERE"), () => CreateTagAsync(commit));
+        AddMenuItem(menu, Tr.T("ACTIONS.CHECK_OUT_COMMIT_ASK"), () => CheckoutCommitAsync(commit));
+        AddMenuItem(menu, Tr.T("ACTIONS.REVERT_COMMIT_ASK"), () => RevertCommitAsync(commit));
+        AddMenuItem(menu, Tr.T("ACTIONS.RESET_TO_COMMIT"), () => ResetToCommitAsync(commit));
+        AddMenuItem(menu, Tr.T("ACTIONS.SAVE_PATCH"), () => SaveCommitPatchAsync(commit));
+        AddMenuItem(menu, Tr.T("ACTIONS.EXPORT_ZIP"), () => ExportZipAsync(commit));
+        AddMenuItem(menu, Tr.T("ACTIONS.CHERRY_PICK_ASK"), () => CherryPickAsync(commit));
+        AddMenuItem(menu, Tr.T("ACTIONS.INTERACTIVE_REBASE"), () => InteractiveRebaseAsync(commit));
     }
 
     private async Task ShowStatisticsAsync()
@@ -98,14 +99,14 @@ public partial class MainWindow
 
         if (_status.Staged.Count > 0 || _status.Unstaged.Any(change => change.Kind != ChangeKind.Untracked))
         {
-            SetStatus("Commit or stash your changes before an interactive rebase.", true);
+            SetStatus(Tr.T("ACTIONS.COMMIT_STASH_YOUR_CHANGES"), true);
             return;
         }
 
         List<CommitInfo> commits = await _repository.GetRebaseCommitsAsync(onto.Hash);
         if (commits.Count == 0)
         {
-            SetStatus("The current branch has no commits after " + onto.ShortHash + ".", false);
+            SetStatus(Tr.T("ACTIONS.NO_COMMITS_AFTER", ("commit", onto.ShortHash)), false);
             return;
         }
 
@@ -116,8 +117,10 @@ public partial class MainWindow
             return;
 
         string? tag = window.CreateBackup ? GitRepository.BackupTagName(_status.Branch, DateTime.Now) : null;
-        string done = "Rebase finished." + (tag == null ? string.Empty : " The old commits are kept in " + tag + ".");
-        await RunGitAsync("Rebasing…", repository => repository.InteractiveRebaseAsync(onto.Hash, window.Plan, tag),
+        string done = Tr.T("ACTIONS.REBASE_FINISHED") +
+                      (tag == null ? string.Empty : " " + Tr.T("MANAGE.OLD_COMMITS_KEPT", ("tag", tag)));
+        await RunGitAsync(Tr.T("ACTIONS.REBASING"),
+                          repository => repository.InteractiveRebaseAsync(onto.Hash, window.Plan, tag),
                           done);
     }
 
@@ -125,52 +128,52 @@ public partial class MainWindow
 
     private async Task CreateTagAsync(CommitInfo commit)
     {
-        string? name = await Dialogs.PromptAsync(this, "Create tag", "Tag name for " + commit.ShortHash + ":");
+        string? name = await Dialogs.PromptAsync(this, Tr.T("ACTIONS.CREATE_TAG"),
+                                                 Tr.T("ACTIONS.TAG_NAME_FOR", ("commit", commit.ShortHash)));
         if (name == null)
             return;
 
-        string? message = await Dialogs.PromptAsync(this, "Create tag",
-                                                    "Message for an annotated tag (leave empty for a lightweight " +
-                                                        "tag):");
-        await RunGitAsync("Creating tag " + name + "…",
+        string? message = await Dialogs.PromptAsync(this, Tr.T("ACTIONS.CREATE_TAG"),
+                                                    Tr.T("ACTIONS.TAG_MESSAGE"));
+        await RunGitAsync(Tr.T("ACTIONS.CREATING_TAG", ("name", name)),
                           repository => repository.CreateTagAsync(name, commit.Hash, message),
-                          "Created tag " + name + ".");
+                          Tr.T("ACTIONS.CREATED_TAG", ("name", name)));
     }
 
     private async Task CheckoutCommitAsync(CommitInfo commit)
     {
-        bool confirm = await ConfirmIfAsync(_settings.Prompts.CheckingOutCommits, "Check out commit",
-                                            "Check out " + commit.ShortHash + " \"" + commit.Subject + "\"? " +
-                                                "You will not be on a branch (detached HEAD); create a branch " +
-                                                "to keep new commits.",
-                                            "Check out");
+        bool confirm = await ConfirmIfAsync(_settings.Prompts.CheckingOutCommits, Tr.T("ACTIONS.CHECK_OUT_COMMIT"),
+                                            Tr.T("ACTIONS.CHECK_OUT_QUESTION", ("commit", commit.ShortHash),
+                                                 ("subject", commit.Subject)),
+                                            Tr.T("ACTION.CHECK_OUT"));
         if (confirm)
-            await RunGitAsync("Checking out " + commit.ShortHash + "…",
+            await RunGitAsync(Tr.T("STATUS.CHECKING_OUT", ("branch", commit.ShortHash)),
                               repository => repository.CheckoutCommitAsync(commit.Hash),
-                              "Checked out " + commit.ShortHash + ".");
+                              Tr.T("STATUS.CHECKED_OUT", ("branch", commit.ShortHash)));
     }
 
     private async Task RevertCommitAsync(CommitInfo commit)
     {
-        bool confirm = await Dialogs.ConfirmAsync(this, "Revert commit",
-                                                  "Create a new commit that undoes " + commit.ShortHash + " \"" +
-                                                      commit.Subject + "\"?",
-                                                  "Revert");
+        bool confirm = await Dialogs.ConfirmAsync(this, Tr.T("ACTIONS.REVERT_COMMIT"),
+                                                  Tr.T("ACTIONS.REVERT_QUESTION", ("commit", commit.ShortHash),
+                                                       ("subject", commit.Subject)),
+                                                  Tr.T("ACTIONS.REVERT"));
         if (confirm)
-            await RunGitAsync("Reverting " + commit.ShortHash + "…", repository => repository.RevertAsync(commit.Hash),
-                              "Reverted " + commit.ShortHash + ".");
+            await RunGitAsync(Tr.T("ACTIONS.REVERTING", ("commit", commit.ShortHash)),
+                              repository => repository.RevertAsync(commit.Hash),
+                              Tr.T("ACTIONS.REVERTED", ("commit", commit.ShortHash)));
     }
 
     private async Task CherryPickAsync(CommitInfo commit)
     {
-        bool confirm = await Dialogs.ConfirmAsync(this, "Cherry-pick commit",
-                                                  "Apply " + commit.ShortHash + " \"" + commit.Subject +
-                                                      "\" to the current branch as a new commit?",
+        bool confirm = await Dialogs.ConfirmAsync(this, Tr.T("ACTIONS.CHERRY_PICK_COMMIT"),
+                                                  Tr.T("ACTIONS.CHERRY_PICK_QUESTION", ("commit", commit.ShortHash),
+                                                       ("subject", commit.Subject)),
                                                   "Cherry-pick");
         if (confirm)
-            await RunGitAsync("Cherry-picking " + commit.ShortHash + "…",
+            await RunGitAsync(Tr.T("ACTIONS.CHERRY_PICKING", ("commit", commit.ShortHash)),
                               repository => repository.CherryPickAsync(commit.Hash),
-                              "Cherry-picked " + commit.ShortHash + ".");
+                              Tr.T("ACTIONS.CHERRY_PICKED", ("commit", commit.ShortHash)));
     }
 
     // Tags
@@ -182,14 +185,16 @@ public partial class MainWindow
 
         List<TagInfo> tags = await _repository.GetTagsAsync();
         (TagInfo? tag, string? action) = await Dialogs.ListActionsAsync(
-            this, "Tags", tags.Count == 0 ? "No tags yet. Create one from a commit in History." : "Tags:", tags,
-            "Push", "Push all tags", "Delete", "Delete from remote");
+            this, Tr.T("ACTIONS.TAGS_TITLE"), tags.Count == 0 ? Tr.T("ACTIONS.NO_TAGS") : Tr.T("ACTIONS.TAGS_LABEL"),
+            tags,
+            "ACTION.PUSH", "ACTION.PUSH_ALL_TAGS", "ACTION.DELETE", "ACTION.DELETE_REMOTE");
         if (action == null)
             return;
 
-        if (action == "Push all tags")
+        if (action == "ACTION.PUSH_ALL_TAGS")
         {
-            await RunGitAsync("Pushing tags…", repository => repository.PushAllTagsAsync(), "Pushed all tags.");
+            await RunGitAsync(Tr.T("ACTIONS.PUSHING_TAGS"), repository => repository.PushAllTagsAsync(),
+                              Tr.T("ACTIONS.PUSHED_TAGS"));
             return;
         }
 
@@ -198,23 +203,26 @@ public partial class MainWindow
 
         switch (action)
         {
-            case "Push":
-                await RunGitAsync("Pushing " + tag.Name + "…", repository => repository.PushTagAsync(tag.Name),
-                                  "Pushed " + tag.Name + ".");
+            case "ACTION.PUSH":
+                await RunGitAsync(Tr.T("ACTIONS.PUSHING_TAG", ("tag", tag.Name)),
+                                  repository => repository.PushTagAsync(tag.Name),
+                                  Tr.T("ACTIONS.PUSHED_TAG", ("tag", tag.Name)));
                 break;
-            case "Delete":
-                if (await Dialogs.ConfirmAsync(this, "Delete tag", "Delete the tag " + tag.Name + " here?", "Delete"))
-                    await RunGitAsync("Deleting " + tag.Name + "…", repository => repository.DeleteTagAsync(tag.Name),
-                                      "Deleted " + tag.Name + ".");
+            case "ACTION.DELETE":
+                if (await Dialogs.ConfirmAsync(this, Tr.T("ACTIONS.DELETE_TAG"),
+                                               Tr.T("ACTIONS.DELETE_TAG_QUESTION", ("tag", tag.Name)),
+                                               Tr.T("ACTION.DELETE")))
+                    await RunGitAsync(Tr.T("ACTIONS.DELETING_TAG", ("tag", tag.Name)),
+                                      repository => repository.DeleteTagAsync(tag.Name),
+                                      Tr.T("ACTIONS.DELETED_TAG", ("tag", tag.Name)));
                 break;
-            case "Delete from remote":
-                if (await Dialogs.ConfirmAsync(this, "Delete tag from remote",
-                                               "Delete the tag " + tag.Name + " from the remote? Others will no " +
-                                                   "longer get it.",
-                                               "Delete from remote"))
-                    await RunGitAsync("Deleting " + tag.Name + " from the remote…",
+            case "ACTION.DELETE_REMOTE":
+                if (await Dialogs.ConfirmAsync(this, Tr.T("ACTIONS.DELETE_TAG_REMOTE"),
+                                               Tr.T("ACTIONS.DELETE_TAG_REMOTE_QUESTION", ("tag", tag.Name)),
+                                               Tr.T("ACTION.DELETE_REMOTE")))
+                    await RunGitAsync(Tr.T("ACTIONS.DELETING_TAG_REMOTE", ("tag", tag.Name)),
                                       repository => repository.DeleteRemoteTagAsync(tag.Name),
-                                      "Deleted " + tag.Name + " from the remote.");
+                                      Tr.T("ACTIONS.DELETED_TAG_REMOTE", ("tag", tag.Name)));
                 break;
             default:
                 break;
@@ -227,7 +235,7 @@ public partial class MainWindow
     {
         if (_status == null || !_status.HasChanges)
         {
-            SetStatus("There are no changes to stash.", false);
+            SetStatus(Tr.T("ACTIONS.NO_CHANGES_TO_STASH"), false);
             return;
         }
 
@@ -235,9 +243,9 @@ public partial class MainWindow
         if (result == null)
             return;
 
-        await RunGitAsync("Stashing…",
+        await RunGitAsync(Tr.T("STATUS.STASHING"),
                           repository => repository.StashAsync(result.Value.Message, result.Value.IncludeUntracked),
-                          "Stashed your changes.");
+                          Tr.T("ACTIONS.STASHED_CHANGES"));
     }
 
     private async Task ManageStashesAsync()
@@ -247,8 +255,9 @@ public partial class MainWindow
 
         List<StashInfo> stashes = await _repository.GetStashesAsync();
         (StashInfo? stash, string? action) = await Dialogs.ListActionsAsync(
-            this, "Stashes", stashes.Count == 0 ? "Nothing is stashed." : "Stashed changes:", stashes,
-            "Apply", "Apply and drop", "Show changes", "Drop");
+            this, Tr.T("ACTIONS.STASHES_TITLE"),
+            stashes.Count == 0 ? Tr.T("ACTIONS.NOTHING_STASHED") : Tr.T("ACTIONS.STASHED_CHANGES_LABEL"), stashes,
+            "ACTION.APPLY", "ACTION.APPLY_DROP", "ACTION.SHOW_CHANGES", "ACTION.DROP");
         if (stash == null || action == null)
             return;
 
@@ -262,17 +271,17 @@ public partial class MainWindow
 
         switch (action)
         {
-            case "Apply":
-                await RunGitAsync("Applying " + stash.Reference + "…",
+            case "ACTION.APPLY":
+                await RunGitAsync(Tr.T("ACTIONS.APPLYING", ("stash", stash.Reference)),
                                   repository => repository.StashApplyAsync(stash.Reference),
-                                  "Applied " + stash.Reference + "; it is still stashed.");
+                                  Tr.T("ACTIONS.APPLIED_STILL", ("stash", stash.Reference)));
                 break;
-            case "Apply and drop":
-                await RunGitAsync("Applying " + stash.Reference + "…",
+            case "ACTION.APPLY_DROP":
+                await RunGitAsync(Tr.T("ACTIONS.APPLYING", ("stash", stash.Reference)),
                                   repository => repository.StashPopAsync(stash.Reference),
-                                  "Applied and dropped " + stash.Reference + ".");
+                                  Tr.T("ACTIONS.APPLIED_DROPPED", ("stash", stash.Reference)));
                 break;
-            case "Show changes":
+            case "ACTION.SHOW_CHANGES":
             {
                 MainTabs.SelectedIndex = 1;
                 ClearCommitFiles();
@@ -280,12 +289,13 @@ public partial class MainWindow
                                stash.Reference + "  " + stash.Message);
                 break;
             }
-            case "Drop":
-                if (await ConfirmIfAsync(_settings.Prompts.DroppingStashes, "Drop stash",
-                                         "Drop " + stash.Reference + "? Its changes are lost.", "Drop"))
-                    await RunGitAsync("Dropping " + stash.Reference + "…",
+            case "ACTION.DROP":
+                if (await ConfirmIfAsync(_settings.Prompts.DroppingStashes, Tr.T("ACTIONS.DROP_STASH"),
+                                         Tr.T("ACTIONS.DROP_QUESTION", ("stash", stash.Reference)),
+                                         Tr.T("ACTION.DROP")))
+                    await RunGitAsync(Tr.T("ACTIONS.DROPPING", ("stash", stash.Reference)),
                                       repository => repository.StashDropAsync(stash.Reference),
-                                      "Dropped " + stash.Reference + ".");
+                                      Tr.T("ACTIONS.DROPPED", ("stash", stash.Reference)));
                 break;
             default:
                 break;
@@ -303,40 +313,43 @@ public partial class MainWindow
     {
         if (_status?.Branch == null)
         {
-            SetStatus("Check out a branch first.", true);
+            SetStatus(Tr.T("ACTIONS.CHECK_OUT_BRANCH_FIRST"), true);
             return;
         }
 
-        string? branch = await Dialogs.ChooseAsync(this, "Merge", "Merge into " + _status.Branch + ":",
+        string? branch = await Dialogs.ChooseAsync(this, Tr.T("ACTIONS.MERGE"),
+                                                   Tr.T("ACTIONS.MERGE_INTO", ("branch", _status.Branch)),
                                                     OtherBranchNames());
         if (branch == null)
             return;
 
-        await RunGitAsync("Merging " + branch + "…", repository => repository.MergeAsync(branch),
-                          "Merged " + branch + " into " + _status.Branch + ".");
+        await RunGitAsync(Tr.T("ACTIONS.MERGING", ("branch", branch)), repository => repository.MergeAsync(branch),
+                          Tr.T("ACTIONS.MERGED", ("branch", branch), ("into", _status.Branch)));
     }
 
     private async Task RebaseBranchAsync()
     {
         if (_status?.Branch == null)
         {
-            SetStatus("Check out a branch first.", true);
+            SetStatus(Tr.T("ACTIONS.CHECK_OUT_BRANCH_FIRST"), true);
             return;
         }
 
         string current = _status.Branch;
-        string? branch = await Dialogs.ChooseAsync(this, "Rebase", "Replay the commits of " + current + " on top of:",
+        string? branch = await Dialogs.ChooseAsync(this, Tr.T("ACTIONS.REBASE"),
+                                                   Tr.T("ACTIONS.REPLAY_ON", ("branch", current)),
                                                     OtherBranchNames());
         if (branch == null)
             return;
 
-        bool confirm = await Dialogs.ConfirmAsync(this, "Rebase",
-                                                  "Rebase " + current + " onto " + branch + "? Its commits are " +
-                                                      "rewritten, so don't rebase commits others already pulled.",
-                                                  "Rebase");
+        bool confirm = await Dialogs.ConfirmAsync(this, Tr.T("ACTIONS.REBASE"),
+                                                  Tr.T("ACTIONS.REBASE_QUESTION", ("branch", current),
+                                                       ("onto", branch)),
+                                                  Tr.T("ACTIONS.REBASE"));
         if (confirm)
-            await RunGitAsync("Rebasing " + current + "…", repository => repository.RebaseAsync(branch),
-                              "Rebased " + current + " onto " + branch + ".");
+            await RunGitAsync(Tr.T("ACTIONS.REBASING_BRANCH", ("branch", current)),
+                              repository => repository.RebaseAsync(branch),
+                              Tr.T("ACTIONS.REBASED", ("branch", current), ("onto", branch)));
     }
 
     // Operations stopped by conflicts
@@ -351,34 +364,34 @@ public partial class MainWindow
         int conflicts = status.Unstaged.Count(change => change.Kind == ChangeKind.Conflicted);
         string what = _operation switch
         {
-            OperationState.Merge => "A merge",
-            OperationState.Rebase => "A rebase",
-            OperationState.CherryPick => "A cherry-pick",
-            _ => "A revert"
+            OperationState.Merge => Tr.T("ACTIONS.A_MERGE"),
+            OperationState.Rebase => Tr.T("ACTIONS.A_REBASE"),
+            OperationState.CherryPick => Tr.T("ACTIONS.A_CHERRY_PICK"),
+            _ => Tr.T("ACTIONS.A_REVERT")
         };
 
         OperationText.Text = conflicts > 0
-            ? $"{what} stopped on {conflicts} conflicted {(conflicts == 1 ? "file" : "files")} (marked !). " +
-                  "Right-click a file to take one side, or fix it and choose Mark as resolved."
-            : $"{what} is waiting. All conflicts are resolved: Continue to finish, or Abort to undo it.";
+            ? Tr.Count("ACTIONS.STOPPED_ON_CONFLICTS", conflicts, ("what", what))
+            : Tr.T("ACTIONS.WAITING", ("what", what));
         ContinueButton.IsEnabled = conflicts == 0 && !_busy;
     }
 
     private async Task ContinueOperationAsync()
     {
         OperationState operation = _operation;
-        await RunGitAsync("Continuing…", repository => repository.ContinueAsync(operation), "Done.");
+        await RunGitAsync(Tr.T("ACTIONS.CONTINUING"), repository => repository.ContinueAsync(operation),
+                          Tr.T("STATUS.DONE"));
     }
 
     private async Task AbortOperationAsync()
     {
         OperationState operation = _operation;
-        bool confirm = await Dialogs.ConfirmAsync(this, "Abort",
-                                                  "Abort and go back to how things were before it started? " +
-                                                      "Conflict fixes you made are lost.",
-                                                  "Abort");
+        bool confirm = await Dialogs.ConfirmAsync(this, Tr.T("ACTIONS.ABORT"),
+                                                  Tr.T("ACTIONS.ABORT_QUESTION"),
+                                                  Tr.T("ACTIONS.ABORT"));
         if (confirm)
-            await RunGitAsync("Aborting…", repository => repository.AbortAsync(operation), "Aborted.");
+            await RunGitAsync(Tr.T("ACTIONS.ABORTING"), repository => repository.AbortAsync(operation),
+                              Tr.T("ACTIONS.ABORTED"));
     }
 
     // "ours" and "theirs" mean different branches in a merge and in a rebase, so the menu names them
@@ -388,22 +401,23 @@ public partial class MainWindow
             return;
 
         (string ours, string theirs) = _operation == OperationState.Rebase
-            ? ("Take the version being rebased onto", "Take your commit's version")
-            : ("Take the current branch's version", "Take the incoming version");
+            ? (Tr.T("ACTIONS.TAKE_REBASED_ONTO"), Tr.T("ACTIONS.TAKE_YOUR_COMMIT"))
+            : (Tr.T("ACTIONS.TAKE_CURRENT"), Tr.T("ACTIONS.TAKE_INCOMING"));
 
-        AddMenuItem(menu, "Resolve conflicts…", () => ResolveInConflictViewAsync(change.Path));
-        AddMenuItem(menu, ours, () => RunGitAsync("Resolving…",
+        AddMenuItem(menu, Tr.T("ACTIONS.RESOLVE_CONFLICTS"), () => ResolveInConflictViewAsync(change.Path));
+        AddMenuItem(menu, ours, () => RunGitAsync(Tr.T("ACTIONS.RESOLVING"),
                                                   repository => repository.ResolveWithSideAsync(
                                                       new[] { change.Path }, true),
-                                                  "Resolved " + change.Path + "."));
-        AddMenuItem(menu, theirs, () => RunGitAsync("Resolving…",
+                                                  Tr.T("ACTIONS.RESOLVED", ("path", change.Path))));
+        AddMenuItem(menu, theirs, () => RunGitAsync(Tr.T("ACTIONS.RESOLVING"),
                                                     repository => repository.ResolveWithSideAsync(
                                                         new[] { change.Path }, false),
-                                                    "Resolved " + change.Path + "."));
-        AddMenuItem(menu, "Mark as resolved", () => RunGitAsync("Resolving…",
+                                                    Tr.T("ACTIONS.RESOLVED", ("path", change.Path))));
+        AddMenuItem(menu, Tr.T("ACTIONS.MARK_RESOLVED"), () => RunGitAsync(Tr.T("ACTIONS.RESOLVING"),
                                                                 repository => repository.MarkResolvedAsync(
                                                                     new[] { change.Path }),
-                                                                "Marked " + change.Path + " as resolved."));
+                                                                Tr.T("ACTIONS.MARKED_RESOLVED",
+                                                                     ("path", change.Path))));
         menu.Items.Add(new Separator());
     }
 
@@ -415,7 +429,7 @@ public partial class MainWindow
         ConflictFile? file = await _repository.GetConflictAsync(path);
         if (file == null)
         {
-            SetStatus(path + " has no conflict markers left; mark it as resolved, or use one side.", false);
+            SetStatus(Tr.T("ACTIONS.NO_MARKERS_LEFT", ("path", path)), false);
             return;
         }
 
@@ -427,10 +441,10 @@ public partial class MainWindow
             return;
 
         string? whole = window.WholeFileText;
-        await RunGitAsync("Saving " + path + "…",
+        await RunGitAsync(Tr.T("ACTIONS.SAVING", ("path", path)),
                           repository => whole != null ? repository.SaveResolvedTextAsync(path, whole)
                                                       : repository.SaveResolvedAsync(path, file),
-                          "Resolved " + path + ".");
+                          Tr.T("ACTIONS.RESOLVED", ("path", path)));
     }
 
     // Asks before committing staged whitespace problems, when that check is on; false cancels the commit
@@ -445,11 +459,12 @@ public partial class MainWindow
 
         string list = string.Join("\n", problems.Take(MAX_WARNINGS_LISTED).Select(problem => "• " + problem));
         if (problems.Count > MAX_WARNINGS_LISTED)
-            list += "\n• and " + (problems.Count - MAX_WARNINGS_LISTED) + " more";
+            list += "\n• " + Tr.T("LINE_ENDINGS.AND_MORE", ("count", problems.Count - MAX_WARNINGS_LISTED));
 
-        return await Dialogs.ConfirmAsync(this, "Whitespace", "The staged changes have whitespace problems:\n\n" +
-                                                                  list + "\n\nCommit anyway?",
-                                          "Commit anyway");
+        return await Dialogs.ConfirmAsync(this, Tr.T("ACTIONS.WHITESPACE"),
+                                          Tr.T("ACTIONS.WHITESPACE_PROBLEMS") + "\n\n" + list + "\n\n" +
+                                              Tr.T("LINE_ENDINGS.COMMIT_ANYWAY_QUESTION"),
+                                          Tr.T("LINE_ENDINGS.COMMIT_ANYWAY"));
     }
 
     // Repository settings
@@ -467,7 +482,7 @@ public partial class MainWindow
             ? known
             : await repository.GetForkSettingsAsync();
         Dialogs.ForkChoice forkChoice = origin == null
-            ? new Dialogs.ForkChoice(null, string.Empty, fork.Target, "This repository has no origin remote.")
+            ? new Dialogs.ForkChoice(null, string.Empty, fork.Target, Tr.T("ACTIONS.NO_ORIGIN"))
             : ForkChoiceFor(path, origin, fork);
         Dialogs.RepositorySettingsResult? result =
             await Dialogs.RepositorySettingsAsync(this, Path.GetFileName(path), current, forkChoice);
@@ -478,29 +493,30 @@ public partial class MainWindow
             await SaveForkTargetAsync(path, target);
 
         await LineEndingRules.WriteAsync(path, result.Policy, result.EditorConfig);
-        string saved = result.Policy == LineEndingPolicy.Custom ? "Line-ending rules unchanged."
-                                                                 : "Line-ending rules saved; commit them to share.";
+        string saved = result.Policy == LineEndingPolicy.Custom ? Tr.T("ACTIONS.LINE_ENDING_RULES_UNCHANGED")
+                                                                 : Tr.T("ACTIONS.LINE_ENDING_RULES_SAVED");
 
         if (result.Normalize)
         {
             List<string> files = await repository.PreviewNormalizeAsync();
             if (files.Count == 0)
-                saved += " No files need normalizing.";
+                saved += " " + Tr.T("ACTIONS.NO_FILES_NEED_NORMALIZING");
             else
             {
                 string list = string.Join("\n", files.Take(MAX_FILES_LISTED).Select(file => "• " + file));
                 if (files.Count > MAX_FILES_LISTED)
-                    list += "\n• and " + (files.Count - MAX_FILES_LISTED) + " more";
+                    list += "\n• " + Tr.T("LINE_ENDINGS.AND_MORE", ("count", files.Count - MAX_FILES_LISTED));
 
-                bool confirm = await Dialogs.ConfirmAsync(this, "Normalize line endings",
-                                                          files.Count + " files will be staged with normalized " +
-                                                              "line endings:\n\n" + list,
-                                                          "Normalize");
+                bool confirm = await Dialogs.ConfirmAsync(this, Tr.T("ACTIONS.NORMALIZE_LINE_ENDINGS"),
+                                                          Tr.Count("ACTIONS.WILL_BE_NORMALIZED", files.Count) +
+                                                              "\n\n" + list,
+                                                          Tr.T("ACTIONS.NORMALIZE"));
                 if (confirm)
                 {
                     GitResult normalized = await repository.NormalizeAsync();
-                    saved += normalized.Success ? " Normalized files are staged; commit them."
-                                                : " Normalizing failed: " + FirstLine(normalized.Message);
+                    saved += " " + (normalized.Success ? Tr.T("ACTIONS.NORMALIZED_STAGED")
+                                                       : Tr.T("ACTIONS.NORMALIZING_FAILED",
+                                                              ("error", FirstLine(normalized.Message))));
                 }
             }
         }

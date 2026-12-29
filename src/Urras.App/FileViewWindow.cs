@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Syntax;
 
 namespace Urras.App;
@@ -30,7 +31,7 @@ public sealed class FileViewWindow : Window
         Title = title;
         Width = WINDOW_WIDTH;
         Height = WINDOW_HEIGHT;
-        Content = contents == null ? Message("This file does not exist at this revision.")
+        Content = contents == null ? Message(Tr.T("FILE_VIEW.FILE_DOES_NOT_EXIST"))
                   : ImageFiles.IsImage(path) ? ImageView(contents)
                                              : TextView(path, contents);
     }
@@ -39,7 +40,7 @@ public sealed class FileViewWindow : Window
     {
         // A NUL byte early on means a binary file, which has no lines to show
         if (contents.Take(BINARY_CHECK_BYTES).Contains((byte)0))
-            return Message("Binary file (" + contents.Length + " bytes).");
+            return Message(Tr.T("FILE_VIEW.BINARY_FILE_BYTES", ("contents", contents.Length)));
 
         List<string> lines = Encoding.UTF8.GetString(contents).Replace("\r\n", "\n").Split('\n').ToList();
         if (lines.Count > 1 && lines[^1].Length == 0)
@@ -122,7 +123,7 @@ public sealed class FileViewWindow : Window
         }
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or IOException)
         {
-            return Message("Can't show this image.");
+            return Message(Tr.T("FILE_VIEW.SHOW_IMAGE"));
         }
     }
 

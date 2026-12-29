@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -13,9 +14,9 @@ public partial class MainWindow
         BisectGoodButton.Click += async (_, _) => await MarkBisectAsync(BisectMark.Good);
         BisectBadButton.Click += async (_, _) => await MarkBisectAsync(BisectMark.Bad);
         BisectSkipButton.Click += async (_, _) => await MarkBisectAsync(BisectMark.Skip);
-        BisectStopButton.Click += async (_, _) => await RunGitAsync("Stopping the bisect…",
+        BisectStopButton.Click += async (_, _) => await RunGitAsync(Tr.T("BISECT.STOPPING_BISECT"),
                                                                     repository => repository.BisectResetAsync(),
-                                                                    "Bisect stopped; back where it started.");
+                                                                    Tr.T("BISECT.BISECT_STOPPED_BACK_WHERE"));
     }
 
     private async Task UpdateBisectBannerAsync()
@@ -30,21 +31,20 @@ public partial class MainWindow
         BisectGoodButton.IsVisible = !found;
         BisectBadButton.IsVisible = !found;
         BisectSkipButton.IsVisible = !found;
-        BisectStopButton.Content = found ? "Finish" : "Stop bisect";
+        BisectStopButton.Content = found ? Tr.T("BISECT.FINISH") : Tr.T("BISECT.STOP_BISECT");
         CommitInfo? firstBad = _history.FirstOrDefault(commit => commit.Hash == badHash);
         string badText = firstBad == null ? (badHash == null ? string.Empty : Hashes.Short(badHash))
                                           : firstBad.ShortHash + "  " + firstBad.Subject;
         BisectText.Text = found
-            ? "Found it: the first bad commit is " + badText + ". Finish goes back to where you started."
-            : "Bisecting: test the checked-out commit, then mark it. About " + _bisect.Remaining +
-                  (_bisect.Remaining == 1 ? " commit" : " commits") + " left to narrow down.";
+            ? Tr.T("BISECT.FOUND", ("commit", badText))
+            : Tr.Count("BISECT.BISECTING", _bisect.Remaining);
     }
 
     private async Task MarkBisectAsync(BisectMark mark)
     {
         string name = mark.ToString().ToLowerInvariant();
-        await RunGitAsync("Marking " + name + "…", repository => repository.BisectMarkAsync(mark),
-                          "Marked " + name + ".");
+        await RunGitAsync(Tr.T("BISECT.MARKING", ("name", name)), repository => repository.BisectMarkAsync(mark),
+                          Tr.T("BISECT.MARKED", ("name", name)));
     }
 
     // History menu: one commit (known good, with HEAD as bad) or two selected commits (older good, newer bad)
@@ -58,12 +58,12 @@ public partial class MainWindow
         if (selected.Count == 2)
         {
             List<CommitInfo> ordered = selected.OrderBy(item => _history.IndexOf(item)).ToList();
-            AddMenuItem(menu, "Bisect between the two selected commits…",
+            AddMenuItem(menu, Tr.T("BISECT.BISECT_BETWEEN_TWO_SELECTED"),
                         () => StartBisectAsync(ordered[0].Hash, ordered[1].Hash));
             return;
         }
 
-        AddMenuItem(menu, "Bisect: this commit is good, the current one is bad…",
+        AddMenuItem(menu, Tr.T("BISECT.BISECT_COMMIT_GOOD_CURRENT"),
                     () => StartBisectAsync("HEAD", commit.Hash));
     }
 
@@ -72,16 +72,14 @@ public partial class MainWindow
         if (_status != null && (_status.Staged.Count > 0 ||
                                 _status.Unstaged.Any(change => change.Kind != ChangeKind.Untracked)))
         {
-            SetStatus("Commit or stash your changes before bisecting; it checks out other commits.", true);
+            SetStatus(Tr.T("BISECT.COMMIT_STASH_YOUR_CHANGES"), true);
             return;
         }
 
-        bool confirm = await Dialogs.ConfirmAsync(this, "Bisect",
-                                                  "Urras checks out commits between the good and the bad one. Test " +
-                                                      "each, then mark it Good or Bad in the banner until the first " +
-                                                      "bad commit is found.", "Start");
+        bool confirm = await Dialogs.ConfirmAsync(this, Tr.T("BISECT.BISECT"),
+                                                  Tr.T("BISECT.EXPLAIN"), Tr.T("BISECT.START"));
         if (confirm)
-            await RunGitAsync("Starting the bisect…", repository => repository.BisectStartAsync(bad, good),
-                              "Bisect started: test the checked-out commit.");
+            await RunGitAsync(Tr.T("BISECT.STARTING_BISECT"), repository => repository.BisectStartAsync(bad, good),
+                              Tr.T("BISECT.BISECT_STARTED_TEST_CHECKED"));
     }
 }

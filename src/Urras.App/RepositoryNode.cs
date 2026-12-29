@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -113,7 +114,7 @@ public sealed class RepositoryNode : INotifyPropertyChanged
     {
         if (summary.State == RepositoryState.Missing)
         {
-            Detail = "missing: folder not found";
+            Detail = Tr.T("TREE.MISSING_FOLDER_NOT_FOUND");
             DetailBrush = MissingBrush;
             Chips = Array.Empty<StatusChip>();
             Needs = summary.Needs;
@@ -130,19 +131,21 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         {
             case RepositoryState.LocalOnly:
             {
-                text = branch + " · local only";
+                text = Tr.T("TREE.LOCAL_ONLY", ("branch", branch));
                 brush = LocalBrush;
                 break;
             }
             case RepositoryState.NotPublished:
             {
-                text = branch + " · not published";
+                text = Tr.T("TREE.NOT_PUBLISHED", ("branch", branch));
                 brush = LocalBrush;
                 break;
             }
             default:
             {
-                text = branch + " · " + summary.UpstreamRemote + (owner == null ? string.Empty : " · by " + owner);
+                text = branch + " · " + summary.UpstreamRemote + (owner == null ? string.Empty : Tr.T("TREE.BY",
+                                                                                                      ("owner",
+                                                                                                       owner)));
                 break;
             }
         }
@@ -156,7 +159,7 @@ public sealed class RepositoryNode : INotifyPropertyChanged
     // A repository folder holding listed ones, not in the list itself until it's opened
     public void ShowNotListed()
     {
-        Detail = "not in the list yet · open to add";
+        Detail = Tr.T("TREE.NOT_LIST_OPEN_ADD");
         DetailBrush = MutedBrush;
     }
 
@@ -170,7 +173,7 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         List<RepositorySummary> known = repositories
             .Select(path => summaries.GetValueOrDefault(RepositoryLayout.Normalize(path)))
             .OfType<RepositorySummary>().ToList();
-        Detail = repositories.Count + (repositories.Count == 1 ? " repository" : " repositories");
+        Detail = Tr.Count("TREE.REPOSITORIES", repositories.Count);
         DetailBrush = MutedBrush;
         Chips = StatusChip.ForGroup(known);
     }

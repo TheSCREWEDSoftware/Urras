@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -27,12 +28,12 @@ public partial class MainWindow
             .Select(path => _summaries.GetValueOrDefault(RepositoryLayout.Normalize(path)))
             .OfType<RepositorySummary>().ToList();
         NeedsBar.Children.Clear();
-        foreach ((RepositoryNeeds need, string what) in StatusChip.Kinds)
+        foreach ((RepositoryNeeds need, string key) in StatusChip.Kinds)
         {
             int count = summaries.Count(summary => summary.Needs.HasFlag(need));
             if (count == 0 && _needsFilter != need)
                 continue;
-            NeedsBar.Children.Add(NeedsButton(need, count, what));
+            NeedsBar.Children.Add(NeedsButton(need, count, key));
         }
 
         NeedsBar.IsVisible = NeedsBar.Children.Count > 0;
@@ -44,13 +45,12 @@ public partial class MainWindow
         }
     }
 
-    private Button NeedsButton(RepositoryNeeds need, int count, string what)
+    private Button NeedsButton(RepositoryNeeds need, int count, string key)
     {
         bool shown = _needsFilter == need;
         StatusChip chip = StatusChip.Of(need, StatusChip.Symbol(need) + " " + count + " " + StatusChip.Short(need),
-                                        count + (count == 1 ? " repository " : " repositories ") + what +
-                                        (shown ? ". Only these are shown; click to show all"
-                                               : ". Click to show only those"));
+                                        Tr.Count(key, count) + ". " +
+                                        Tr.T(shown ? "NEEDS.SHOWN_CLICK_FOR_ALL" : "NEEDS.CLICK_FOR_THESE"));
         Button button = new Button
         {
             Content = new TextBlock

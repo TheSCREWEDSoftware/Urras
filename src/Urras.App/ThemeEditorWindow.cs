@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -20,7 +21,8 @@ public sealed class ThemeEditorWindow : Window
     private readonly Urras.Core.Settings.Theme _theme;
     private readonly ThemeStore _store;
     private readonly Urras.Core.Settings.Theme? _original;
-    private readonly ComboBox _base = new ComboBox { ItemsSource = new[] { "Dark", "Light" }, Width = 140 };
+    private readonly ComboBox _base = new ComboBox { ItemsSource = new[] { Tr.T("THEME_EDITOR.DARK"),
+                                                                          Tr.T("THEME_EDITOR.LIGHT") }, Width = 140 };
     private readonly Dictionary<string, (TextBox Value, Border Swatch)> _rows =
         new Dictionary<string, (TextBox Value, Border Swatch)>();
     private readonly TextBlock _problem = new TextBlock { Foreground = Brushes.IndianRed, IsVisible = false,
@@ -32,7 +34,7 @@ public sealed class ThemeEditorWindow : Window
         _theme = theme;
         _store = store;
         _original = ThemeStore.Original(theme.Name);
-        Title = "Editing theme: " + theme.Name;
+        Title = Tr.T("THEME_EDITOR.EDITING_THEME", ("theme", theme.Name));
         Width = WINDOW_WIDTH;
         Height = WINDOW_HEIGHT;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -42,10 +44,10 @@ public sealed class ThemeEditorWindow : Window
         foreach (ThemeColour colour in ThemeColours.All)
             list.Children.Add(Row(colour));
 
-        Button reset = new Button { Content = "Restore defaults" };
+        Button reset = new Button { Content = Tr.T("THEME_EDITOR.RESTORE_DEFAULTS") };
         ToolTip.SetTip(reset, _original != null
-                                  ? "Every colour back to how " + theme.Name + " comes with Urras"
-                                  : "Every colour back to the Dark or Light default chosen below");
+                                  ? Tr.T("THEME_EDITOR.EVERY_COLOUR_BACK_HOW", ("theme", theme.Name))
+                                  : Tr.T("THEME_EDITOR.EVERY_COLOUR_BACK_DARK"));
         reset.Click += (_, _) =>
         {
             if (_original != null)
@@ -57,27 +59,28 @@ public sealed class ThemeEditorWindow : Window
 
         // Which theme this is and what Save does, so it's clear what is being changed
         StackPanel heading = new StackPanel { Spacing = 2, Margin = new Thickness(0, 0, 0, 12) };
-        heading.Children.Add(new TextBlock { Text = "Editing " + (about ?? theme.Name),
+        heading.Children.Add(new TextBlock { Text = Tr.T("THEME_EDITOR.EDITING", ("theme", (about ?? theme.Name))),
                                              FontSize = NAME_FONT_SIZE, FontWeight = FontWeight.SemiBold,
                                              TextWrapping = TextWrapping.Wrap });
         heading.Children.Add(new TextBlock
         {
-            Text = (_original != null ? "Saving keeps your version; Restore defaults brings back the original. "
-                                      : string.Empty) + "Saved as " + store.FileFor(theme.Name),
+            Text = (_original != null ? Tr.T("THEME_EDITOR.SAVING_KEEPS_YOURS") + " " : string.Empty) +
+                   Tr.T("THEME_EDITOR.SAVED_AS", ("file", store.FileFor(theme.Name))),
             Foreground = ThemeBrushes.MutedText,
             TextWrapping = TextWrapping.Wrap
         });
 
         DockPanel top = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
         StackPanel baseRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        baseRow.Children.Add(new TextBlock { Text = "Based on", VerticalAlignment = VerticalAlignment.Center });
+        baseRow.Children.Add(new TextBlock { Text = Tr.T("THEME_EDITOR.BASED"),
+                                            VerticalAlignment = VerticalAlignment.Center });
         baseRow.Children.Add(_base);
         DockPanel.SetDock(reset, Dock.Right);
         top.Children.Add(reset);
         top.Children.Add(baseRow);
 
-        Button save = new Button { Content = "Save", IsDefault = true, Classes = { "accent" } };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button save = new Button { Content = Tr.T("COMMON.SAVE"), IsDefault = true, Classes = { "accent" } };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         save.Click += (_, _) => Save();
         cancel.Click += (_, _) => Close(false);
         StackPanel buttons = new StackPanel
@@ -147,7 +150,7 @@ public sealed class ThemeEditorWindow : Window
                                    .Select(row => row.Key).ToList();
         if (broken.Count > 0)
         {
-            _problem.Text = "These aren't colours (use #RRGGBB or #AARRGGBB): " + string.Join(", ", broken);
+            _problem.Text = Tr.T("THEME_EDITOR.THESE_AREN_COLOURS_USE", ("broken", string.Join(", ", broken)));
             _problem.IsVisible = true;
             return;
         }
@@ -167,7 +170,7 @@ public sealed class ThemeEditorWindow : Window
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            _problem.Text = "Couldn't save the theme: " + exception.Message;
+            _problem.Text = Tr.T("THEME_EDITOR.COULDN_SAVE_THEME", ("exception", exception.Message));
             _problem.IsVisible = true;
         }
     }

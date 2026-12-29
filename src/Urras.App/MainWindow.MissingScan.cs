@@ -1,4 +1,5 @@
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -44,7 +45,7 @@ public partial class MainWindow
         List<string> missing = MissingRepositories();
         if (missing.Count == 0)
         {
-            SetStatus("Every repository in the list is where Urras expects it.", false);
+            SetStatus(Tr.T("MISSING.EVERY_REPOSITORY_LIST_WHERE"), false);
             return;
         }
 
@@ -74,7 +75,7 @@ public partial class MainWindow
         if (matches.Any(match => match.Candidates.Count > 0))
             await ScanForMissingAsync(matches);
         else
-            SetStatus("The start-up scan found none of the missing repositories.", false);
+            SetStatus(Tr.T("MISSING.START_UP_SCAN_FOUND"), false);
     }
 
     private async Task ApplyScanAsync(MissingScanResult result)
@@ -102,8 +103,8 @@ public partial class MainWindow
 
         BuildRepositoryTree();
         int done = result.Moves.Count + result.Removes.Count + result.Recreates.Count - failed.Count;
-        SetStatus(failed.Count > 0 ? "Couldn't re-create " + string.Join(", ", failed) + "."
-                                   : "Updated " + done + (done == 1 ? " repository." : " repositories."),
+        SetStatus(failed.Count > 0 ? Tr.T("MISSING.COULDN_RE_CREATE", ("failed", string.Join(", ", failed)))
+                                   : Tr.Count("MISSING.UPDATED", done),
                   failed.Count > 0);
         if (_repository?.Path is { } open)
             await OpenRepositoryAsync(result.Moves.TryGetValue(open, out string? moved) ? moved : open);
@@ -114,7 +115,7 @@ public partial class MainWindow
     {
         if (CloneAddressOf(missing) is { } address)
         {
-            string busy = "Cloning " + address + "…";
+            string busy = Tr.T("STATUS.CLONING", ("address", address));
             SetBusy(true, busy);
             GitResult cloned = await GitRepository.CloneAsync(address, missing, null, CloneStatus(busy));
             SetBusy(false, null);

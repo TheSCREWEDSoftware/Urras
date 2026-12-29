@@ -5,6 +5,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using Urras.Core.Localization;
 using Urras.Core.Markdown;
 
 namespace Urras.App;
@@ -38,7 +39,8 @@ public sealed class MarkdownDiffView : UserControl
                                             .Select(textBlock => textBlock.Inlines?.Text ?? textBlock.Text)
                                             .Where(part => !string.IsNullOrWhiteSpace(part)));
         text = string.Join(" ", text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        return text.Length > SNIPPET_LENGTH ? text[..SNIPPET_LENGTH] + "…" : text.Length > 0 ? text : "a picture";
+        return text.Length > SNIPPET_LENGTH ? text[..SNIPPET_LENGTH] + "…"
+               : text.Length > 0 ? text : Tr.T("PREVIEW.PICTURE");
     }
 
     // Space kept above the first change when the preview scrolls to it
@@ -53,12 +55,12 @@ public sealed class MarkdownDiffView : UserControl
     private readonly Grid _columns = new Grid { ColumnDefinitions = new ColumnDefinitions("*,12,*") };
     private readonly TextBlock _note = new TextBlock
     {
-        Text = "Text and structure only: no styles, scripts or layout.",
+        Text = Tr.T("PREVIEW.TEXT_STRUCTURE_ONLY_NO"),
         Foreground = MutedBrush,
         VerticalAlignment = VerticalAlignment.Center
     };
-    private readonly Button _browser = new Button { Content = "Open in browser", Classes = { "subtle" } };
-    private readonly Button _fullScreen = new Button { Content = "Full screen", Classes = { "subtle" } };
+    private readonly Button _browser = new Button { Content = Tr.T("PREVIEW.OPEN_BROWSER"), Classes = { "subtle" } };
+    private readonly Button _fullScreen = new Button { Content = Tr.T("PREVIEW.FULL_SCREEN"), Classes = { "subtle" } };
     private byte[]? _before;
     private byte[]? _after;
     private string _path = string.Empty;
@@ -80,8 +82,8 @@ public sealed class MarkdownDiffView : UserControl
     // A full-screen copy has no button to go full screen again
     public MarkdownDiffView(bool canGoFullScreen)
     {
-        ToolTip.SetTip(_browser, "Shows this version of the page in your browser, from a temporary copy");
-        ToolTip.SetTip(_fullScreen, "Shows the preview in a window of its own (Esc closes it)");
+        ToolTip.SetTip(_browser, Tr.T("PREVIEW.SHOWS_VERSION_PAGE_YOUR"));
+        ToolTip.SetTip(_fullScreen, Tr.T("PREVIEW.SHOWS_PREVIEW_WINDOW_OWN"));
         _browser.Click += (_, _) => OpenInBrowser();
         _fullScreen.Click += (_, _) => OpenFullScreen();
         _fullScreen.IsVisible = canGoFullScreen;
@@ -169,7 +171,8 @@ public sealed class MarkdownDiffView : UserControl
                 if (block.TranslatePoint(new Point(0, 0), _columns) is not { } top)
                     continue;
                 marks.Add(new PreviewMarks.Mark(top.Y / total, (top.Y + block.Bounds.Height) / total, added, top.Y,
-                                                (added ? "Added: " : "Removed: ") + Snippet(block)));
+                                                Tr.T(added ? "PREVIEW.ADDED" : "PREVIEW.REMOVED") +
+                                                Snippet(block)));
                 first = Math.Min(first, top.Y);
             }
 
@@ -203,7 +206,7 @@ public sealed class MarkdownDiffView : UserControl
         MarkdownDiffView view = new MarkdownDiffView(false);
         Window window = new Window
         {
-            Title = "Preview: " + Path.GetFileName(_path),
+            Title = Tr.T("PREVIEW.PREVIEW", ("path", Path.GetFileName(_path))),
             WindowState = WindowState.Maximized,
             Content = view
         };
@@ -269,7 +272,7 @@ public sealed class MarkdownDiffView : UserControl
         }
 
         if (blocks.Count == 0)
-            page.Children.Add(new TextBlock { Text = "(empty)", Foreground = MutedBrush });
+            page.Children.Add(new TextBlock { Text = Tr.T("PREVIEW.EMPTY"), Foreground = MutedBrush });
         return page;
     }
 
@@ -399,7 +402,8 @@ public sealed class MarkdownDiffView : UserControl
                 continue;
             }
 
-            Run run = new Run(span.Style.HasFlag(SpanStyle.Image) ? "[image: " + span.Text + "]" : span.Text);
+            Run run = new Run(span.Style.HasFlag(SpanStyle.Image) ? Tr.T("PREVIEW.IMAGE_ALT",
+                                                                         ("text", span.Text)) : span.Text);
             if (span.Style.HasFlag(SpanStyle.Bold))
                 run.FontWeight = FontWeight.Bold;
             if (span.Style.HasFlag(SpanStyle.Italic))
@@ -434,7 +438,7 @@ public sealed class MarkdownDiffView : UserControl
     {
         Border holder = new Border
         {
-            Child = new TextBlock { Text = "[image: " + span.Text + "]", Foreground = LinkBrush }
+            Child = new TextBlock { Text = Tr.T("PREVIEW.IMAGE_ALT", ("text", span.Text)), Foreground = LinkBrush }
         };
         ToolTip.SetTip(holder, span.Text + ": " + span.Url);
         int generation = _generation;

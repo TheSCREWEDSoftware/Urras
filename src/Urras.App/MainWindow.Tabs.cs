@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -218,7 +219,7 @@ public partial class MainWindow
         {
             Content = "×", Classes = { "tabClose" }, VerticalAlignment = VerticalAlignment.Center
         };
-        ToolTip.SetTip(close, "Close this tab (Ctrl+W)");
+        ToolTip.SetTip(close, Tr.T("TABS.CLOSE_TAB_CTRL_W"));
         close.Click += async (_, e) =>
         {
             e.Handled = true;

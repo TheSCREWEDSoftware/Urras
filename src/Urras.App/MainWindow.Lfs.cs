@@ -1,4 +1,5 @@
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -12,54 +13,57 @@ public partial class MainWindow
 
         if (!await GitRepository.IsLfsInstalledAsync())
         {
-            await Dialogs.ShowTextAsync(this, "Git LFS",
-                                        "Git LFS is not installed. Install it from https://git-lfs.com (Git for " +
-                                            "Windows usually includes it), then try again.");
+            await Dialogs.ShowTextAsync(this, Tr.T("LFS.GIT_LFS"),
+                                        Tr.T("LFS.NOT_INSTALLED"));
             return;
         }
 
         List<string> patterns = await _repository.GetLfsPatternsAsync();
         List<LfsFile> files = await _repository.GetLfsFilesAsync();
         string label = patterns.Count == 0
-            ? "No file types are stored with LFS yet. Track a pattern such as *.psd to start."
-            : "Tracked: " + string.Join(", ", patterns) + ". Files stored with LFS:";
+            ? Tr.T("LFS.NO_FILE_TYPES_STORED")
+            : Tr.T("LFS.TRACKED_FILES_STORED_LFS", ("patterns", string.Join(", ", patterns)));
         (LfsFile? file, string? action) = await Dialogs.ListActionsAsync(
-            this, "Git LFS", label, files, "Download files", "Track a pattern…", "Stop tracking…", "Lock",
-            "Locks…", "Set up LFS here");
+            this, Tr.T("LFS.GIT_LFS"), label, files, "ACTION.DOWNLOAD_FILES", "ACTION.TRACK_PATTERN",
+            "ACTION.STOP_TRACKING", "ACTION.LOCK",
+            "ACTION.LOCKS", "ACTION.SET_UP_LFS_HERE");
 
         switch (action)
         {
-            case "Download files":
-                await RunGitAsync("Downloading LFS files…", repository => repository.LfsPullAsync(),
-                                  "LFS files downloaded.");
+            case "ACTION.DOWNLOAD_FILES":
+                await RunGitAsync(Tr.T("LFS.DOWNLOADING_LFS_FILES"), repository => repository.LfsPullAsync(),
+                                  Tr.T("LFS.LFS_FILES_DOWNLOADED"));
                 break;
-            case "Track a pattern…":
+            case "ACTION.TRACK_PATTERN":
             {
-                string? pattern = await Dialogs.PromptAsync(this, "Track with LFS",
-                                                            "Files to store with LFS (for example *.psd or art/**):");
+                string? pattern = await Dialogs.PromptAsync(this, Tr.T("LFS.TRACK"),
+                                                            Tr.T("LFS.FILES_TO_STORE"));
                 if (pattern != null)
-                    await RunGitAsync("Tracking " + pattern + "…", repository => repository.LfsTrackAsync(pattern),
-                                      "Tracking " + pattern + "; commit .gitattributes to share it.");
+                    await RunGitAsync(Tr.T("LFS.TRACKING", ("pattern", pattern)),
+                                      repository => repository.LfsTrackAsync(pattern),
+                                      Tr.T("LFS.TRACKING_COMMIT_GITATTRIBUTES_SHARE", ("pattern", pattern)));
                 break;
             }
-            case "Stop tracking…" when patterns.Count > 0:
+            case "ACTION.STOP_TRACKING" when patterns.Count > 0:
             {
-                string? untrack = await Dialogs.ChooseAsync(this, "Stop tracking", "Pattern:", patterns);
+                string? untrack = await Dialogs.ChooseAsync(this, Tr.T("LFS.STOP_TRACKING"), "Pattern:", patterns);
                 if (untrack != null)
-                    await RunGitAsync("Untracking " + untrack + "…", repository => repository.LfsUntrackAsync(untrack),
-                                      "No longer tracking " + untrack + ".");
+                    await RunGitAsync(Tr.T("LFS.UNTRACKING", ("pattern", untrack)),
+                                      repository => repository.LfsUntrackAsync(untrack),
+                                      Tr.T("LFS.NO_LONGER_TRACKING", ("pattern", untrack)));
                 break;
             }
-            case "Lock" when file != null:
-                await RunGitAsync("Locking " + file.Path + "…", repository => repository.LfsLockAsync(file.Path),
-                                  "Locked " + file.Path + ".");
+            case "ACTION.LOCK" when file != null:
+                await RunGitAsync(Tr.T("LFS.LOCKING", ("file", file.Path)),
+                                  repository => repository.LfsLockAsync(file.Path),
+                                  Tr.T("LFS.LOCKED", ("file", file.Path)));
                 break;
-            case "Locks…":
+            case "ACTION.LOCKS":
                 await ManageLfsLocksAsync();
                 break;
-            case "Set up LFS here":
-                await RunGitAsync("Setting up LFS…", repository => repository.SetUpLfsAsync(),
-                                  "LFS is set up for this repository.");
+            case "ACTION.SET_UP_LFS_HERE":
+                await RunGitAsync(Tr.T("LFS.SETTING_UP_LFS"), repository => repository.SetUpLfsAsync(),
+                                  Tr.T("LFS.LFS_SET_UP_REPOSITORY"));
                 break;
             default:
                 break;
@@ -72,22 +76,22 @@ public partial class MainWindow
             return;
 
         (List<LfsLock> locks, string? error) = await _repository.GetLfsLocksAsync();
-        string label = error != null ? "Couldn't ask the server for locks: " + FirstLine(error)
-                       : locks.Count == 0 ? "No files are locked." : "Locked files:";
-        (LfsLock? fileLock, string? action) = await Dialogs.ListActionsAsync(this, "LFS locks", label, locks,
-                                                                             "Unlock", "Force unlock…");
+        string label = error != null ? Tr.T("LFS.COULDN_ASK_SERVER_LOCKS", ("error", FirstLine(error)))
+                       : locks.Count == 0 ? Tr.T("LFS.NO_FILES_LOCKED") : Tr.T("LFS.LOCKED_FILES");
+        (LfsLock? fileLock, string? action) = await Dialogs.ListActionsAsync(this, Tr.T("LFS.LOCKS"), label, locks,
+                                                                             "ACTION.UNLOCK", "ACTION.FORCE_UNLOCK");
         if (fileLock == null || action == null)
             return;
 
-        bool force = action == "Force unlock…";
-        if (force && !await Dialogs.ConfirmAsync(this, "Force unlock",
-                                                 "Remove " + fileLock.Owner + "'s lock on " + fileLock.Path +
-                                                     "? They may lose work if they are still editing it.",
-                                                 "Force unlock"))
+        bool force = action == "ACTION.FORCE_UNLOCK";
+        if (force && !await Dialogs.ConfirmAsync(this, Tr.T("LFS.FORCE_UNLOCK"),
+                                                 Tr.T("LFS.REMOVE_LOCK", ("owner", fileLock.Owner),
+                                                      ("file", fileLock.Path)),
+                                                 Tr.T("LFS.FORCE_UNLOCK")))
             return;
 
-        await RunGitAsync("Unlocking " + fileLock.Path + "…",
+        await RunGitAsync(Tr.T("LFS.UNLOCKING", ("file", fileLock.Path)),
                           repository => repository.LfsUnlockAsync(fileLock.Path, force),
-                          "Unlocked " + fileLock.Path + ".");
+                          Tr.T("LFS.UNLOCKED", ("file", fileLock.Path)));
     }
 }

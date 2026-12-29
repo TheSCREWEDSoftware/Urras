@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -53,7 +54,7 @@ public sealed class ImageDiffView : UserControl
     {
         _modeBox = new ComboBox
         {
-            ItemsSource = new[] { "Side by side", "Swipe", "Onion skin" },
+            ItemsSource = new[] { Tr.T("IMAGE.SIDE_SIDE"), Tr.T("IMAGE.SWIPE"), Tr.T("IMAGE.ONION_SKIN") },
             SelectedIndex = (int)_mode,
             Width = 140
         };
@@ -65,13 +66,14 @@ public sealed class ImageDiffView : UserControl
             Width = 240,
             Margin = new Thickness(12, 0, 0, 0)
         };
-        ToolTip.SetTip(_slider, "Drag to compare the old and new images");
+        ToolTip.SetTip(_slider, Tr.T("IMAGE.DRAG_COMPARE_OLD_NEW"));
         StackPanel tools = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 0, 0, 6) };
         tools.Children.Add(_modeBox);
         tools.Children.Add(_slider);
-        Button fullScreen = new Button { Content = "Full screen", Classes = { "subtle" }, IsVisible = canGoFullScreen,
+        Button fullScreen = new Button { Content = Tr.T("IMAGE.FULL_SCREEN"), Classes = { "subtle" },
+                                        IsVisible = canGoFullScreen,
                                          Margin = new Thickness(12, 0, 0, 0) };
-        ToolTip.SetTip(fullScreen, "Shows the images in a window of their own (Esc closes it)");
+        ToolTip.SetTip(fullScreen, Tr.T("IMAGE.SHOWS_IMAGES_WINDOW_THEIR"));
         fullScreen.Click += (_, _) => OpenFullScreen();
         tools.Children.Add(fullScreen);
 
@@ -80,8 +82,8 @@ public sealed class ImageDiffView : UserControl
             ColumnDefinitions = new ColumnDefinitions("*,*"),
             RowDefinitions = new RowDefinitions("Auto,*")
         };
-        AddColumn(_sideBySide, 0, "Old", OldBrush, _oldImage);
-        AddColumn(_sideBySide, 1, "New", NewBrush, _newImage);
+        AddColumn(_sideBySide, 0, Tr.T("IMAGE.OLD"), OldBrush, _oldImage);
+        AddColumn(_sideBySide, 1, Tr.T("IMAGE.NEW"), NewBrush, _newImage);
 
         _overlayNewHost = new Border { Child = _overlayNew };
         _overlay = new Panel { Margin = new Thickness(6) };
@@ -123,7 +125,8 @@ public sealed class ImageDiffView : UserControl
     private void OpenFullScreen()
     {
         ImageDiffView view = new ImageDiffView(false);
-        Window window = new Window { Title = "Images", WindowState = WindowState.Maximized, Content = view };
+        Window window = new Window { Title = Tr.T("IMAGE.IMAGES"), WindowState = WindowState.Maximized,
+                                    Content = view };
         window.KeyDown += (_, e) =>
         {
             if (e.Key == Avalonia.Input.Key.Escape)
@@ -185,21 +188,22 @@ public sealed class ImageDiffView : UserControl
     {
         if (bytes == null)
         {
-            info.Text = "No file";
+            info.Text = Tr.T("IMAGE.NO_FILE");
             return null;
         }
 
-        string size = (bytes.Length / BYTES_PER_KILOBYTE).ToString("0.0") + " KB";
+        string size = Tr.T("IMAGE.KB", ("size", (bytes.Length / BYTES_PER_KILOBYTE).ToString("0.0")));
         try
         {
             Bitmap bitmap = new Bitmap(new MemoryStream(bytes));
-            info.Text = $"{bitmap.PixelSize.Width} × {bitmap.PixelSize.Height} px · {size}";
+            info.Text = Tr.T("IMAGE.PX", ("width", bitmap.PixelSize.Width), ("height", bitmap.PixelSize.Height),
+                             ("size", size));
             return bitmap;
         }
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or IOException)
         {
             // Unsupported or broken files still show their size
-            info.Text = "Can't show this image · " + size;
+            info.Text = Tr.T("IMAGE.SHOW_IMAGE", ("size", size));
             return null;
         }
     }

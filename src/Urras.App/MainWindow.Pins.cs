@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -91,7 +92,7 @@ public partial class MainWindow
         Button button = new Button { Content = Literal(text), Padding = new Avalonia.Thickness(10, 3) };
         ToolTip.SetTip(button, path);
         ContextMenu menu = new ContextMenu();
-        AddMenuItem(menu, "Unpin", unpin);
+        AddMenuItem(menu, Tr.T("PINS.UNPIN"), unpin);
         button.ContextMenu = menu;
         return button;
     }
@@ -114,7 +115,7 @@ public partial class MainWindow
         }
 
         if (menu.Items.Count == 0)
-            AddMenuItem(menu, "No repositories in this folder", () => Task.CompletedTask);
+            AddMenuItem(menu, Tr.T("PINS.NO_REPOSITORIES_FOLDER"), () => Task.CompletedTask);
         menu.Open(button);
     }
 }

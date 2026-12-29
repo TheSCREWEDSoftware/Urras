@@ -288,43 +288,45 @@
       </StackPanel>
       <Button x:Name="UpdateButton" Grid.Column="3" Classes="accent" Padding="10,3" Margin="0,0,6,0"
               VerticalAlignment="Center" IsVisible="False" />
-      <Button x:Name="NotificationsButton" Grid.Column="4" Content="Notifications" Classes="subtle"
+      <Button x:Name="NotificationsButton" Grid.Column="4" Content="{local:Tr MAIN.NOTIFICATIONS}" Classes="subtle"
               Padding="10,4" VerticalAlignment="Center" IsVisible="False" />
       <StackPanel x:Name="CaptionButtons" Grid.Column="5" Orientation="Horizontal" Margin="8,0,0,0"
                   IsVisible="False">
-        <Button x:Name="MinimiseButton" Classes="caption" ToolTip.Tip="Minimise">
+        <Button x:Name="MinimiseButton" Classes="caption" ToolTip.Tip="{local:Tr MAIN.MINIMISE}">
           <Path Data="M0,5.5 H10" />
         </Button>
-        <Button x:Name="MaximiseButton" Classes="caption" ToolTip.Tip="Maximise">
+        <Button x:Name="MaximiseButton" Classes="caption" ToolTip.Tip="{local:Tr MAIN.MAXIMISE}">
           <Path x:Name="MaximiseGlyph" Data="M0.5,0.5 H9.5 V9.5 H0.5 Z" />
         </Button>
-        <Button x:Name="CloseButton" Classes="caption close" ToolTip.Tip="Close">
+        <Button x:Name="CloseButton" Classes="caption close" ToolTip.Tip="{local:Tr MAIN.CLOSE}">
           <Path Data="M0,0 L10,10 M10,0 L0,10" />
         </Button>
       </StackPanel>
       <Menu Grid.Column="1" VerticalAlignment="Center" Background="Transparent">
-        <MenuItem Header="_File">
-          <MenuItem x:Name="NewRepositoryItem" Header="New repository…" InputGesture="Ctrl+N" />
-          <MenuItem x:Name="AddLocalRepositoryItem" Header="Add local repository…" InputGesture="Ctrl+O" />
-          <MenuItem x:Name="CloneRepositoryItem" Header="Clone repository…" InputGesture="Ctrl+Shift+O" />
-          <MenuItem x:Name="FindMissingItem" Header="Find missing repositories…" />
+        <MenuItem Header="{local:Tr MENU.FILE}">
+          <MenuItem x:Name="NewRepositoryItem" Header="{local:Tr MENU.NEW_REPOSITORY}" InputGesture="Ctrl+N" />
+          <MenuItem x:Name="AddLocalRepositoryItem" Header="{local:Tr MENU.ADD_LOCAL_REPOSITORY}"
+                    InputGesture="Ctrl+O" />
+          <MenuItem x:Name="CloneRepositoryItem" Header="{local:Tr MENU.CLONE_REPOSITORY}"
+                    InputGesture="Ctrl+Shift+O" />
+          <MenuItem x:Name="FindMissingItem" Header="{local:Tr MENU.FIND_MISSING_REPOSITORIES}" />
           <Separator />
-          <MenuItem x:Name="OptionsItem" Header="Options…   Ctrl+," />
+          <MenuItem x:Name="OptionsItem" Header="{local:Tr MENU.OPTIONS_CTRL}" />
           <Separator />
-          <MenuItem x:Name="ExitItem" Header="Exit" InputGesture="Alt+F4" />
+          <MenuItem x:Name="ExitItem" Header="{local:Tr MENU.EXIT}" InputGesture="Alt+F4" />
         </MenuItem>
         <!-- Like Anarres: settings, accounts and the Git log live in the title bar, not the status bar -->
-        <MenuItem Header="_View">
-          <MenuItem x:Name="SettingsButton" Header="_Settings…" />
-          <MenuItem x:Name="AccountsButton" Header="_Accounts…" />
+        <MenuItem Header="{local:Tr MENU.VIEW}">
+          <MenuItem x:Name="SettingsButton" Header="{local:Tr MENU.SETTINGS}" />
+          <MenuItem x:Name="AccountsButton" Header="{local:Tr MENU.ACCOUNTS}" />
           <Separator />
-          <MenuItem x:Name="LogToggle" Header="_Git log" ToggleType="CheckBox" />
+          <MenuItem x:Name="LogToggle" Header="{local:Tr MENU.GIT_LOG}" ToggleType="CheckBox" />
         </MenuItem>
-        <MenuItem Header="_Help">
-          <MenuItem x:Name="ShortcutsItem" Header="_Keyboard shortcuts" InputGesture="F1" />
-          <MenuItem x:Name="UpdatesItem" Header="Check for _updates…" />
+        <MenuItem Header="{local:Tr MENU.HELP}">
+          <MenuItem x:Name="ShortcutsItem" Header="{local:Tr MENU.KEYBOARD_SHORTCUTS}" InputGesture="F1" />
+          <MenuItem x:Name="UpdatesItem" Header="{local:Tr MENU.CHECK_UPDATES}" />
           <Separator />
-          <MenuItem x:Name="AboutButton" Header="_About Urras" />
+          <MenuItem x:Name="AboutButton" Header="{local:Tr MENU.ABOUT_URRAS}" />
         </MenuItem>
       </Menu>
     </Grid>
@@ -342,10 +344,10 @@
       <!-- The right-hand buttons always get their full width; the left side is cut off rather than run under them -->
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0">
-          <Button x:Name="ViewOnlineButton" Content="View online" IsVisible="False" Classes="subtle" />
+          <Button x:Name="ViewOnlineButton" Content="{local:Tr MAIN.VIEW_ONLINE}" IsVisible="False" Classes="subtle" />
           <!-- Like GitHub Desktop: one button for what's needed now, the rest in the menu beside it -->
           <StackPanel Orientation="Horizontal">
-            <Button x:Name="SyncButton" AutomationProperties.Name="Fetch, pull or push"
+            <Button x:Name="SyncButton" AutomationProperties.Name="{local:Tr MAIN.FETCH_PULL_PUSH}"
                     MinWidth="220" MaxWidth="300" HorizontalContentAlignment="Stretch"
                     CornerRadius="8,0,0,8">
               <DockPanel>
@@ -362,44 +364,45 @@
                       VerticalAlignment="Center" Stroke="{Binding $parent[Button].Foreground}"
                       StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" />
                 <StackPanel>
-                  <TextBlock x:Name="SyncTitle" Text="Fetch origin" FontWeight="SemiBold"
+                  <TextBlock x:Name="SyncTitle" Text="{local:Tr MAIN.FETCH_ORIGIN}" FontWeight="SemiBold"
                              TextTrimming="CharacterEllipsis" />
-                  <TextBlock x:Name="SyncDetail" Text="Never fetched" FontSize="11" Opacity="0.7"
+                  <TextBlock x:Name="SyncDetail" Text="{local:Tr MAIN.NEVER_FETCHED}" FontSize="11" Opacity="0.7"
                              TextTrimming="CharacterEllipsis" />
                 </StackPanel>
               </DockPanel>
             </Button>
-            <Button x:Name="SyncMenuButton" AutomationProperties.Name="More fetch, pull and push actions"
+            <Button x:Name="SyncMenuButton" AutomationProperties.Name="{local:Tr MAIN.MORE_FETCH_PULL_PUSH}"
                     Content="▾" VerticalAlignment="Stretch" VerticalContentAlignment="Center"
-                    CornerRadius="0,8,8,0" Margin="1,0,0,0" ToolTip.Tip="Fetch, pull or push" />
+                    CornerRadius="0,8,8,0" Margin="1,0,0,0" ToolTip.Tip="{local:Tr MAIN.FETCH_PULL_PUSH}" />
           </StackPanel>
-          <Button x:Name="RefreshButton" Content="Refresh" ToolTip.Tip="Refresh (F5)" Classes="subtle" />
+          <Button x:Name="RefreshButton" Content="{local:Tr MAIN.REFRESH}" ToolTip.Tip="{local:Tr MAIN.REFRESH_F5}"
+                  Classes="subtle" />
         </StackPanel>
         <DockPanel Grid.Column="0" ClipToBounds="True">
         <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
           <!-- Fixed width, matching the repository panel, so the branch box doesn't move with the name -->
-          <TextBlock x:Name="RepositoryTitle" Text="No repository" FontSize="16" FontWeight="SemiBold"
+          <TextBlock x:Name="RepositoryTitle" Text="{local:Tr MAIN.NO_REPOSITORY}" FontSize="16" FontWeight="SemiBold"
                      VerticalAlignment="Center" Width="286" TextTrimming="CharacterEllipsis" />
-          <Button x:Name="WorktreeButton" AutomationProperties.Name="Current worktree"
+          <Button x:Name="WorktreeButton" AutomationProperties.Name="{local:Tr MAIN.CURRENT_WORKTREE}"
                     MinWidth="170" MaxWidth="260" HorizontalContentAlignment="Stretch"
                   CornerRadius="8"
-                  IsVisible="False" ToolTip.Tip="Switch to another worktree of this repository, or make one">
+                  IsVisible="False" ToolTip.Tip="{local:Tr MAIN.SWITCH_ANOTHER_WORKTREE_REPOSITORY}">
             <DockPanel>
               <TextBlock DockPanel.Dock="Right" Text="▾" VerticalAlignment="Center" Margin="8,0,0,0" />
               <StackPanel>
-                <TextBlock Text="Current worktree" FontSize="11" Opacity="0.7" />
+                <TextBlock Text="{local:Tr MAIN.CURRENT_WORKTREE}" FontSize="11" Opacity="0.7" />
                 <TextBlock x:Name="WorktreeButtonText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
               </StackPanel>
             </DockPanel>
           </Button>
-          <Button x:Name="BranchButton" AutomationProperties.Name="Current branch"
+          <Button x:Name="BranchButton" AutomationProperties.Name="{local:Tr MAIN.CURRENT_BRANCH}"
                     MinWidth="240" MaxWidth="320" HorizontalContentAlignment="Stretch"
                   CornerRadius="8"
-                  ToolTip.Tip="Switch branch, see pull requests, or merge (Ctrl+B)">
+                  ToolTip.Tip="{local:Tr MAIN.SWITCH_BRANCH_SEE_PULL}">
             <DockPanel>
               <TextBlock DockPanel.Dock="Right" Text="▾" VerticalAlignment="Center" Margin="8,0,0,0" />
               <StackPanel>
-                <TextBlock x:Name="BranchCaption" Text="Current branch" FontSize="11" Opacity="0.7"
+                <TextBlock x:Name="BranchCaption" Text="{local:Tr MAIN.CURRENT_BRANCH}" FontSize="11" Opacity="0.7"
                            TextTrimming="CharacterEllipsis" />
                 <DockPanel>
                   <!-- Numbers in the same badge as the push button's; "up to date" and the like as plain words -->
@@ -410,20 +413,20 @@
                   </Border>
                   <TextBlock x:Name="BranchCounts" DockPanel.Dock="Right" FontSize="12" Opacity="0.8"
                              VerticalAlignment="Center" Margin="8,0,0,0" />
-                  <TextBlock x:Name="BranchButtonText" Text="No branch" FontWeight="SemiBold"
+                  <TextBlock x:Name="BranchButtonText" Text="{local:Tr MAIN.NO_BRANCH}" FontWeight="SemiBold"
                              TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </StackPanel>
             </DockPanel>
           </Button>
-          <Button x:Name="BranchMenuButton" Content="Branch ▾" Classes="subtle"
-                  ToolTip.Tip="New or delete branch, merge, rebase, tags, repository settings" />
-          <Button x:Name="StashMenuButton" Content="Stash ▾" Classes="subtle"
-                  ToolTip.Tip="Stash changes, or manage stashes" />
+          <Button x:Name="BranchMenuButton" Content="{local:Tr MAIN.BRANCH}" Classes="subtle"
+                  ToolTip.Tip="{local:Tr MAIN.NEW_DELETE_BRANCH_MERGE}" />
+          <Button x:Name="StashMenuButton" Content="{local:Tr MAIN.STASH}" Classes="subtle"
+                  ToolTip.Tip="{local:Tr MAIN.STASH_CHANGES_MANAGE_STASHES}" />
         </StackPanel>
         <!-- Pinned repositories and folders, one click away; the wheel scrolls them and » lists those cut off -->
         <Button x:Name="PinnedMoreButton" DockPanel.Dock="Right" Content="»" Classes="subtle" IsVisible="False"
-                Margin="0,0,12,0" ToolTip.Tip="Every pinned repository and folder" />
+                Margin="0,0,12,0" ToolTip.Tip="{local:Tr MAIN.EVERY_PINNED_REPOSITORY_FOLDER}" />
         <ScrollViewer x:Name="PinnedScroll" HorizontalScrollBarVisibility="Hidden"
                       VerticalScrollBarVisibility="Disabled" Margin="12,0,4,0">
           <StackPanel x:Name="PinnedBar" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" />
@@ -437,7 +440,8 @@
       <DockPanel>
         <TextBlock x:Name="AutoFetchText" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12"
                    Foreground="{DynamicResource Urras.MutedText}" Margin="0,0,12,0" />
-        <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Ready"
+        <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                   Text="{local:Tr MAIN.READY}"
                    FontSize="12" />
       </DockPanel>
     </Border>
@@ -453,29 +457,27 @@
       <DockPanel Grid.Column="0" Margin="12,0,6,0">
         <DockPanel DockPanel.Dock="Top">
           <ComboBox x:Name="GroupingBox" DockPanel.Dock="Right" Width="120"
-                    ToolTip.Tip="How the list is grouped: by repository name (forks and clones inside), by folder,
-by owner (like GitHub Desktop), or by hand">
+                    ToolTip.Tip="{local:Tr MAIN.HOW_LIST_GROUPED_REPOSITORY}">
             <ComboBoxItem>By name</ComboBoxItem>
             <ComboBoxItem>By folder</ComboBoxItem>
             <ComboBoxItem>By owner</ComboBoxItem>
             <ComboBoxItem>Manual</ComboBoxItem>
           </ComboBox>
-          <TextBlock Classes="header" Text="Repositories" />
+          <TextBlock Classes="header" Text="{local:Tr MAIN.REPOSITORIES}" />
         </DockPanel>
         <TextBox x:Name="RepositorySearchBox" DockPanel.Dock="Top" Margin="0,6,0,4" Classes="clearButton"
-                 Watermark="Search repositories (Ctrl+F)"
-                 ToolTip.Tip="Shows the repositories whose name, folder or group contains every word typed.
-Esc clears it" />
+                 Watermark="{local:Tr MAIN.SEARCH_REPOSITORIES_CTRL_F}"
+                 ToolTip.Tip="{local:Tr MAIN.SHOWS_REPOSITORIES_WHOSE_NAME}" />
         <!-- Everything waiting across all repositories; a badge shows only those, and clicking it again shows all -->
         <WrapPanel x:Name="NeedsBar" DockPanel.Dock="Top" Margin="0,0,0,4" />
         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-          <Button x:Name="AddRepositoryButton" Content="Add…" Margin="0,0,6,6" />
-          <Button x:Name="CloneButton" Content="Clone…" Margin="0,0,6,6" />
-          <Button x:Name="ImportButton" Content="Import ▾" Margin="0,0,6,6"
-                  ToolTip.Tip="Add many repositories: from a folder, from GitHub Desktop, or cloned from GitHub" />
-          <Button x:Name="NewGroupButton" Content="New group…" Margin="0,0,6,6" />
-          <Button x:Name="RemoveRepositoryButton" Content="Remove" Margin="0,0,6,6"
-                  ToolTip.Tip="Remove the selected repository from the list, or the selected group" />
+          <Button x:Name="AddRepositoryButton" Content="{local:Tr MAIN.ADD}" Margin="0,0,6,6" />
+          <Button x:Name="CloneButton" Content="{local:Tr MAIN.CLONE}" Margin="0,0,6,6" />
+          <Button x:Name="ImportButton" Content="{local:Tr MAIN.IMPORT}" Margin="0,0,6,6"
+                  ToolTip.Tip="{local:Tr MAIN.ADD_MANY_REPOSITORIES_FOLDER}" />
+          <Button x:Name="NewGroupButton" Content="{local:Tr MAIN.NEW_GROUP}" Margin="0,0,6,6" />
+          <Button x:Name="RemoveRepositoryButton" Content="{local:Tr MAIN.REMOVE}" Margin="0,0,6,6"
+                  ToolTip.Tip="{local:Tr MAIN.REMOVE_SELECTED_REPOSITORY_LIST}" />
         </WrapPanel>
         <Panel>
           <!-- Room on the right for the scroll bar, so it never covers a row -->
@@ -549,7 +551,7 @@ Esc clears it" />
             </TreeView.ItemTemplate>
           </TreeView>
           <TextBlock x:Name="RepositoryHint" Classes="hint"
-                     Text="Add a repository with Add… or Clone… to get started" />
+                     Text="{local:Tr MAIN.ADD_REPOSITORY_ADD_CLONE}" />
         </Panel>
       </DockPanel>
 
@@ -563,13 +565,14 @@ Esc clears it" />
               Background="{DynamicResource Urras.AccentFaint}" BorderBrush="{DynamicResource Urras.Accent}"
               BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="6,6,10,0">
         <DockPanel>
-          <Button x:Name="BisectStopButton" DockPanel.Dock="Right" Content="Stop bisect" Margin="6,0,0,0" />
-          <Button x:Name="BisectSkipButton" DockPanel.Dock="Right" Content="Skip" Margin="6,0,0,0"
-                  ToolTip.Tip="Can't test this commit (for example it doesn't build); try another" />
-          <Button x:Name="BisectBadButton" DockPanel.Dock="Right" Content="Bad" Margin="6,0,0,0"
-                  ToolTip.Tip="The problem is here" />
-          <Button x:Name="BisectGoodButton" DockPanel.Dock="Right" Content="Good"
-                  ToolTip.Tip="The problem is not here yet" />
+          <Button x:Name="BisectStopButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.STOP_BISECT}"
+                  Margin="6,0,0,0" />
+          <Button x:Name="BisectSkipButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.SKIP}" Margin="6,0,0,0"
+                  ToolTip.Tip="{local:Tr MAIN.TEST_COMMIT_EXAMPLE_DOESN}" />
+          <Button x:Name="BisectBadButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.BAD}" Margin="6,0,0,0"
+                  ToolTip.Tip="{local:Tr MAIN.PROBLEM_HERE}" />
+          <Button x:Name="BisectGoodButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.GOOD}"
+                  ToolTip.Tip="{local:Tr MAIN.PROBLEM_NOT_HERE}" />
           <TextBlock x:Name="BisectText" VerticalAlignment="Center" TextWrapping="Wrap" />
         </DockPanel>
       </Border>
@@ -579,27 +582,29 @@ Esc clears it" />
           <TextBlock x:Name="MissingTitle" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
           <TextBlock x:Name="MissingText" TextWrapping="Wrap" Opacity="0.8" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Name="LocateButton" Content="Locate…" Classes="accent"
-                    ToolTip.Tip="Point Urras at where the repository is now" />
-            <Button x:Name="CloneAgainButton" Content="Clone again"
-                    ToolTip.Tip="Clone it again into the same folder" />
-            <Button x:Name="ScanMissingButton" Content="Scan drives…"
-                    ToolTip.Tip="Look through your drives for this and any other missing repository" />
-            <Button x:Name="RemoveMissingButton" Content="Remove" ToolTip.Tip="Take it off the list" />
+            <Button x:Name="LocateButton" Content="{local:Tr MAIN.LOCATE}" Classes="accent"
+                    ToolTip.Tip="{local:Tr MAIN.POINT_URRAS_WHERE_REPOSITORY}" />
+            <Button x:Name="CloneAgainButton" Content="{local:Tr MAIN.CLONE_AGAIN}"
+                    ToolTip.Tip="{local:Tr MAIN.CLONE_AGAIN_SAME_FOLDER}" />
+            <Button x:Name="ScanMissingButton" Content="{local:Tr MAIN.SCAN_DRIVES}"
+                    ToolTip.Tip="{local:Tr MAIN.LOOK_THROUGH_YOUR_DRIVES}" />
+            <Button x:Name="RemoveMissingButton" Content="{local:Tr MAIN.REMOVE}"
+                    ToolTip.Tip="{local:Tr MAIN.TAKE_OFF_LIST}" />
           </StackPanel>
         </StackPanel>
       </Border>
       <TabControl x:Name="MainTabs" Margin="12,2,12,10">
 
-        <TabItem Header="Changes">
+        <TabItem Header="{local:Tr MAIN.CHANGES}">
           <DockPanel>
             <!-- Shown while a merge, rebase, cherry-pick or revert waits for conflicts to be resolved -->
             <Border x:Name="OperationBanner" DockPanel.Dock="Top" IsVisible="False"
                     Background="{DynamicResource Urras.WarningFaint}" BorderBrush="{DynamicResource Urras.Warning}"
                     BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,6,0,0">
               <DockPanel>
-                <Button x:Name="AbortButton" DockPanel.Dock="Right" Content="Abort…" Margin="6,0,0,0" />
-                <Button x:Name="ContinueButton" DockPanel.Dock="Right" Content="Continue" Classes="accent" />
+                <Button x:Name="AbortButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.ABORT}" Margin="6,0,0,0" />
+                <Button x:Name="ContinueButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.CONTINUE}"
+                        Classes="accent" />
                 <TextBlock x:Name="OperationText" VerticalAlignment="Center" TextWrapping="Wrap" />
               </DockPanel>
             </Border>
@@ -607,13 +612,15 @@ Esc clears it" />
 
               <Grid Grid.Column="0" RowDefinitions="Auto,Auto,*,Auto,*,Auto" Margin="0,0,6,0">
                 <DockPanel Grid.Row="0" Margin="0,6,0,0">
-                  <CheckBox x:Name="HideUntrackedBox" DockPanel.Dock="Right" Content="Hide untracked" Margin="8,0,0,0"
-                            ToolTip.Tip="Hide untracked files; Stage all then stages tracked files only" />
-                  <TextBox x:Name="FileFilterBox" Watermark="Filter files" Classes="clearButton" />
+                  <CheckBox x:Name="HideUntrackedBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.HIDE_UNTRACKED}"
+                            Margin="8,0,0,0"
+                            ToolTip.Tip="{local:Tr MAIN.HIDE_UNTRACKED_FILES_STAGE}" />
+                  <TextBox x:Name="FileFilterBox" Watermark="{local:Tr MAIN.FILTER_FILES}" Classes="clearButton" />
                 </DockPanel>
                 <DockPanel Grid.Row="1">
-                  <Button x:Name="StageAllButton" DockPanel.Dock="Right" Content="Stage all" Padding="8,2" />
-                  <TextBlock x:Name="UnstagedHeader" Classes="header" Text="Changes" />
+                  <Button x:Name="StageAllButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.STAGE_ALL}"
+                          Padding="8,2" />
+                  <TextBlock x:Name="UnstagedHeader" Classes="header" Text="{local:Tr MAIN.CHANGES}" />
                 </DockPanel>
                 <Panel Grid.Row="2">
                   <ListBox x:Name="UnstagedList" Classes="files" SelectionMode="Multiple">
@@ -631,12 +638,13 @@ Esc clears it" />
                       </DataTemplate>
                     </ListBox.ItemTemplate>
                   </ListBox>
-                  <TextBlock x:Name="UnstagedHint" Classes="hint" Text="No changes" />
+                  <TextBlock x:Name="UnstagedHint" Classes="hint" Text="{local:Tr MAIN.NO_CHANGES}" />
                 </Panel>
 
                 <DockPanel Grid.Row="3" Margin="0,6,0,0">
-                  <Button x:Name="UnstageAllButton" DockPanel.Dock="Right" Content="Unstage all" Padding="8,2" />
-                  <TextBlock x:Name="StagedHeader" Classes="header" Text="Staged" />
+                  <Button x:Name="UnstageAllButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.UNSTAGE_ALL}"
+                          Padding="8,2" />
+                  <TextBlock x:Name="StagedHeader" Classes="header" Text="{local:Tr MAIN.STAGED}" />
                 </DockPanel>
                 <Panel Grid.Row="4">
                   <ListBox x:Name="StagedList" Classes="files" SelectionMode="Multiple">
@@ -655,54 +663,63 @@ Esc clears it" />
                     </ListBox.ItemTemplate>
                   </ListBox>
                   <TextBlock x:Name="StagedHint" Classes="hint"
-                             Text="Nothing staged. Double-click a change to stage it." />
+                             Text="{local:Tr MAIN.NOTHING_STAGED_DOUBLE_CLICK}" />
                 </Panel>
 
                 <StackPanel Grid.Row="5" Spacing="6" Margin="0,8,0,4">
                   <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button x:Name="StageSelectedButton" Content="Stage"
-                            ToolTip.Tip="Stage selected (or double-click)" />
-                    <Button x:Name="UnstageSelectedButton" Content="Unstage" ToolTip.Tip="Unstage selected" />
-                    <Button x:Name="DiscardButton" Content="Discard…" ToolTip.Tip="Discard selected changes" />
+                    <Button x:Name="StageSelectedButton" Content="{local:Tr MAIN.STAGE}"
+                            ToolTip.Tip="{local:Tr MAIN.STAGE_SELECTED_DOUBLE_CLICK}" />
+                    <Button x:Name="UnstageSelectedButton" Content="{local:Tr MAIN.UNSTAGE}"
+                            ToolTip.Tip="{local:Tr MAIN.UNSTAGE_SELECTED}" />
+                    <Button x:Name="DiscardButton" Content="{local:Tr MAIN.DISCARD}"
+                            ToolTip.Tip="{local:Tr MAIN.DISCARD_SELECTED_CHANGES}" />
                   </StackPanel>
                   <DockPanel>
                     <TextBlock x:Name="SubjectCounter" DockPanel.Dock="Right" VerticalAlignment="Center" Width="40"
                                TextAlignment="Right" Opacity="0.7"
-                               ToolTip.Tip="Keep the summary under 50 characters, 72 at most" />
-                    <Button x:Name="WriteMessageButton" DockPanel.Dock="Right" Content="Write" Margin="6,0,0,0"
-                            IsVisible="False" ToolTip.Tip="Write the message from the staged changes with AI" />
-                    <Button x:Name="RecentButton" DockPanel.Dock="Right" Content="Recent" Margin="6,0,0,0"
-                            ToolTip.Tip="Reuse a recent commit message" />
-                    <Button x:Name="TemplateButton" DockPanel.Dock="Right" Content="Template" Margin="6,0,0,0"
-                            IsVisible="False" ToolTip.Tip="Show this repository's commit message template" />
-                    <TextBox x:Name="SummaryBox" Watermark="Summary (required)" />
+                               ToolTip.Tip="{local:Tr MAIN.KEEP_SUMMARY_UNDER_50}" />
+                    <Button x:Name="WriteMessageButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.WRITE}"
+                            Margin="6,0,0,0"
+                            IsVisible="False" ToolTip.Tip="{local:Tr MAIN.WRITE_MESSAGE_STAGED_CHANGES}" />
+                    <Button x:Name="RecentButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.RECENT}"
+                            Margin="6,0,0,0"
+                            ToolTip.Tip="{local:Tr MAIN.REUSE_RECENT_COMMIT_MESSAGE}" />
+                    <Button x:Name="TemplateButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.TEMPLATE}"
+                            Margin="6,0,0,0"
+                            IsVisible="False" ToolTip.Tip="{local:Tr MAIN.SHOW_REPOSITORY_COMMIT_MESSAGE}" />
+                    <TextBox x:Name="SummaryBox" Watermark="{local:Tr MAIN.SUMMARY_REQUIRED}" />
                   </DockPanel>
-                  <TextBox x:Name="DescriptionBox" Watermark="Description" AcceptsReturn="True" TextWrapping="Wrap"
+                  <TextBox x:Name="DescriptionBox" Watermark="{local:Tr MAIN.DESCRIPTION}" AcceptsReturn="True"
+                           TextWrapping="Wrap"
                            Height="90" />
                   <!-- Co-authors: credited with Co-authored-by lines, shown on GitHub and GitLab -->
-                  <ToggleButton x:Name="CoAuthorsToggle" Content="Co-authors" Padding="8,2"
-                                ToolTip.Tip="Credit other people on this commit" />
+                  <ToggleButton x:Name="CoAuthorsToggle" Content="{local:Tr MAIN.CO_AUTHORS}" Padding="8,2"
+                                ToolTip.Tip="{local:Tr MAIN.CREDIT_OTHER_PEOPLE_COMMIT}" />
                   <Border x:Name="CoAuthorsPanel" IsVisible="False" BorderBrush="{DynamicResource Urras.Divider}"
                           BorderThickness="1" CornerRadius="4" Padding="6,4">
                     <DockPanel>
-                      <TextBlock DockPanel.Dock="Left" Text="Co-authors" Opacity="0.7" VerticalAlignment="Center"
+                      <TextBlock DockPanel.Dock="Left" Text="{local:Tr MAIN.CO_AUTHORS}" Opacity="0.7"
+                                 VerticalAlignment="Center"
                                  Margin="0,0,8,0" />
                       <WrapPanel x:Name="CoAuthorChips" DockPanel.Dock="Left" VerticalAlignment="Center" />
                       <AutoCompleteBox x:Name="CoAuthorBox" FilterMode="Contains" MinimumPrefixLength="1"
-                                       Watermark="Name &lt;email&gt; or pick someone, then Enter" />
+                                       Watermark="{local:Tr MAIN.NAME_EMAIL_PICK_SOMEONE}" />
                     </DockPanel>
                   </Border>
                   <DockPanel>
-                    <Button x:Name="CommitButton" DockPanel.Dock="Right" Content="Commit" Classes="accent"
-                            ToolTip.Tip="Commit (Ctrl+Enter)" />
-                    <CheckBox x:Name="AmendBox" Content="Amend last commit" />
+                    <Button x:Name="CommitButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.COMMIT}"
+                            Classes="accent"
+                            ToolTip.Tip="{local:Tr MAIN.COMMIT_CTRL_ENTER}" />
+                    <CheckBox x:Name="AmendBox" Content="{local:Tr MAIN.AMEND_LAST_COMMIT}" />
                   </DockPanel>
                   <!-- Right after a commit, as in GitHub Desktop: what was committed, and a way to take it back -->
                   <Border x:Name="UndoCommitBar" IsVisible="False" Margin="0,8,0,0" Padding="10,6" CornerRadius="6"
                           Background="{DynamicResource Urras.Raised}">
                     <DockPanel>
-                      <Button x:Name="UndoCommitButton" DockPanel.Dock="Right" Content="Undo" Margin="8,0,0,0"
-                              ToolTip.Tip="Take the commit back: its changes stay staged and its message returns" />
+                      <Button x:Name="UndoCommitButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.UNDO}"
+                              Margin="8,0,0,0"
+                              ToolTip.Tip="{local:Tr MAIN.TAKE_COMMIT_BACK_CHANGES}" />
                       <TextBlock x:Name="UndoCommitText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                  Opacity="0.8" />
                     </DockPanel>
@@ -714,20 +731,22 @@ Esc clears it" />
 
               <DockPanel Grid.Column="2" Margin="6,6,0,4">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                  <ComboBox x:Name="DiffModeBox" DockPanel.Dock="Right" Width="170" ToolTip.Tip="Diff view">
+                  <ComboBox x:Name="DiffModeBox" DockPanel.Dock="Right" Width="170"
+                            ToolTip.Tip="{local:Tr MAIN.DIFF_VIEW}">
                     <ComboBoxItem>Unified</ComboBoxItem>
                     <ComboBoxItem>Split</ComboBoxItem>
                     <ComboBoxItem>Raw (git output)</ComboBoxItem>
                   </ComboBox>
-                  <CheckBox x:Name="WrapBox" DockPanel.Dock="Right" Content="Wrap" Margin="8,0"
-                            ToolTip.Tip="Wrap long lines instead of scrolling sideways" />
-                  <CheckBox x:Name="PreviewBox" DockPanel.Dock="Right" Content="Preview" Margin="8,0,0,0"
+                  <CheckBox x:Name="WrapBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.WRAP}" Margin="8,0"
+                            ToolTip.Tip="{local:Tr MAIN.WRAP_LONG_LINES_INSTEAD}" />
+                  <CheckBox x:Name="PreviewBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.PREVIEW}"
+                            Margin="8,0,0,0"
                             IsVisible="False"
-                            ToolTip.Tip="Show the file rendered, old and new side by side" />
-                  <CheckBox x:Name="WhitespaceBox" DockPanel.Dock="Right" Content="Whitespace"
-                            ToolTip.Tip="Show spaces, tabs, trailing whitespace and CRLF or LF line endings" />
+                            ToolTip.Tip="{local:Tr MAIN.SHOW_FILE_RENDERED_OLD}" />
+                  <CheckBox x:Name="WhitespaceBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.WHITESPACE}"
+                            ToolTip.Tip="{local:Tr MAIN.SHOW_SPACES_TABS_TRAILING}" />
                   <ComboBox x:Name="FileModeBox" DockPanel.Dock="Right" Width="130" Margin="0,0,8,0"
-                            ToolTip.Tip="Per file: one file at a time. Combined: every file in the list at once">
+                            ToolTip.Tip="{local:Tr MAIN.PER_FILE_ONE_FILE}">
                     <ComboBoxItem>Per file</ComboBoxItem>
                     <ComboBoxItem>Combined</ComboBoxItem>
                   </ComboBox>
@@ -742,7 +761,7 @@ Esc clears it" />
                   <ListBox x:Name="DiffList" Classes="diff" SelectionMode="Multiple" Margin="0,0,12,0" />
                   <local:ImageDiffView x:Name="ImageView" IsVisible="False" />
                   <local:MarkdownDiffView x:Name="MarkdownView" IsVisible="False" />
-                  <TextBlock x:Name="DiffHint" Classes="hint" Text="Select a file to see its changes" />
+                  <TextBlock x:Name="DiffHint" Classes="hint" Text="{local:Tr MAIN.SELECT_FILE_SEE_CHANGES}" />
                   <!-- Nothing to commit: what to do next, as GitHub Desktop suggests -->
                   <ScrollViewer x:Name="NoChangesPanel" IsVisible="False" Margin="0,0,12,0">
                     <StackPanel x:Name="NoChangesCards" MaxWidth="720" Spacing="10" Margin="0,24,0,12" />
@@ -753,7 +772,7 @@ Esc clears it" />
           </DockPanel>
         </TabItem>
 
-        <TabItem Header="History">
+        <TabItem Header="{local:Tr MAIN.HISTORY}">
           <Grid RowDefinitions="Auto,Auto,*,4,2*">
             <!-- Search: Enter to search, Clear to show the whole history again -->
             <DockPanel Grid.Row="0" Margin="0,6,0,0">
@@ -763,12 +782,14 @@ Esc clears it" />
                 <ComboBoxItem>File or folder</ComboBoxItem>
                 <ComboBoxItem>Content</ComboBoxItem>
               </ComboBox>
-              <CheckBox x:Name="AllBranchesBox" DockPanel.Dock="Right" Content="All branches" Margin="8,0,0,0"
-                        ToolTip.Tip="Every branch, remote branch and tag, not only the current branch" />
-              <Button x:Name="ClearSearchButton" DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" />
+              <CheckBox x:Name="AllBranchesBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.ALL_BRANCHES}"
+                        Margin="8,0,0,0"
+                        ToolTip.Tip="{local:Tr MAIN.EVERY_BRANCH_REMOTE_BRANCH}" />
+              <Button x:Name="ClearSearchButton" DockPanel.Dock="Right" Content="{local:Tr MAIN.CLEAR}"
+                      Margin="6,0,0,0" />
               <TextBlock x:Name="HistoryFilterText" DockPanel.Dock="Right" VerticalAlignment="Center" Opacity="0.7"
                          Margin="8,0,0,0" MaxWidth="420" TextTrimming="CharacterEllipsis" />
-              <TextBox x:Name="SearchBox" Watermark="Search the history, then press Enter"
+              <TextBox x:Name="SearchBox" Watermark="{local:Tr MAIN.SEARCH_HISTORY_PRESS_ENTER}"
                        Classes="clearButton" />
             </DockPanel>
             <!-- Column titles; the padding matches the list items below so the columns line up -->
@@ -781,16 +802,16 @@ Esc clears it" />
                   <ColumnDefinition Width="80" />
                   <ColumnDefinition Width="{DynamicResource Urras.HistoryDateWidth}" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Classes="columnHeader" Text="Graph and summary" />
-                <TextBlock Grid.Column="1" Classes="columnHeader" Text="Username" Margin="8,0,0,0" />
-                <TextBlock Grid.Column="2" Classes="columnHeader" Text="Commit" Margin="8,0,0,0" />
+                <TextBlock Grid.Column="0" Classes="columnHeader" Text="{local:Tr MAIN.GRAPH_SUMMARY}" />
+                <TextBlock Grid.Column="1" Classes="columnHeader" Text="{local:Tr MAIN.USERNAME}" Margin="8,0,0,0" />
+                <TextBlock Grid.Column="2" Classes="columnHeader" Text="{local:Tr MAIN.COMMIT}" Margin="8,0,0,0" />
                 <TextBlock x:Name="HistoryDateHeader" Grid.Column="3" Classes="columnHeader" Text="YYYY-MM-DD HH:MM"
                            Margin="8,0,0,0" />
               </Grid>
             </Border>
-            <TextBlock x:Name="HistoryHint" Grid.Row="2" Classes="hint" Text="No commits yet" ZIndex="1" />
+            <TextBlock x:Name="HistoryHint" Grid.Row="2" Classes="hint" Text="{local:Tr MAIN.NO_COMMITS}" ZIndex="1" />
             <!-- History loads 300 commits at a time; this loads 300 more -->
-            <Button x:Name="ShowMoreHistoryButton" Grid.Row="2" ZIndex="1" Content="Show more history"
+            <Button x:Name="ShowMoreHistoryButton" Grid.Row="2" ZIndex="1" Content="{local:Tr MAIN.SHOW_MORE_HISTORY}"
                     HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" IsVisible="False" />
             <ListBox x:Name="HistoryList" Grid.Row="2" Classes="history" Margin="0,0,0,6" SelectionMode="Multiple">
               <ListBox.ItemTemplate>
@@ -829,7 +850,7 @@ Esc clears it" />
                                 <TextBlock Text="{Binding Text}" />
                                 <!-- The remote branch is on the same commit -->
                                 <TextBlock Classes="remoteName" Text="{Binding Remote}" IsVisible="{Binding HasRemote}"
-                                           ToolTip.Tip="The remote's branch of the same name is here too" />
+                                           ToolTip.Tip="{local:Tr MAIN.REMOTE_BRANCH_SAME_NAME}" />
                               </StackPanel>
                             </Border>
                           </DataTemplate>
@@ -865,7 +886,7 @@ Esc clears it" />
                     </DockPanel>
                     <TextBlock Grid.Column="2" Text="{Binding ShortHash}" Classes="mono link" Opacity="0.7"
                                Margin="8,0,0,0" VerticalAlignment="Center" Tag="commit"
-                               ToolTip.Tip="Open this commit on the website" />
+                               ToolTip.Tip="{local:Tr MAIN.OPEN_COMMIT_WEBSITE}" />
                     <local:LiveDate Grid.Column="3" Date="{Binding Date}" Opacity="0.7" Margin="8,0,0,0"
                                     VerticalAlignment="Center" />
                   </Grid>
@@ -898,9 +919,9 @@ Esc clears it" />
                     <Path Data="M0,6 H4 M12,6 H16 M8,2.5 A3.5,3.5 0 1 1 7.99,2.5" StrokeThickness="1.5"
                           Stroke="{DynamicResource Urras.MutedText}" VerticalAlignment="Center" Margin="8,0,0,0" />
                     <TextBlock Text="{Binding ShortHash}" Classes="mono link" VerticalAlignment="Center"
-                               Tag="commit" ToolTip.Tip="Open this commit on the website" />
+                               Tag="commit" ToolTip.Tip="{local:Tr MAIN.OPEN_COMMIT_WEBSITE}" />
                     <Button x:Name="CopyCommitHashButton" Content="⧉" Padding="6,0" VerticalAlignment="Center"
-                            ToolTip.Tip="Copy the full hash" />
+                            ToolTip.Tip="{local:Tr MAIN.COPY_FULL_HASH}" />
                     <!-- CI for this commit (GitHub checks, GitLab pipelines), loaded in the background -->
                     <StackPanel x:Name="CommitChecksPanel" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0"
                                 VerticalAlignment="Center" IsVisible="False" Background="Transparent"
@@ -909,7 +930,7 @@ Esc clears it" />
                       <TextBlock x:Name="CommitChecksText" Classes="link" VerticalAlignment="Center" />
                     </StackPanel>
                     <!-- The parent (two for a merge); a click selects it in the history -->
-                    <TextBlock Text="parent" Opacity="0.6" VerticalAlignment="Center" Margin="8,0,0,0"
+                    <TextBlock Text="{local:Tr MAIN.PARENT}" Opacity="0.6" VerticalAlignment="Center" Margin="8,0,0,0"
                                IsVisible="{Binding HasParents}" />
                     <ItemsControl ItemsSource="{Binding ParentLinks}" VerticalAlignment="Center">
                       <ItemsControl.ItemsPanel>
@@ -920,14 +941,14 @@ Esc clears it" />
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
                           <TextBlock Text="{Binding ShortHash}" Classes="mono link" Tag="parent"
-                                     ToolTip.Tip="Show this commit" />
+                                     ToolTip.Tip="{local:Tr MAIN.SHOW_COMMIT}" />
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
                   </StackPanel>
                   <ToggleButton x:Name="CommitBodyToggle" DockPanel.Dock="Right" VerticalAlignment="Top"
                                 Content="⇕" Padding="6,2" Margin="8,0,0,0"
-                                ToolTip.Tip="Show the whole message" />
+                                ToolTip.Tip="{local:Tr MAIN.SHOW_WHOLE_MESSAGE}" />
                   <StackPanel>
                     <SelectableTextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <ScrollViewer x:Name="CommitBodyScroll" Margin="0,6,0,0">
@@ -937,20 +958,22 @@ Esc clears it" />
                 </DockPanel>
               </Border>
               <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                <ComboBox x:Name="CommitDiffModeBox" DockPanel.Dock="Right" Width="170" ToolTip.Tip="Diff view">
+                <ComboBox x:Name="CommitDiffModeBox" DockPanel.Dock="Right" Width="170"
+                          ToolTip.Tip="{local:Tr MAIN.DIFF_VIEW}">
                   <ComboBoxItem>Unified</ComboBoxItem>
                   <ComboBoxItem>Split</ComboBoxItem>
                   <ComboBoxItem>Raw (git output)</ComboBoxItem>
                 </ComboBox>
-                <CheckBox x:Name="CommitWrapBox" DockPanel.Dock="Right" Content="Wrap" Margin="8,0"
-                          ToolTip.Tip="Wrap long lines instead of scrolling sideways" />
-                <CheckBox x:Name="CommitPreviewBox" DockPanel.Dock="Right" Content="Preview" Margin="8,0,0,0"
+                <CheckBox x:Name="CommitWrapBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.WRAP}" Margin="8,0"
+                          ToolTip.Tip="{local:Tr MAIN.WRAP_LONG_LINES_INSTEAD}" />
+                <CheckBox x:Name="CommitPreviewBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.PREVIEW}"
+                          Margin="8,0,0,0"
                           IsVisible="False"
-                          ToolTip.Tip="Show the file rendered, old and new side by side" />
-                <CheckBox x:Name="CommitWhitespaceBox" DockPanel.Dock="Right" Content="Whitespace"
-                          ToolTip.Tip="Show spaces, tabs, trailing whitespace and CRLF or LF line endings" />
+                          ToolTip.Tip="{local:Tr MAIN.SHOW_FILE_RENDERED_OLD}" />
+                <CheckBox x:Name="CommitWhitespaceBox" DockPanel.Dock="Right" Content="{local:Tr MAIN.WHITESPACE}"
+                          ToolTip.Tip="{local:Tr MAIN.SHOW_SPACES_TABS_TRAILING}" />
                 <ComboBox x:Name="CommitFileModeBox" DockPanel.Dock="Right" Width="130" Margin="0,0,8,0"
-                          ToolTip.Tip="Per file: a list of changed files. Combined: the whole commit in one diff">
+                          ToolTip.Tip="{local:Tr MAIN.PER_FILE_LIST_CHANGED}">
                   <ComboBoxItem>Per file</ComboBoxItem>
                   <ComboBoxItem>Combined</ComboBoxItem>
                 </ComboBox>
@@ -981,7 +1004,7 @@ Esc clears it" />
                 <ListBox x:Name="CommitDiffList" Classes="diff" Margin="0,0,12,0" />
                 <local:ImageDiffView x:Name="CommitImageView" IsVisible="False" />
                 <local:MarkdownDiffView x:Name="CommitMarkdownView" IsVisible="False" />
-                <TextBlock x:Name="CommitDiffHint" Classes="hint" Text="Select a commit to see its changes" />
+                <TextBlock x:Name="CommitDiffHint" Classes="hint" Text="{local:Tr MAIN.SELECT_COMMIT_SEE_CHANGES}" />
               </Panel>
             </DockPanel>
           </Grid>

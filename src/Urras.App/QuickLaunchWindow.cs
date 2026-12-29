@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Urras.Core.Localization;
 using Urras.Core.Search;
 
 namespace Urras.App;
@@ -26,14 +27,14 @@ public sealed class QuickLaunchWindow : Window
     public QuickLaunchWindow(IReadOnlyList<QuickItem> items)
     {
         _items = items;
-        Title = "Quick Launch";
+        Title = Tr.T("QUICK.QUICK_LAUNCH");
         Width = WINDOW_WIDTH;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        _search = new TextBox { Watermark = "Repository, branch or command…" };
+        _search = new TextBox { Watermark = Tr.T("QUICK.REPOSITORY_BRANCH_COMMAND") };
         _list = new ListBox { Height = LIST_HEIGHT, ItemTemplate = new FuncDataTemplate<QuickItem>(Row) };
         _search.TextChanged += (_, _) => Filter();
         _list.DoubleTapped += (_, _) => Choose();

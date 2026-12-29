@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -61,15 +62,15 @@ public partial class MainWindow
         (PlatformClient? client, RemoteIdentity? remote) = await PlatformForRepositoryAsync();
         if (remote == null)
         {
-            _branchPicker.ShowPullRequests("Pull requests", Array.Empty<PlatformPullRequest>(),
-                                           "This repository has no remote on a hosting platform.");
+            _branchPicker.ShowPullRequests(Tr.T("BRANCH_PICKER.PULL_REQUESTS"), Array.Empty<PlatformPullRequest>(),
+                                           Tr.T("BRANCH_PICKER.REPOSITORY_HAS_NO_REMOTE"));
             return;
         }
 
-        string heading = "Pull requests in " + remote.Owner + "/" + remote.Name;
+        string heading = Tr.T("BRANCH_PICKER.PULL_REQUESTS_2", ("owner", remote.Owner), ("name", remote.Name));
         if (client == null)
         {
-            string signIn = "Sign in to " + PlatformNameFor(remote.Host) + " under Accounts to see them.";
+            string signIn = Tr.T("BRANCH_PICKER.SIGN_UNDER_ACCOUNTS_SEE", ("platform", PlatformNameFor(remote.Host)));
             _branchPicker.ShowPullRequests(heading, Array.Empty<PlatformPullRequest>(), signIn);
             return;
         }
@@ -84,7 +85,7 @@ public partial class MainWindow
         catch (PlatformException exception)
         {
             _branchPicker.ShowPullRequests(heading, Array.Empty<PlatformPullRequest>(),
-                                           "Couldn't list them: " + exception.Message);
+                                           Tr.T("BRANCH_PICKER.COULDN_LIST_THEM", ("error", exception.Message)));
         }
     }
 }

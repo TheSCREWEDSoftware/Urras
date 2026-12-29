@@ -1,5 +1,6 @@
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -30,13 +31,13 @@ public partial class MainWindow
         RemoteIdentity? remote = _repository == null ? null : OnlineTargets(_repository.Path).Target;
         if (remote == null)
         {
-            SetStatus("This repository has no origin remote on a hosting platform.", true);
+            SetStatus(Tr.T("PULLS.REPOSITORY_HAS_NO_ORIGIN"), true);
             return (null, null);
         }
 
         PlatformClient? client = _accounts == null ? null : await _accounts.ClientForHostAsync(remote.Host);
         if (client == null)
-            SetStatus("Sign in to " + remote.Host + " in Accounts to see its pull requests.", true);
+            SetStatus(Tr.T("PULLS.SIGN_ACCOUNTS_SEE_PULL", ("remote", remote.Host)), true);
         return (client, remote);
     }
 
@@ -53,27 +54,28 @@ public partial class MainWindow
         }
         catch (PlatformException exception)
         {
-            SetStatus("Couldn't list pull requests: " + exception.Message, true);
+            SetStatus(Tr.T("PULLS.COULDN_LIST_PULL_REQUESTS", ("exception", exception.Message)), true);
             return;
         }
 
-        string label = pulls.Count == 0 ? "No open pull requests on " + remote.Owner + "/" + remote.Name + "."
-                                        : "Open pull requests on " + remote.Owner + "/" + remote.Name + ":";
+        string label = pulls.Count == 0 ? Tr.T("PULLS.NO_OPEN", ("owner", remote.Owner), ("name", remote.Name))
+                                        : Tr.T("PULLS.OPEN_ON", ("owner", remote.Owner), ("name", remote.Name));
         (PlatformPullRequest? pull, string? action) = await Dialogs.ListActionsAsync(
-            this, "Pull requests", label, pulls, "Check out", "Open in browser", "Copy link", "Create pull request…");
+            this, Tr.T("BRANCH_PICKER.PULL_REQUESTS"), label, pulls, "ACTION.CHECK_OUT", "ACTION.OPEN_BROWSER",
+            "ACTION.COPY_LINK", "ACTION.CREATE_PULL_REQUEST");
 
         switch (action)
         {
-            case "Check out" when pull != null:
+            case "ACTION.CHECK_OUT" when pull != null:
                 await CheckOutPullRequestAsync(client, remote, pull);
                 break;
-            case "Open in browser" when pull != null:
+            case "ACTION.OPEN_BROWSER" when pull != null:
                 await Report(SystemShell.OpenUrl(pull.Url));
                 break;
-            case "Copy link" when pull != null:
+            case "ACTION.COPY_LINK" when pull != null:
                 await CopyAsync(pull.Url);
                 break;
-            case "Create pull request…":
+            case "ACTION.CREATE_PULL_REQUEST":
                 await CreatePullRequestAsync(client, remote);
                 break;
             default:
@@ -90,16 +92,16 @@ public partial class MainWindow
                                                                            : remote.WebUrl + ".git";
         if (reference == null)
         {
-            await RunGitAsync("Checking out " + pull.SourceBranch + "…",
+            await RunGitAsync(Tr.T("STATUS.CHECKING_OUT", ("branch", pull.SourceBranch)),
                               repository => repository.SwitchToRemoteAsync("origin/" + pull.SourceBranch),
-                              "Checked out " + pull.SourceBranch + ".");
+                              Tr.T("STATUS.CHECKED_OUT", ("branch", pull.SourceBranch)));
             return;
         }
 
         string branch = PULL_REQUEST_BRANCH_PREFIX + pull.Number;
-        await RunGitAsync("Checking out pull request #" + pull.Number + "…",
+        await RunGitAsync(Tr.T("PULLS.CHECKING_OUT_NUMBER", ("number", pull.Number)),
                           repository => repository.CheckOutPullRequestAsync(reference, branch, source),
-                          "Checked out pull request #" + pull.Number + " as " + branch + ".");
+                          Tr.T("PULLS.CHECKED_OUT_NUMBER", ("number", pull.Number), ("branch", branch)));
     }
 
     // From the push menu, the Branch menu, the branch box, Quick Launch or Ctrl+R
@@ -107,7 +109,7 @@ public partial class MainWindow
     {
         if (_status is { IsDetached: false, Upstream: null })
         {
-            SetStatus("Publish the branch first (Push > Publish branch), then propose it.", true);
+            SetStatus(Tr.T("PULLS.PUBLISH_BRANCH_FIRST_PUSH"), true);
             return;
         }
 
@@ -121,7 +123,7 @@ public partial class MainWindow
     {
         if (_repository == null || _status?.Branch is not { } branch)
         {
-            SetStatus("Switch to the branch you want to propose first.", true);
+            SetStatus(Tr.T("PULLS.SWITCH_BRANCH_YOU_WANT"), true);
             return;
         }
 
@@ -142,20 +144,21 @@ public partial class MainWindow
     {
         if (_accounts == null || _accounts.Accounts.Count == 0)
         {
-            SetStatus("Sign in to an account (Accounts…) to see notifications.", true);
+            SetStatus(Tr.T("PULLS.SIGN_ACCOUNT_ACCOUNTS_SEE"), true);
             return;
         }
 
         List<(PlatformClient Client, PlatformNotification Notification)> all = await LoadNotificationsAsync();
         List<PlatformNotification> notifications = all.Select(entry => entry.Notification).ToList();
         (PlatformNotification? chosen, string? action) = await Dialogs.ListActionsAsync(
-            this, "Notifications", notifications.Count == 0 ? "Nothing new." : "Unread notifications:",
-            notifications, "Open in browser", "Mark as read");
+            this, Tr.T("MAIN.NOTIFICATIONS"),
+            notifications.Count == 0 ? Tr.T("PULLS.NOTHING_NEW") : Tr.T("PULLS.UNREAD_NOTIFICATIONS"),
+            notifications, "ACTION.OPEN_BROWSER", "ACTION.MARK_READ");
         if (chosen == null)
             return;
 
         PlatformClient client = all.First(entry => entry.Notification == chosen).Client;
-        if (action == "Open in browser" && chosen.Url != null)
+        if (action == "ACTION.OPEN_BROWSER" && chosen.Url != null)
             await Report(SystemShell.OpenUrl(chosen.Url));
 
         try
@@ -168,7 +171,7 @@ public partial class MainWindow
         }
         catch (PlatformException exception)
         {
-            SetStatus("Couldn't mark it as read: " + exception.Message, true);
+            SetStatus(Tr.T("PULLS.COULDN_MARK_READ", ("exception", exception.Message)), true);
         }
 
         await UpdateNotificationCountAsync();
@@ -202,6 +205,7 @@ public partial class MainWindow
             return;
 
         int count = (await LoadNotificationsAsync()).Count;
-        NotificationsButton.Content = count == 0 ? "Notifications" : "Notifications (" + count + ")";
+        NotificationsButton.Content = count == 0 ? Tr.T("MAIN.NOTIFICATIONS") : Tr.T("PULLS.NOTIFICATIONS_COUNTED",
+                                                                                     ("count", count));
     }
 }

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Accounts;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -17,7 +18,7 @@ public sealed class DeviceSignInWindow : Window
 
     public DeviceSignInWindow(string platform, DeviceSignIn flow, DeviceCode code)
     {
-        Title = "Sign in to " + platform;
+        Title = Tr.T("SIGN_IN.SIGN", ("platform", platform));
         Width = WINDOW_WIDTH;
         SizeToContent = SizeToContent.Height;
         CanResize = false;
@@ -25,7 +26,7 @@ public sealed class DeviceSignInWindow : Window
 
         TextBlock intro = new TextBlock
         {
-            Text = "Approve Urras in your browser: open the page, sign in if asked, and enter this code.",
+            Text = Tr.T("SIGN_IN.APPROVE_URRAS_YOUR_BROWSER"),
             TextWrapping = TextWrapping.Wrap
         };
         TextBox codeBox = new TextBox
@@ -35,11 +36,11 @@ public sealed class DeviceSignInWindow : Window
             FontSize = CODE_FONT_SIZE,
             HorizontalContentAlignment = HorizontalAlignment.Center
         };
-        _status = new TextBlock { Text = "Waiting for approval…", Opacity = 0.7 };
+        _status = new TextBlock { Text = Tr.T("SIGN_IN.WAITING_APPROVAL"), Opacity = 0.7 };
 
-        Button open = new Button { Content = "Copy code and open the page", Classes = { "accent" } };
-        Button token = new Button { Content = "Use a token instead" };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        Button open = new Button { Content = Tr.T("SIGN_IN.COPY_CODE_OPEN_PAGE"), Classes = { "accent" } };
+        Button token = new Button { Content = Tr.T("SIGN_IN.USE_TOKEN_INSTEAD") };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         open.Click += async (_, _) =>
         {
             if (Clipboard != null)

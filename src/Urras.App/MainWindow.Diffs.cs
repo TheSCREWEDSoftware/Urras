@@ -3,6 +3,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -11,7 +12,7 @@ namespace Urras.App;
 public partial class MainWindow
 {
     private DiffSource? _shownSource;
-    private const string STAGED_NOTE = "  (staged)";
+    private static readonly string StagedNote = Tr.T("DIFF.STAGED_NOTE");
     private const string RENAME_ARROW = "  →  ";
 
     private void InitializeDiffOptions()
@@ -126,20 +127,20 @@ public partial class MainWindow
             List<FileChange> files = ((staged ? StagedList : UnstagedList).ItemsSource as IEnumerable<FileChange>)
                                          ?.ToList() ?? new List<FileChange> { change };
             string combined = await _repository.GetCombinedDiffAsync(files, staged);
-            string what = staged ? "All staged changes" : "All changes";
-            ShowChangesDiff(combined.Length > 0 ? combined : "No text changes.",
+            string what = staged ? Tr.T("DIFF.ALL_STAGED_CHANGES") : Tr.T("DIFF.ALL_CHANGES");
+            ShowChangesDiff(combined.Length > 0 ? combined : Tr.T("DIFF.NO_TEXT_CHANGES"),
                             $"{what} ({files.Count} {(files.Count == 1 ? "file" : "files")})");
             return;
         }
 
-        string title = change.DisplayPath + (staged ? STAGED_NOTE : string.Empty);
+        string title = change.DisplayPath + (staged ? StagedNote : string.Empty);
         bool markdown = Urras.Core.Markdown.PreviewFiles.CanPreview(change.Path);
         PreviewBox.IsVisible = markdown;
         if (ImageFiles.IsImage(change.Path) || (markdown && _settings.MarkdownPreview))
         {
             (byte[]? before, byte[]? after) = await LoadChangeContentsAsync(change, staged);
             _changesDiffText = null;
-            ShowTitle(DiffTitle, title, change, null, staged ? STAGED_NOTE : null);
+            ShowTitle(DiffTitle, title, change, null, staged ? StagedNote : null);
             DiffStats.Show(markdown ? await _repository.GetDiffAsync(change, staged) : null);
             if (markdown)
                 ShowMarkdown(MarkdownView, ImageView, DiffList, before, after, change.Path,
@@ -151,10 +152,10 @@ public partial class MainWindow
 
         string diff = await _repository.GetDiffAsync(change, staged);
         if (diff.Trim().Length == 0)
-            diff = change.Kind == ChangeKind.Conflicted ? "Conflicted file: resolve it, then stage it."
-                                                        : "No text changes.";
+            diff = change.Kind == ChangeKind.Conflicted ? Tr.T("DIFF.CONFLICTED_FILE_RESOLVE_STAGE")
+                                                        : Tr.T("DIFF.NO_TEXT_CHANGES");
         ShowChangesDiff(diff, title);
-        ShowTitle(DiffTitle, title, change, null, staged ? STAGED_NOTE : null);
+        ShowTitle(DiffTitle, title, change, null, staged ? StagedNote : null);
     }
 
     // Staged: last commit against the staged copy. Unstaged: staged copy against the file on disk
@@ -213,7 +214,7 @@ public partial class MainWindow
     {
         bool open = CommitBodyToggle.IsChecked == true;
         CommitBodyScroll.IsVisible = open && CommitBody.Text?.Length > 0;
-        ToolTip.SetTip(CommitBodyToggle, open ? "Hide the rest of the message" : "Show the whole message");
+        ToolTip.SetTip(CommitBodyToggle, open ? Tr.T("DIFF.HIDE_REST_MESSAGE") : Tr.T("DIFF.SHOW_WHOLE_MESSAGE"));
     }
 
     private async Task ShowSourceAsync(DiffSource source)
@@ -227,7 +228,7 @@ public partial class MainWindow
         {
             string diff = source.From == null ? await _repository.GetCommitDiffAsync(source.Target)
                                               : await _repository.GetCompareDiffAsync(source.From, source.Target);
-            ShowCommitDiff(diff.Length > 0 ? diff : "No differences.", source.Title);
+            ShowCommitDiff(diff.Length > 0 ? diff : Tr.T("DIFF.NO_DIFFERENCES"), source.Title);
             return;
         }
 
@@ -235,13 +236,13 @@ public partial class MainWindow
                                                      : await _repository.GetCompareFilesAsync(source.From,
                                                                                               source.Target);
         _suppressSelection = true;
-        CommitFilesHeader.Text = files.Count == 1 ? "1 changed file" : files.Count.ToString("N0") + " changed files";
+        CommitFilesHeader.Text = Tr.Count("DIFF.CHANGED_FILES", files.Count);
         CommitFilesList.ItemsSource = files;
         CommitFilesList.SelectedItem = TakePendingCommitFile(files) ?? files.FirstOrDefault();
         _suppressSelection = false;
 
         if (files.Count == 0)
-            ShowCommitDiff("No file changes.", source.Title);
+            ShowCommitDiff(Tr.T("DIFF.NO_FILE_CHANGES"), source.Title);
         else
             await ShowSourceFileAsync(source, files[0]);
     }

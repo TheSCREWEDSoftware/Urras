@@ -1,6 +1,7 @@
 using System.Text;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 using Urras.Core.Syntax;
 
@@ -362,7 +363,8 @@ public sealed class DiffRow
 
         if (showWhitespace)
         {
-            string ending = line.MissingNewline ? " ⊘ no line ending" : line.HasCarriageReturn ? " ␍↵ CRLF" : " ↵ LF";
+            string ending = line.MissingNewline ? Tr.T("DIFF.NO_LINE_ENDING")
+                            : line.HasCarriageReturn ? " ␍↵ CRLF" : " ↵ LF";
             segments.Add(new TextSegment(ending, WhitespaceBrush));
         }
 
@@ -435,7 +437,7 @@ public sealed class DiffRow
 
     private static string TruncatedText(int total)
     {
-        return "… diff truncated (" + total + " lines)";
+        return Tr.T("DIFF.DIFF_TRUNCATED_LINES", ("total", total));
     }
 
     private static string Number(int? number)

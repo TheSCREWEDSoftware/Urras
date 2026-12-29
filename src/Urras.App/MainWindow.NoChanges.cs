@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -46,10 +47,11 @@ public partial class MainWindow
     private void ShowSuggestions(RepositoryStatus status)
     {
         NoChangesCards.Children.Clear();
-        NoChangesCards.Children.Add(new TextBlock { Text = "No local changes", FontSize = SUGGESTION_TITLE_SIZE });
+        NoChangesCards.Children.Add(new TextBlock { Text = Tr.T("NO_CHANGES.NO_LOCAL_CHANGES"),
+                                                   FontSize = SUGGESTION_TITLE_SIZE });
         NoChangesCards.Children.Add(new TextBlock
         {
-            Text = "Nothing to commit here. Some things you may want to do next:",
+            Text = Tr.T("NO_CHANGES.NOTHING_COMMIT_HERE_SOME"),
             Opacity = MUTED_OPACITY,
             TextWrapping = TextWrapping.Wrap
         });
@@ -58,32 +60,39 @@ public partial class MainWindow
         string remote = SyncState.Remote(status.Upstream) ?? RemoteIdentity.ORIGIN;
         bool onDefault = branch != null && branch == _knownDefaultBranch;
         if (branch != null && status.Upstream == null && _hasRemote)
-            AddSuggestion("Publish your branch", "The branch " + branch + " is only on this computer. Publish it to " +
-                          "share it and propose it.", "Publish branch", () => RunSyncAsync(SyncKind.Publish), true);
+            AddSuggestion(Tr.T("NO_CHANGES.PUBLISH_YOUR_BRANCH"),
+                          Tr.T("NO_CHANGES.BRANCH_ONLY_HERE", ("branch", branch)), Tr.T("NO_CHANGES.PUBLISH_BRANCH"),
+                          () => RunSyncAsync(SyncKind.Publish), true);
         else if (status.Ahead > 0)
-            AddSuggestion("Push your commits to " + remote, Commits(status.Ahead) + " on " + branch + " not on " +
-                          remote + " yet.", "Push " + remote, () => RunSyncAsync(SyncKind.Push), true);
+            AddSuggestion(Tr.T("NO_CHANGES.PUSH_YOUR_COMMITS", ("remote", remote)),
+                          Tr.T("NO_CHANGES.AHEAD", ("commits", Commits(status.Ahead)), ("branch", branch),
+                               ("remote", remote)), Tr.T("NO_CHANGES.PUSH_BUTTON", ("remote", remote)),
+                               () => RunSyncAsync(SyncKind.Push), true);
         if (status.Behind > 0)
-            AddSuggestion("Pull from " + remote, Commits(status.Behind) + " on " + remote + " not here yet.",
-                          "Pull " + remote, () => RunSyncAsync(SyncKind.Pull), status.Ahead == 0);
+            AddSuggestion(Tr.T("NO_CHANGES.PULL", ("remote", remote)),
+                          Tr.T("NO_CHANGES.BEHIND", ("commits", Commits(status.Behind)), ("remote", remote)),
+                          Tr.T("NO_CHANGES.PULL_BUTTON", ("remote", remote)), () => RunSyncAsync(SyncKind.Pull),
+                          status.Ahead == 0);
         if (branch != null && status.Upstream != null && !onDefault && _knownDefaultBranch != null)
-            AddSuggestion("Create a pull request from your current branch", "The branch " + branch + " is " +
-                          "published. Propose it to review and talk about the changes. (Branch menu or Ctrl+R)",
-                          "Create pull request", OpenNewPullRequestAsync, status.Ahead == 0 && status.Behind == 0);
+            AddSuggestion(Tr.T("NO_CHANGES.CREATE_PULL_TITLE"),
+                          Tr.T("NO_CHANGES.PUBLISHED_PROPOSE", ("branch", branch)),
+                          Tr.T("NO_CHANGES.CREATE_PULL"), OpenNewPullRequestAsync,
+                          status.Ahead == 0 && status.Behind == 0);
 
         string folder = _repository!.Path;
-        AddSuggestion("Open the repository in " + EditorName, "Change the editor in Options.", "Open in " + EditorName,
+        AddSuggestion(Tr.T("NO_CHANGES.OPEN_REPOSITORY", ("editorName", EditorName)), Tr.T("NO_CHANGES.CHANGE_EDITOR"),
+                      Tr.T("NO_CHANGES.OPEN_IN", ("editorName", EditorName)),
                       () => Report(SystemShell.OpenInEditor(_settings.Editor, folder)), false);
-        AddSuggestion("See the files in the file explorer", null, "Show in file explorer",
+        AddSuggestion(Tr.T("NO_CHANGES.SEE_FILES_FILE_EXPLORER"), null, Tr.T("NO_CHANGES.SHOW_FILE_EXPLORER"),
                       () => Report(SystemShell.OpenFolder(folder)), false);
         if (ViewOnlineButton.IsVisible && ViewOnlineButton.Content is string view)
-            AddSuggestion("Open the repository's page in your browser", null, view,
+            AddSuggestion(Tr.T("NO_CHANGES.OPEN_REPOSITORY_PAGE_YOUR"), null, view,
                           () => ViewOnlineAsync(folder, false), false);
     }
 
     private static string Commits(int count)
     {
-        return count == 1 ? "1 commit" : count + " commits";
+        return Tr.Count("NO_CHANGES.COMMITS", count);
     }
 
     // One suggestion: what and why on the left, the button on the right; the main one stands out

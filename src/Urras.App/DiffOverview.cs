@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -81,15 +82,15 @@ public sealed class DiffOverview : Control
                                          .Where(number => number.Length > 0).ToList();
         string what = kind switch
         {
-            Kind.Added => "added",
-            Kind.Removed => "removed (old file)",
-            _ => "changed"
+            Kind.Added => Tr.T("DIFF.ADDED"),
+            Kind.Removed => Tr.T("DIFF.REMOVED_OLD_FILE"),
+            _ => Tr.T("DIFF.CHANGED")
         };
         if (numbers.Count == 0)
             return what;
         return numbers.Count == 1 || numbers[0] == numbers[^1]
-            ? $"Line {numbers[0]} {what}"
-            : $"Lines from {numbers[0]} - {numbers[^1]} {what}";
+            ? Tr.T("DIFF.LINE", ("line", numbers[0]), ("what", what))
+            : Tr.T("DIFF.LINES", ("first", numbers[0]), ("last", numbers[^1]), ("what", what));
     }
 
     private double EffectiveRowHeight => _rows.Count == 0 ? 0 : Math.Min(Bounds.Height / _rows.Count, RowHeight);

@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 
 namespace Urras.App;
 
@@ -17,7 +18,8 @@ public sealed class InteractiveRebaseWindow : Window
     private const double DRAG_DISTANCE = 6;
     private const string DRAG_FORMAT = "urras-rebase-step";
 
-    private static readonly string[] ActionNames = { "Pick", "Reword", "Edit", "Squash", "Fixup", "Drop" };
+    private static readonly string[] ActionNames = { Tr.T("REBASE.PICK"), Tr.T("REBASE.REWORD"), Tr.T("REBASE.EDIT"),
+                                                    Tr.T("REBASE.SQUASH"), Tr.T("REBASE.FIXUP"), Tr.T("REBASE.DROP") };
     private static readonly IBrush[] ActionBrushes =
     {
         Brush("#57AB5A"), Brush("#E8B931"), Brush("#539BF5"), Brush("#B083F0"), Brush("#B083F0"), Brush("#E5534B")
@@ -30,7 +32,7 @@ public sealed class InteractiveRebaseWindow : Window
 
     public InteractiveRebaseWindow(string branch, CommitInfo onto, IEnumerable<CommitInfo> commits, bool hasMerges)
     {
-        Title = "Interactive rebase";
+        Title = Tr.T("REBASE.INTERACTIVE_REBASE");
         Width = WINDOW_WIDTH;
         Height = WINDOW_HEIGHT;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -40,16 +42,14 @@ public sealed class InteractiveRebaseWindow : Window
 
         TextBlock header = new TextBlock
         {
-            Text = $"Rebase {branch} onto {onto.ShortHash}  {onto.Subject}",
+            Text = Tr.T("REBASE.REBASE_ONTO", ("branch", branch), ("hash", onto.ShortHash), ("subject", onto.Subject)),
             FontWeight = FontWeight.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis,
             Margin = new Thickness(0, 0, 0, 4)
         };
         TextBlock help = new TextBlock
         {
-            Text = "Newest at the top. Squash and Fixup join a commit into the one below it. Drag commits to " +
-                   "reorder them, or use the buttons or Alt+Up and Alt+Down." +
-                   (hasMerges ? " Merge commits in this range are flattened away by the rebase." : string.Empty),
+            Text = Tr.T("REBASE.HELP") + (hasMerges ? " " + Tr.T("REBASE.MERGES_FLATTENED") : string.Empty),
             TextWrapping = TextWrapping.Wrap,
             Foreground = MutedBrush,
             Margin = new Thickness(0, 0, 0, 8)
@@ -70,15 +70,15 @@ public sealed class InteractiveRebaseWindow : Window
         };
 
         StackPanel side = new StackPanel { Spacing = 6, Margin = new Thickness(8, 0, 0, 0), Width = 150 };
-        side.Children.Add(SideButton("Move up", () => Move(-1)));
-        side.Children.Add(SideButton("Move down", () => Move(1)));
-        side.Children.Add(SideButton("Edit message…", EditMessageAsync));
-        side.Children.Add(SideButton("Reset all to Pick", ResetAll));
+        side.Children.Add(SideButton(Tr.T("REBASE.MOVE_UP"), () => Move(-1)));
+        side.Children.Add(SideButton(Tr.T("REBASE.MOVE_DOWN"), () => Move(1)));
+        side.Children.Add(SideButton(Tr.T("REBASE.EDIT_MESSAGE"), EditMessageAsync));
+        side.Children.Add(SideButton(Tr.T("REBASE.RESET_ALL_PICK"), ResetAll));
 
         _problem = new TextBlock { Foreground = ActionBrushes[5], TextWrapping = TextWrapping.Wrap };
-        _backup = new CheckBox { Content = "Create a backup tag first (urras-backup/…)", IsChecked = true };
-        Button start = new Button { Content = "Start rebase", IsDefault = true };
-        Button cancel = new Button { Content = "Cancel", IsCancel = true };
+        _backup = new CheckBox { Content = Tr.T("REBASE.CREATE_BACKUP_TAG_FIRST"), IsChecked = true };
+        Button start = new Button { Content = Tr.T("REBASE.START_REBASE"), IsDefault = true };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true };
         start.Click += (_, _) => Start();
         cancel.Click += (_, _) => Close(false);
 
@@ -131,7 +131,7 @@ public sealed class InteractiveRebaseWindow : Window
         TextBlock subject = new TextBlock
         {
             Text = (joined ? "↳ " : string.Empty) + (step.Message?.Split('\n')[0] ?? step.Commit.Subject) +
-                   (step.Message != null ? "  (new message)" : string.Empty),
+                   (step.Message != null ? Tr.T("REBASE.NEW_MESSAGE") : string.Empty),
             TextTrimming = TextTrimming.CharacterEllipsis,
             TextDecorations = dropped ? TextDecorations.Strikethrough : null,
             Opacity = dropped ? 0.5 : 1,
@@ -253,7 +253,8 @@ public sealed class InteractiveRebaseWindow : Window
 
     private async Task EditMessageAsync(RebaseStep step)
     {
-        string? message = await Dialogs.MessageAsync(this, "Commit message", step.Message ?? step.Commit.Subject);
+        string? message = await Dialogs.MessageAsync(this, Tr.T("REBASE.COMMIT_MESSAGE"),
+                                                     step.Message ?? step.Commit.Subject);
         if (message == null)
             return;
 

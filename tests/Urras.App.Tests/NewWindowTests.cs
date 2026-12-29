@@ -227,7 +227,7 @@ public sealed class NewWindowTests
         Ui.Pump(() => window.OwnedWindows.Count > 0);
         OptionsWindow options = Assert.IsType<OptionsWindow>(window.OwnedWindows[^1]);
         Ui.VisitEveryPage(options);
-        Ui.Find<ListBox>(options, list => list.ItemsSource is string[]).SelectedItem = OptionsWindow.APPEARANCE;
+        Ui.Find<ListBox>(options, list => list.ItemsSource is string[]).SelectedItem = OptionsWindow.AppearanceSection;
         Ui.Pump();
 
         CheckBox taskbar = Ui.Find<CheckBox>(options, box => (box.Content as string)?.Contains("taskbar") == true);

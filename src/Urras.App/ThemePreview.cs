@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -42,7 +43,7 @@ public sealed class ThemePreview : Border
             Spacing = 4,
             Margin = new Thickness(0, 0, 10, 0)
         };
-        sidebar.Children.Add(Text(theme, "Repositories", ThemeColours.TEXT, TEXT, FontWeight.SemiBold));
+        sidebar.Children.Add(Text(theme, Tr.T("MAIN.REPOSITORIES"), ThemeColours.TEXT, TEXT, FontWeight.SemiBold));
         sidebar.Children.Add(Repository(theme, "Urras", "main · origin ↑2", true));
         sidebar.Children.Add(Repository(theme, "Echo Flint", "main · origin", false));
         window.Children.Add(sidebar);
@@ -62,9 +63,9 @@ public sealed class ThemePreview : Border
         {
             BorderBrush = Brush(theme, ThemeColours.ACCENT),
             BorderThickness = new Thickness(0, 0, 0, 2),
-            Child = Text(theme, "History", ThemeColours.TEXT, TEXT, FontWeight.SemiBold)
+            Child = Text(theme, Tr.T("MAIN.HISTORY"), ThemeColours.TEXT, TEXT, FontWeight.SemiBold)
         });
-        tabs.Children.Add(Text(theme, "Changes", ThemeColours.MUTED_TEXT, TEXT, FontWeight.Normal));
+        tabs.Children.Add(Text(theme, Tr.T("MAIN.CHANGES"), ThemeColours.MUTED_TEXT, TEXT, FontWeight.Normal));
         DockPanel.SetDock(tabs, Dock.Top);
         content.Children.Add(tabs);
 
@@ -75,8 +76,10 @@ public sealed class ThemePreview : Border
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(0, 6, 0, 0)
         };
-        buttons.Children.Add(PretendButton(theme, "Fetch origin", ThemeColours.RAISED, ThemeColours.TEXT, true));
-        buttons.Children.Add(PretendButton(theme, "Commit", ThemeColours.ACCENT, ThemeColours.ACCENT_TEXT, false));
+        buttons.Children.Add(PretendButton(theme, Tr.T("MAIN.FETCH_ORIGIN"), ThemeColours.RAISED, ThemeColours.TEXT,
+                                           true));
+        buttons.Children.Add(PretendButton(theme, Tr.T("MAIN.COMMIT"), ThemeColours.ACCENT, ThemeColours.ACCENT_TEXT,
+                                           false));
         DockPanel.SetDock(buttons, Dock.Bottom);
         content.Children.Add(buttons);
 
@@ -138,7 +141,7 @@ public sealed class ThemePreview : Border
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(6, 0),
                 Margin = new Thickness(6, 0, 0, 0),
-                Child = Text(theme, "Not pushed", ThemeColours.ATTENTION, SMALL_TEXT, FontWeight.SemiBold)
+                Child = Text(theme, Tr.T("PREVIEW.NOT_PUSHED"), ThemeColours.ATTENTION, SMALL_TEXT, FontWeight.SemiBold)
             };
             DockPanel.SetDock(mark, Dock.Right);
             row.Children.Add(mark);

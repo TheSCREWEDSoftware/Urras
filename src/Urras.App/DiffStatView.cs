@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -42,7 +43,9 @@ public sealed class DiffStatView : StackPanel
         _added.Foreground = ThemeBrushes.Get(ThemeColours.ADDED);
         _removed.Text = "−" + removed.ToString("N0");
         _removed.Foreground = ThemeBrushes.Get(ThemeColours.REMOVED);
-        ToolTip.SetTip(this, $"{added:N0} lines added, {removed:N0} removed");
+        ToolTip.SetTip(this,
+                       Tr.T("DIFF.LINES_ADDED_REMOVED", ("added", added.ToString("N0", Tr.Culture)),
+                            ("removed", removed.ToString("N0", Tr.Culture))));
 
         (int green, int red) = DiffStats.Squares(added, removed);
         _squares.Children.Clear();

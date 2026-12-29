@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -17,11 +18,11 @@ public static partial class Dialogs
 
     public static async Task RemotesAsync(Window owner, GitRepository repository)
     {
-        Window dialog = CreateWindow("Remotes");
+        Window dialog = CreateWindow(Tr.T("REMOTES.REMOTES"));
         StackPanel list = new StackPanel { Spacing = REMOTE_ROW_SPACING };
         TextBlock problem = new TextBlock { TextWrapping = TextWrapping.Wrap, IsVisible = false };
-        Button add = new Button { Content = "Add remote…" };
-        Button close = new Button { Content = "Close", IsCancel = true, IsDefault = true };
+        Button add = new Button { Content = Tr.T("REMOTES.ADD_REMOTE") };
+        Button close = new Button { Content = Tr.T("MAIN.CLOSE"), IsCancel = true, IsDefault = true };
         close.Click += (_, _) => dialog.Close();
 
         // Runs a change, shows any error under the list, and lists the remotes again
@@ -39,30 +40,32 @@ public static partial class Dialogs
             list.Children.Clear();
             List<RemoteInfo> remotes = await repository.GetRemoteListAsync();
             if (remotes.Count == 0)
-                list.Children.Add(Hint("No remotes: this repository is only on this computer."));
+                list.Children.Add(Hint(Tr.T("REMOTES.NO_REMOTES_REPOSITORY_ONLY")));
 
             foreach (RemoteInfo remote in remotes)
             {
-                Button rename = new Button { Content = "Rename…" };
-                Button address = new Button { Content = "Change address…" };
-                Button remove = new Button { Content = "Remove" };
+                Button rename = new Button { Content = Tr.T("REMOTES.RENAME") };
+                Button address = new Button { Content = Tr.T("REMOTES.CHANGE_ADDRESS_BUTTON") };
+                Button remove = new Button { Content = Tr.T("MAIN.REMOVE") };
                 rename.Click += async (_, _) =>
                 {
-                    if (await PromptAsync(dialog, "Rename remote", "New name for " + remote.Name + ":",
+                    if (await PromptAsync(dialog, Tr.T("REMOTES.RENAME_TITLE"),
+                                          Tr.T("REMOTES.NEW_NAME", ("remote", remote.Name)),
                                           remote.Name) is { } name && name != remote.Name)
                         await Change(() => repository.RenameRemoteAsync(remote.Name, name));
                 };
                 address.Click += async (_, _) =>
                 {
-                    if (await PromptAsync(dialog, "Change address", "Where " + remote.Name + " points:",
+                    if (await PromptAsync(dialog, Tr.T("REMOTES.CHANGE_ADDRESS"),
+                                          Tr.T("REMOTES.POINTS", ("remote", remote.Name)),
                                           remote.Url) is { } url && url != remote.Url)
                         await Change(() => repository.SetRemoteUrlAsync(remote.Name, url));
                 };
                 remove.Click += async (_, _) =>
                 {
-                    if (await ConfirmAsync(dialog, "Remove remote",
-                                           "Remove " + remote.Name + "? Only this repository forgets it; nothing " +
-                                           "on " + remote.Url + " changes.", "Remove"))
+                    if (await ConfirmAsync(dialog, Tr.T("REMOTES.REMOVE"),
+                                           Tr.T("REMOTES.REMOVE_QUESTION", ("remote", remote.Name),
+                                                ("url", remote.Url)), Tr.T("MAIN.REMOVE")))
                         await Change(() => repository.RemoveRemoteAsync(remote.Name));
                 };
 
@@ -94,8 +97,9 @@ public static partial class Dialogs
 
         add.Click += async (_, _) =>
         {
-            if (await PromptAsync(dialog, "Add remote", "Name, such as origin or upstream:") is not { } name ||
-                await PromptAsync(dialog, "Add remote", "Address of " + name + ":") is not { } url)
+            if (await PromptAsync(dialog, Tr.T("REMOTES.ADD"), Tr.T("REMOTES.NAME_SUCH")) is not { } name ||
+                await PromptAsync(dialog, Tr.T("REMOTES.ADD"),
+                                  Tr.T("REMOTES.ADDRESS_OF", ("name", name))) is not { } url)
                 return;
             await Change(() => repository.AddRemoteAsync(name, url));
         };
@@ -106,7 +110,7 @@ public static partial class Dialogs
         body.Children.Add(problem);
         body.Children.Add(add);
         dialog.Width = REMOTES_WIDTH;
-        dialog.Content = Layout(Paragraph("Where this repository fetches from and pushes to."), body, close,
+        dialog.Content = Layout(Paragraph(Tr.T("REMOTES.WHERE_REPOSITORY_FETCHES_PUSHES")), body, close,
                                 new Button { IsVisible = false });
         await dialog.ShowDialog(owner);
     }

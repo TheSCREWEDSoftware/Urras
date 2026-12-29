@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Urras.Core.Accounts;
 using Urras.Core.Git;
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -33,7 +34,7 @@ public partial class MainWindow
         }
         catch (PlatformException exception)
         {
-            SetStatus("Couldn't check the repository on its platform: " + exception.Message, true);
+            SetStatus(Tr.T("FORKS.COULDNT_CHECK", ("error", exception.Message)), true);
         }
     }
 
@@ -105,14 +106,13 @@ public partial class MainWindow
 
         string expected = web + ".git";
         int choice = await Dialogs.PickActionAsync(
-            this, "Upstream points elsewhere",
-            origin.Name + " is a fork of " + parent.Owner + "/" + parent.Name + ", but its upstream remote points " +
-            "elsewhere.\n\nCurrent: " + current + "\nExpected: " + expected +
-            "\n\nPoint upstream at the expected address?",
-            null, "Update", "Keep it");
+            this, Tr.T("FORKS.UPSTREAM_ELSEWHERE"),
+            Tr.T("FORKS.UPSTREAM_ELSEWHERE_TEXT", ("repository", origin.Name),
+                 ("parent", parent.Owner + "/" + parent.Name), ("current", current), ("expected", expected)),
+            null, Tr.T("FORKS.UPDATE"), Tr.T("FORKS.KEEP_IT"));
         if (choice == 0)
             ReportResult(await repository.SetRemoteUrlAsync(ForkSettings.UPSTREAM, expected),
-                         "Upstream now points at " + expected + ".");
+                         Tr.T("FORKS.UPSTREAM_NOW", ("address", expected)));
         else if (choice == 1)
             await repository.KeepUpstreamAsync(parent);
     }
@@ -150,7 +150,7 @@ public partial class MainWindow
 
         RemoteIdentity? chosen = fork.ContributionTarget(RemoteIdentity.Read(path));
         if (chosen != null)
-            SetStatus("Pull requests and \"View on…\" now go to " + FullName(chosen) + ".", false);
+            SetStatus(Tr.T("FORKS.NOW_GO_TO", ("repository", FullName(chosen))), false);
     }
 
     private Dialogs.ForkChoice ForkChoiceFor(string path, RemoteIdentity origin, ForkSettings fork)
@@ -165,22 +165,22 @@ public partial class MainWindow
         string platform = PlatformNameFor(origin.Host);
         _forkAccess.TryGetValue(path, out ForkAccess? access);
         if (access?.Username == null)
-            return "You aren't signed in to " + platform + " (" + origin.Host + "), so Urras can't tell whether " +
-                   "this is a fork or what you can push to. Sign in under Accounts.";
+            return Tr.T("FORKS.NOT_SIGNED_IN", ("platform", platform), ("origin", origin.Host));
 
-        List<string> lines = new List<string> { "Signed in to " + platform + " as @" + access.Username + "." };
+        List<string> lines = new List<string> { Tr.T("FORKS.SIGNED_IN_AS", ("platform", platform),
+                                                     ("username", access.Username)) };
         if (!access.Checked)
         {
-            lines.Add("Urras couldn't reach " + FullName(origin) + " on " + platform + " to check access.");
+            lines.Add(Tr.T("FORKS.COULDNT_REACH", ("repository", FullName(origin)), ("platform", platform)));
             return string.Join("\n", lines);
         }
 
         lines.Add(PushText(access.CanPushOrigin, origin));
         if (fork.Parent != null)
             lines.Add(PushText(access.CanPushParent, fork.Parent) +
-                      (access.CanPushParent == false ? " Your changes reach it through pull requests." : string.Empty));
+                      (access.CanPushParent == false ? Tr.T("FORKS.THROUGH_PULLS") : string.Empty));
         else
-            lines.Add("This repository isn't a fork.");
+            lines.Add(Tr.T("FORKS.NOT_A_FORK"));
         return string.Join("\n", lines);
     }
 
@@ -188,9 +188,9 @@ public partial class MainWindow
     {
         return canPush switch
         {
-            true => "You can push to " + FullName(remote) + ".",
-            false => "You can't push to " + FullName(remote) + ".",
-            _ => "Urras couldn't check whether you can push to " + FullName(remote) + "."
+            true => Tr.T("FORKS.CAN_PUSH", ("repository", FullName(remote))),
+            false => Tr.T("FORKS.CANT_PUSH", ("repository", FullName(remote))),
+            _ => Tr.T("FORKS.COULDNT_CHECK_PUSH", ("repository", FullName(remote)))
         };
     }
 
@@ -246,20 +246,18 @@ public partial class MainWindow
         string platform = PlatformNameFor(target.Host);
         if (other == null)
         {
-            ViewOnlineButton.Content = "View on " + platform;
-            ToolTip.SetTip(ViewOnlineButton, "Opens " + FullName(target) + " in the browser.");
+            ViewOnlineButton.Content = Tr.T("FORKS.VIEW_ON", ("platform", platform));
+            ToolTip.SetTip(ViewOnlineButton, Tr.T("FORKS.OPENS", ("repository", FullName(target))));
             return;
         }
 
         // A fork names which side it opens, and the other one, so it's clear where the button goes
         RemoteIdentity.ReadAll(_repository.Path).TryGetValue(RemoteIdentity.ORIGIN, out RemoteIdentity? origin);
         bool fork = target.Key == origin?.Key;
-        ViewOnlineButton.Content = (fork ? "View fork on " : "View original on ") + platform;
+        ViewOnlineButton.Content = Tr.T(fork ? "FORKS.VIEW_FORK_ON" : "FORKS.VIEW_ORIGINAL_ON", ("platform", platform));
         ToolTip.SetTip(ViewOnlineButton, fork
-            ? "Opens your fork, " + FullName(target) + ". The original is " + FullName(other) + "; Repository " +
-              "settings can make this button open it instead."
-            : "Opens the original, " + FullName(target) + ". Your fork is " + FullName(other) + "; Repository " +
-              "settings can make this button open it instead.");
+            ? Tr.T("FORKS.OPENS_FORK", ("fork", FullName(target)), ("original", FullName(other)))
+            : Tr.T("FORKS.OPENS_ORIGINAL", ("original", FullName(target)), ("fork", FullName(other))));
     }
 
     private async Task ViewOnlineAsync(string? path, bool other)
@@ -271,7 +269,7 @@ public partial class MainWindow
         RemoteIdentity? page = other ? alternative : target;
         if (page?.WebUrl is not { } url)
         {
-            SetStatus("This repository has no remote on a website.", true);
+            SetStatus(Tr.T("FORKS.NO_REMOTE_ON_WEBSITE"), true);
             return;
         }
 
@@ -288,7 +286,7 @@ public partial class MainWindow
         string platform = PlatformNameFor(origin.Host);
         string url = site + FilePagePath(platform, revision) + Uri.EscapeDataString(revision) + "/" +
                      string.Join("/", path.Replace('\\', '/').Split('/').Select(Uri.EscapeDataString));
-        AddMenuItem(menu, "View on " + platform, () => Report(SystemShell.OpenUrl(url)));
+        AddMenuItem(menu, Tr.T("FORKS.VIEW_ON", ("platform", platform)), () => Report(SystemShell.OpenUrl(url)));
     }
 
     // A commit's page on the repository's website, or null without one
@@ -344,8 +342,10 @@ public partial class MainWindow
             return;
 
         string platform = PlatformNameFor(target.Host);
-        AddMenuItem(menu, "View " + FullName(target) + " on " + platform, () => ViewOnlineAsync(path, false));
+        AddMenuItem(menu, Tr.T("FORKS.VIEW_ON_PLATFORM", ("repository", FullName(target)), ("platform", platform)),
+                    () => ViewOnlineAsync(path, false));
         if (other?.WebUrl != null)
-            AddMenuItem(menu, "View " + FullName(other) + " on " + platform, () => ViewOnlineAsync(path, true));
+            AddMenuItem(menu, Tr.T("FORKS.VIEW_ON_PLATFORM", ("repository", FullName(other)), ("platform", platform)),
+                        () => ViewOnlineAsync(path, true));
     }
 }

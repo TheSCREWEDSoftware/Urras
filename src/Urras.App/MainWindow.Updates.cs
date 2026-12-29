@@ -1,3 +1,4 @@
+using Urras.Core.Localization;
 using Urras.Core.Settings;
 
 namespace Urras.App;
@@ -36,23 +37,23 @@ public partial class MainWindow
         UpdateButton.IsVisible = newer != null;
         if (newer != null)
         {
-            UpdateButton.Content = "Urras " + newer.Version + " is out";
-            Avalonia.Controls.ToolTip.SetTip(UpdateButton, "Open the release page to download it");
+            UpdateButton.Content = Tr.T("UPDATES.URRAS_OUT", ("newer", newer.Version));
+            Avalonia.Controls.ToolTip.SetTip(UpdateButton, Tr.T("UPDATES.OPEN_RELEASE_PAGE_DOWNLOAD"));
         }
 
         if (!asked)
             return;
         if (newer != null)
         {
-            if (await Dialogs.ConfirmAsync(this, "Check for updates", "Urras " + newer.Version + " is out; you " +
-                                                                      "have " + AppVersion() + ".", "Open its page"))
+            if (await Dialogs.ConfirmAsync(this, Tr.T("UPDATES.CHECK"),
+                                           Tr.T("UPDATES.URRAS_OUT_YOU_HAVE", ("version", newer.Version),
+                                                ("yours", AppVersion())), Tr.T("UPDATES.OPEN_PAGE")))
                 OpenNewRelease();
         }
         else
         {
-            await Dialogs.ShowTextAsync(this, "Check for updates", "No newer Urras was found (you have " +
-                                                                   AppVersion() + "), or GitHub couldn't be " +
-                                                                   "reached.");
+            await Dialogs.ShowTextAsync(this, Tr.T("UPDATES.CHECK"),
+                                        Tr.T("UPDATES.NO_NEWER_URRAS_WAS", ("yours", AppVersion())));
         }
     }
 
