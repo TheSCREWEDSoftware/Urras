@@ -13,6 +13,9 @@ public static class AvatarCache
     private static readonly HttpClient Http = CreateClient();
     private static readonly Dictionary<string, Task<Bitmap?>> Loading = new Dictionary<string, Task<Bitmap?>>();
 
+    // Tests set this, so they never reach a website; pictures already kept are still shown
+    internal static bool Offline { get; set; }
+
     private static string Folder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Urras", "avatars");
 
@@ -47,7 +50,10 @@ public static class AvatarCache
         string file = Path.Combine(Folder, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(url)))[..32]);
         try
         {
-            if (!File.Exists(file) || DateTime.UtcNow - File.GetLastWriteTimeUtc(file) > MaxAge)
+            bool old = !File.Exists(file) || DateTime.UtcNow - File.GetLastWriteTimeUtc(file) > MaxAge;
+            if (old && Offline)
+                return File.Exists(file) ? TryOpen(file) : null;
+            if (old)
             {
                 byte[] bytes = await Http.GetByteArrayAsync(url);
                 Directory.CreateDirectory(Folder);
