@@ -69,6 +69,14 @@ public sealed partial class GitRepository
         return await Run("push", remote, "--delete", remoteBranch);
     }
 
+    // "origin/feature" deleted on origin
+    public Task<GitResult> DeleteRemoteBranchAsync(string upstream)
+    {
+        int slash = upstream.IndexOf('/');
+        return slash <= 0 ? Task.FromResult(new GitResult(-1, string.Empty, Tr.T("GIT.NO_REMOTE")))
+                          : Run("push", upstream[..slash], "--delete", upstream[(slash + 1)..]);
+    }
+
     // Adds a line to the .gitignore at the top of the repository, unless it's there already
     public async Task<GitResult> AddToGitIgnoreAsync(string pattern)
     {

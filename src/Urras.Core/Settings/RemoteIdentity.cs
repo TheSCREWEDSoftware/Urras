@@ -69,6 +69,17 @@ public sealed record RemoteIdentity(string Owner, string Name, string Host)
         return compact[PREFIX.Length..^2];
     }
 
+    // A branch's page on the website: GitHub's /tree/, GitLab's /-/tree/, Gitea's and Bitbucket's /src/
+    public string BranchAddress(string branch)
+    {
+        string site = "https://" + Host + "/" + Owner + "/" + Name;
+        string host = Host.ToLowerInvariant();
+        return host.Contains("gitlab") ? site + "/-/tree/" + branch
+            : host.Contains("bitbucket") ? site + "/src/" + branch
+            : host.Contains("gitea") || host.Contains("codeberg") ? site + "/src/branch/" + branch
+            : site + "/tree/" + branch;
+    }
+
     // The same repository on the same host, whatever the letter case or how it is reached
     public string Key => (Host + "/" + Owner + "/" + Name).ToLowerInvariant();
 
