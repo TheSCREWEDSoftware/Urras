@@ -14,20 +14,21 @@ public sealed record StatusChip(RepositoryNeeds Need, string Text, string Tip, I
     public const double ICON_SIZE = 10;
     public const double ICON_STROKE = 1.6;
 
-    private const string PUSH_ICON = "M5,9 L5,1.5 M1.8,4.7 L5,1.5 L8.2,4.7";
-    private const string PULL_ICON = "M5,1 L5,8.5 M1.8,5.3 L5,8.5 L8.2,5.3";
-    private const string DOT_ICON = "M1.6,5 A3.4,3.4 0 1 1 8.4,5 A3.4,3.4 0 1 1 1.6,5 Z";
-    private const string CONFLICT_ICON = "M5,1.2 L5,5.8 M5,8.6 L5,8.6";
-    private const string MISSING_ICON = "M2.2,2.2 L7.8,7.8 M7.8,2.2 L2.2,7.8";
+    // Parsed once and shared, as a long list makes many badges
+    private static readonly Geometry PushIcon = Geometry.Parse("M5,9 L5,1.5 M1.8,4.7 L5,1.5 L8.2,4.7");
+    private static readonly Geometry PullIcon = Geometry.Parse("M5,1 L5,8.5 M1.8,5.3 L5,8.5 L8.2,5.3");
+    private static readonly Geometry DotIcon = Geometry.Parse("M1.6,5 A3.4,3.4 0 1 1 8.4,5 A3.4,3.4 0 1 1 1.6,5 Z");
+    private static readonly Geometry ConflictIcon = Geometry.Parse("M5,1.2 L5,5.8 M5,8.6 L5,8.6");
+    private static readonly Geometry MissingIcon = Geometry.Parse("M2.2,2.2 L7.8,7.8 M7.8,2.2 L2.2,7.8");
 
-    public Geometry Icon => Geometry.Parse(Need switch
+    public Geometry Icon => Need switch
     {
-        RepositoryNeeds.Push => PUSH_ICON,
-        RepositoryNeeds.Pull => PULL_ICON,
-        RepositoryNeeds.Changes or RepositoryNeeds.Unpublished => DOT_ICON,
-        RepositoryNeeds.Conflicts => CONFLICT_ICON,
-        _ => MISSING_ICON
-    });
+        RepositoryNeeds.Push => PushIcon,
+        RepositoryNeeds.Pull => PullIcon,
+        RepositoryNeeds.Changes or RepositoryNeeds.Unpublished => DotIcon,
+        RepositoryNeeds.Conflicts => ConflictIcon,
+        _ => MissingIcon
+    };
 
     // Changed is a filled dot; unpublished is the same dot left hollow
     public IBrush? IconFill => Need == RepositoryNeeds.Changes ? Foreground : null;
