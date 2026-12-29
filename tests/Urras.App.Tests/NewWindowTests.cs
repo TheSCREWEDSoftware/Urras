@@ -100,6 +100,30 @@ public sealed class NewWindowTests
         owner.Close();
     }
 
+    // The release notes list every release with its kind badges; a required one offers Update now and Later
+    [AvaloniaFact]
+    public void ReleaseNotesShowAndAskForARequiredUpdate()
+    {
+        Window owner = Owner();
+        List<Release> releases = UpdateCheck.Read("""
+            [{"tag_name": "v9.1.0", "html_url": "https://x/v9.1.0", "published_at": "2026-12-20T10:00:00Z",
+              "body": "Mandatory: yes\nFixed: A crash (#9)"},
+             {"tag_name": "v0.1.0", "html_url": "https://x/v0.1.0", "body": "Added: Tabs"}]
+            """);
+        Ui.OpenAndClose(owner, () => new ReleaseNotesWindow("0.1.0", releases, DateTimeOffset.Now, false, _ => { })
+                                     .ShowDialog<UpdateChoice>(owner));
+
+        ReleaseNotesWindow required = new ReleaseNotesWindow("0.1.0", releases, null, true, _ => { });
+        Task<UpdateChoice> task = required.ShowDialog<UpdateChoice>(owner);
+        Ui.Pump(() => Shows(required, "Urras 9.1.0 is required"));
+        Assert.True(Shows(required, "Fixed") && Shows(required, "#9"), "the notes show with their badge and link");
+        Ui.Find<Button>(required, button => button.Content as string == "Later")
+          .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Ui.Pump(() => task.IsCompleted);
+        Assert.Equal(UpdateChoice.Later, task.Result);
+        owner.Close();
+    }
+
     // Notifications show their kind, reason and time, and marking one read takes it off without closing
     [AvaloniaFact]
     public void NotificationsStayOpenWhileMarkingRead()

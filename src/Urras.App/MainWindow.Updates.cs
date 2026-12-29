@@ -3,17 +3,17 @@ using Urras.Core.Settings;
 
 namespace Urras.App;
 
-// Once a day Urras asks GitHub whether a newer version is out, and a title bar button offers it
+// At each start Urras asks GitHub for its releases: a required one has to be installed, a newer one is offered
 public partial class MainWindow
 {
     // A moment after opening, so the check never slows the start
     private static readonly TimeSpan UPDATE_DELAY = TimeSpan.FromSeconds(5);
     private static readonly HttpClient UpdateHttp = new HttpClient();
-    private UpdateCheck.Release? _newRelease;
+    private List<Release>? _releases;
 
     private void InitializeUpdates()
     {
-        UpdateButton.Click += (_, _) => OpenNewRelease();
+        UpdateButton.Click += async (_, _) => await ShowReleaseNotesAsync(false);
         UpdatesItem.Click += async (_, _) => await CheckForUpdatesAsync(true);
         ShortcutsItem.Click += async (_, _) => await Dialogs.ShortcutsAsync(this);
         Opened += async (_, _) =>
@@ -23,43 +23,74 @@ public partial class MainWindow
         };
     }
 
-    // asked: from the Help menu, so it always checks and always answers
+    // asked: from the Help menu, so the releases always show; at start only a newer or required one does
     private async Task CheckForUpdatesAsync(bool asked)
     {
-        DateTimeOffset now = DateTimeOffset.Now;
-        if (!asked && (!_settings.CheckForUpdates || !UpdateCheck.IsDue(_settings.LastUpdateCheck, now)))
-            return;
-
-        UpdateCheck.Release? newer = await UpdateCheck.NewerAsync(UpdateHttp, AppVersion());
-        _settings.LastUpdateCheck = now;
+        List<Release>? releases = await UpdateCheck.ReleasesAsync(UpdateHttp, AppVersion());
+        _settings.LastUpdateCheck = DateTimeOffset.Now;
         _settings.Save();
-        _newRelease = newer;
-        UpdateButton.IsVisible = newer != null;
-        if (newer != null)
+        if (releases != null)
+            _releases = releases;
+        List<Release> newer = UpdateCheck.Newer(_releases ?? new List<Release>(), AppVersion());
+        UpdateButton.IsVisible = newer.Count > 0 && (asked || _settings.CheckForUpdates);
+        if (newer.Count > 0)
         {
-            UpdateButton.Content = Tr.T("UPDATES.URRAS_OUT", ("newer", newer.Version));
-            Avalonia.Controls.ToolTip.SetTip(UpdateButton, Tr.T("UPDATES.OPEN_RELEASE_PAGE_DOWNLOAD"));
+            UpdateButton.Content = Tr.T("UPDATES.OUT", ("app", UpdateCheck.APP), ("version", newer[0].Version));
+            Avalonia.Controls.ToolTip.SetTip(UpdateButton, Tr.T("UPDATES.SEE_WHATS_NEW"));
         }
 
-        if (!asked)
+        // A required version is asked for whatever the setting, as this one shouldn't be used any more
+        if (newer.Any(release => release.Mandatory))
+        {
+            await ShowReleaseNotesAsync(true);
             return;
-        if (newer != null)
-        {
-            if (await Dialogs.ConfirmAsync(this, Tr.T("UPDATES.CHECK"),
-                                           Tr.T("UPDATES.URRAS_OUT_YOU_HAVE", ("version", newer.Version),
-                                                ("yours", AppVersion())), Tr.T("UPDATES.OPEN_PAGE")))
-                OpenNewRelease();
         }
-        else
+
+        if (asked)
         {
-            await Dialogs.ShowTextAsync(this, Tr.T("UPDATES.CHECK"),
-                                        Tr.T("UPDATES.NO_NEWER_URRAS_WAS", ("yours", AppVersion())));
+            await ShowReleaseNotesAsync(false, releases == null);
+            return;
         }
+
+        if (newer.Count > 0 && _settings.CheckForUpdates && !_settings.UpdateNoticeAsked)
+            await AskAboutNoticesAsync(newer[0]);
     }
 
-    private void OpenNewRelease()
+    // The first time a newer version is found: keep telling, or only when Help › Check for updates is used
+    private async Task AskAboutNoticesAsync(Release newer)
     {
-        if (_newRelease != null && SystemShell.OpenUrl(_newRelease.Url) is { } problem)
+        int choice = await Dialogs.PickActionAsync(this, Tr.T("UPDATES.ASK_TITLE"),
+                                                   Tr.T("UPDATES.ASK_TEXT", ("app", UpdateCheck.APP),
+                                                        ("version", newer.Version)),
+                                                   null, Tr.T("UPDATES.ASK_YES"), Tr.T("UPDATES.ASK_NO"));
+        if (choice < 0)
+            return;
+        _settings.UpdateNoticeAsked = true;
+        _settings.CheckForUpdates = choice == 0;
+        _settings.Save();
+        UpdateButton.IsVisible = _settings.CheckForUpdates;
+    }
+
+    // unreachable: GitHub didn't answer this time, so what was found before is shown with that said
+    private async Task ShowReleaseNotesAsync(bool required, bool unreachable = false)
+    {
+        ReleaseNotesWindow window = new ReleaseNotesWindow(AppVersion(), unreachable ? null : _releases,
+                                                           _settings.LastUpdateCheck, required, OpenPage);
+        UpdateChoice choice = await window.ShowDialog<UpdateChoice>(this);
+        if (!required)
+            return;
+
+        // Update now opens the download; either way this version closes, as it shouldn't be used any more
+        if (choice == UpdateChoice.UpdateNow &&
+            UpdateCheck.Newer(_releases ?? new List<Release>(), AppVersion()).FirstOrDefault() is { } latest)
+            OpenPage(latest.Url);
+        _exiting = true;
+        Close();
+    }
+
+    private void OpenPage(string url)
+    {
+        if (SystemShell.OpenUrl(url) is { } problem)
             SetStatus(problem, true);
     }
 

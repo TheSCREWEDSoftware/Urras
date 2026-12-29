@@ -16,7 +16,8 @@ public static class ThemeBrushes
     private static readonly string[] FaintKeys =
     {
         ThemeColours.WARNING, ThemeColours.ACCENT, ThemeColours.INFO, ThemeColours.ADDED, ThemeColours.ERROR,
-        ThemeColours.STATUS_PUSH, ThemeColours.STATUS_PULL, ThemeColours.STATUS_CHANGES, ThemeColours.STATUS_CONFLICT
+        ThemeColours.STATUS_PUSH, ThemeColours.STATUS_PULL, ThemeColours.STATUS_CHANGES, ThemeColours.STATUS_CONFLICT,
+        ThemeColours.MUTED_TEXT
     };
 
     private static Dictionary<string, IBrush> _brushes = Build(Theme.BuiltIn(ThemeBase.Dark));
