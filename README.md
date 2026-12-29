@@ -147,6 +147,18 @@ demo repository with branches, beside Urras's own projects.
 <table>
   <tr>
     <td width="50%">
+      <img src="docs/screenshots/repository-list.png"
+           alt="Screenshot: The list grouped by folder, each repository's badges in colour and a summary to filter by"><br>
+      The list grouped by folder, each repository's badges in colour and a summary to filter by
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/several-repositories.png"
+           alt="Screenshot: Several repositories picked at once: fetch them, or pull and push only those that need it"><br>
+      Several repositories picked at once: fetch them, or pull and push only those that need it
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
       <img src="docs/screenshots/missing.png"
            alt="Screenshot: A repository whose folder is gone: Locate, Scan drives, Clone again or Remove"><br>
       A repository whose folder is gone: Locate, Scan drives, Clone again or Remove
@@ -165,8 +177,8 @@ demo repository with branches, beside Urras's own projects.
     </td>
     <td width="50%">
       <img src="docs/screenshots/repository-menu.png"
-           alt="Screenshot: A repository's menu: open it elsewhere, view it on GitHub, fetch, pull, pin and group"><br>
-      A repository's menu: open it elsewhere, view it on GitHub, fetch, pull, pin and group
+           alt="Screenshot: A repository's menu, also on its name at the top"><br>
+      A repository's menu, also on its name at the top: open it elsewhere, fetch, pull, push, pin and group
     </td>
   </tr>
   <tr>
@@ -504,6 +516,9 @@ demo repository with branches, beside Urras's own projects.
   contribute to the parent or are for your own purposes, and say what you can push to; a push refused for
   lack of access offers to fork and push there, and a fork whose upstream points elsewhere is offered the fix
 
+
+<img src="docs/screenshots/notifications.png" alt="Screenshot: Notifications: what each is, where, why and when">
+
 </details>
 
 <details>
@@ -628,6 +643,8 @@ are.
 
 Every language but English was translated automatically by Claude Opus 5.5 (Anthropic), and the Language page says so
 for each one. Corrections from people who speak them are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+<img src="docs/screenshots/languages.png" alt="Screenshot: Urras in each of the nine languages">
 
 - `URRAS_LANGUAGE`, such as `deDE` or `zhTW`, sets the language for one run.
 - The texts are JSON files nested the way Keira3's are, with `{{name}}` where something is filled in. A file put in an
