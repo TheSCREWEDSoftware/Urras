@@ -49,7 +49,8 @@ public sealed class ChangeKindBadge : Control
         IBrush brush = new SolidColorBrush(Color.Parse(ColourOf(file.Kind)));
         Pen pen = new Pen(brush, STROKE);
         double half = STROKE / 2;
-        context.DrawRectangle(null, pen, new Rect(half, half, SIZE - STROKE, SIZE - STROKE), 2.5, 2.5);
+        // Filled see-through, so the pointer finds the whole square and its tooltip shows
+        context.DrawRectangle(Brushes.Transparent, pen, new Rect(half, half, SIZE - STROKE, SIZE - STROKE), 2.5, 2.5);
 
         const double MIDDLE = SIZE / 2;
         const double ARM = 3;
