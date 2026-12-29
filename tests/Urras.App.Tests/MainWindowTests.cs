@@ -58,7 +58,10 @@ public sealed class MainWindowTests : IDisposable
                                                 .SelectMany(node => node.SelfAndDescendants())
                                                 .Where(node => node.Path != null).ToList();
         Assert.Equal(3, repositories.Count);
-        Assert.Equal("main", window.FindControl<TextBlock>("BranchButtonText")!.Text);
+        // The first window of a run can take longer than a second to open its repository
+        TextBlock branch = window.FindControl<TextBlock>("BranchButtonText")!;
+        Ui.Pump(() => branch.Text == "main");
+        Assert.Equal("main", branch.Text);
 
         // The branch picker opens without an error
         window.FindControl<Button>("BranchButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
