@@ -1951,6 +1951,7 @@
     "SWITCH": "Passer sur {{branch}}",
     "OPEN_PARENT": "Ouvrir {{parent}}",
     "SWITCHING": "Passage sur {{branch}}…",
-    "SWITCHED": "Sur {{branch}} ; ce sous-module peut maintenant être modifié."
+    "SWITCHED": "Sur {{branch}} ; ce sous-module peut maintenant être modifié.",
+    "COPY_COMMIT": "Copier le hash complet du commit\n{{hash}}"
   }
 }

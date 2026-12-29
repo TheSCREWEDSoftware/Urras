@@ -1896,6 +1896,7 @@
     "SWITCH": "{{branch}}(으)로 전환",
     "OPEN_PARENT": "{{parent}} 열기",
     "SWITCHING": "{{branch}}(으)로 전환하는 중…",
-    "SWITCHED": "{{branch}}에 있습니다. 이제 이 하위 모듈을 편집할 수 있습니다."
+    "SWITCHED": "{{branch}}에 있습니다. 이제 이 하위 모듈을 편집할 수 있습니다.",
+    "COPY_COMMIT": "커밋의 전체 해시 복사\n{{hash}}"
   }
 }

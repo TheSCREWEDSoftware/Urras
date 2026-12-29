@@ -1896,6 +1896,7 @@
     "SWITCH": "切换到 {{branch}}",
     "OPEN_PARENT": "打开 {{parent}}",
     "SWITCHING": "正在切换到 {{branch}}…",
-    "SWITCHED": "已在 {{branch}} 上；现在可以编辑这个子模块。"
+    "SWITCHED": "已在 {{branch}} 上；现在可以编辑这个子模块。",
+    "COPY_COMMIT": "复制该提交的完整哈希\n{{hash}}"
   }
 }

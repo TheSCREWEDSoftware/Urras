@@ -1896,6 +1896,7 @@
     "SWITCH": "切換到 {{branch}}",
     "OPEN_PARENT": "開啟 {{parent}}",
     "SWITCHING": "正在切換到 {{branch}}…",
-    "SWITCHED": "已在 {{branch}} 上；現在可以編輯這個子模組。"
+    "SWITCHED": "已在 {{branch}} 上；現在可以編輯這個子模組。",
+    "COPY_COMMIT": "複製該提交的完整雜湊\n{{hash}}"
   }
 }
