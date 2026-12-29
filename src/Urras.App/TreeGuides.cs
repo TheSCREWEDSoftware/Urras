@@ -96,7 +96,7 @@ public sealed class TreeGuides : Decorator
     {
         List<double> middles = this.GetVisualDescendants().OfType<TextBlock>()
             .Select(text => text.TranslatePoint(new Point(0, text.Bounds.Height / 2), this)?.Y)
-            .OfType<double>().ToList();
+            .OfType<double>().Select(y => Math.Round(y)).Distinct().ToList();
         if (middles.Count == 0)
             middles.Add(Bounds.Height / 2);
         return middles;

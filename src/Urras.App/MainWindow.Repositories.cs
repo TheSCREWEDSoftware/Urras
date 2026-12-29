@@ -101,7 +101,8 @@ public partial class MainWindow
         // While searching, everything found is shown opened up, without changing what is saved as collapsed
         string query = RepositorySearchBox.Text?.Trim() ?? string.Empty;
         _searching = query.Length > 0;
-        tree = RepositoryLayout.Filter(tree, query);
+        tree = FilterByNeeds(RepositoryLayout.Filter(tree, query));
+        _searching |= _needsFilter != RepositoryNeeds.None;
 
         _repositoryNodes.Clear();
         _rootNodes = new ObservableCollection<RepositoryNode>(tree.Select(node => CreateNode(node, null)));
@@ -304,6 +305,7 @@ public partial class MainWindow
     {
         foreach (RepositoryNode node in _rootNodes.SelectMany(root => root.SelfAndDescendants()))
             node.UpdateGroupDetail(_summaries);
+        UpdateNeedsBar();
     }
 
     // Adding and removing

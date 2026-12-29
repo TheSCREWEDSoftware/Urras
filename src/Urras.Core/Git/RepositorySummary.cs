@@ -15,6 +15,19 @@ public enum RepositoryState
     Published
 }
 
+// What a repository is waiting on, for the list's badges, group counts and filters
+[Flags]
+public enum RepositoryNeeds
+{
+    None = 0,
+    Push = 1,
+    Pull = 2,
+    Changes = 4,
+    Conflicts = 8,
+    Unpublished = 16,
+    Missing = 32
+}
+
 // What the repository list shows next to each repository
 public sealed class RepositorySummary
 {
@@ -25,7 +38,14 @@ public sealed class RepositorySummary
     public int Ahead { get; init; }
     public int Behind { get; init; }
     public int Changes { get; init; }
+    public int Conflicts { get; init; }
     public IReadOnlyList<string> Remotes { get; init; } = Array.Empty<string>();
+
+    public RepositoryNeeds Needs =>
+        State == RepositoryState.Missing ? RepositoryNeeds.Missing
+        : (Ahead > 0 ? RepositoryNeeds.Push : 0) | (Behind > 0 ? RepositoryNeeds.Pull : 0) |
+          (Changes > Conflicts ? RepositoryNeeds.Changes : 0) | (Conflicts > 0 ? RepositoryNeeds.Conflicts : 0) |
+          (State != RepositoryState.Published ? RepositoryNeeds.Unpublished : 0);
 
     // "origin" for an upstream of "origin/main"
     public string? UpstreamRemote
@@ -73,6 +93,7 @@ public sealed class RepositorySummary
             Ahead = status.Ahead,
             Behind = status.Behind,
             Changes = changes,
+            Conflicts = status.Unstaged.Count(change => change.Kind == ChangeKind.Conflicted),
             Remotes = remotes
         };
     }

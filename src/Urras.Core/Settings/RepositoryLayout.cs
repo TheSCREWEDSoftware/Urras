@@ -176,6 +176,33 @@ public static class RepositoryLayout
         return words.Length == 0 ? nodes.ToList() : FilterNodes(nodes, words, string.Empty);
     }
 
+    // Only the repositories keep accepts, and the groups holding them
+    public static List<RepositoryTreeNode> Keep(IEnumerable<RepositoryTreeNode> nodes, Func<string, bool> keep)
+    {
+        List<RepositoryTreeNode> kept = new List<RepositoryTreeNode>();
+        foreach (RepositoryTreeNode node in nodes)
+        {
+            if (node.RepositoryPath != null)
+            {
+                if (keep(node.RepositoryPath))
+                    kept.Add(node);
+                continue;
+            }
+
+            List<RepositoryTreeNode> children = Keep(node.Children, keep);
+            if (children.Count == 0)
+                continue;
+            RepositoryTreeNode copy = new RepositoryTreeNode(node.Name, node.RepositoryPath, node.Folder, node.Item)
+            {
+                IsPinned = node.IsPinned
+            };
+            copy.Children.AddRange(children);
+            kept.Add(copy);
+        }
+
+        return kept;
+    }
+
     private static List<RepositoryTreeNode> FilterNodes(IEnumerable<RepositoryTreeNode> nodes, string[] words,
                                                         string groups)
     {

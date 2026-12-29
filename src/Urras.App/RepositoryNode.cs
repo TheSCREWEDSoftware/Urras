@@ -13,7 +13,6 @@ public sealed class RepositoryNode : INotifyPropertyChanged
     private const double MISSING_OPACITY = 0.55;
 
     private static IBrush MutedBrush => ThemeBrushes.MutedText;
-    private static IBrush AttentionBrush => ThemeBrushes.Attention;
     private static IBrush LocalBrush => ThemeBrushes.Warning;
     private static IBrush MissingBrush => ThemeBrushes.Error;
 
@@ -61,20 +60,23 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         }
     }
 
-    // "16 ↑" in a badge at the row's end, as on the branch and push buttons; empty when level with the remote
-    public string Counts
+    // Coloured badges at the start of the second line: ↑3 to push, ↓2 to pull, ●5 changed, !1 conflicted
+    public IReadOnlyList<StatusChip> Chips
     {
-        get => _counts;
+        get => _chips;
         private set
         {
-            _counts = value;
+            _chips = value;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(HasCounts));
+            OnPropertyChanged(nameof(HasChips));
         }
     }
 
-    public bool HasCounts => _counts.Length > 0;
-    private string _counts = string.Empty;
+    public bool HasChips => _chips.Count > 0;
+    private IReadOnlyList<StatusChip> _chips = Array.Empty<StatusChip>();
+
+    // What the repository waits on, for the filters above the list
+    public RepositoryNeeds Needs { get; private set; }
 
     public string Detail
     {
@@ -113,7 +115,8 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         {
             Detail = "missing: folder not found";
             DetailBrush = MissingBrush;
-            Counts = string.Empty;
+            Chips = Array.Empty<StatusChip>();
+            Needs = summary.Needs;
             ItemOpacity = MISSING_OPACITY;
             return;
         }
@@ -121,7 +124,6 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         ItemOpacity = 1.0;
         string branch = summary.IsDetached ? "detached" : summary.Branch ?? "?";
         string text;
-        string counts = string.Empty;
         IBrush brush = MutedBrush;
 
         switch (summary.State)
@@ -141,22 +143,14 @@ public sealed class RepositoryNode : INotifyPropertyChanged
             default:
             {
                 text = branch + " · " + summary.UpstreamRemote + (owner == null ? string.Empty : " · by " + owner);
-                counts = SyncState.Counts(summary.Ahead, summary.Behind);
-                if (summary.Ahead > 0 || summary.Behind > 0)
-                    brush = AttentionBrush;
                 break;
             }
         }
 
-        if (summary.Changes > 0)
-        {
-            text += " · ●" + summary.Changes;
-            brush = AttentionBrush;
-        }
-
         Detail = text;
         DetailBrush = brush;
-        Counts = counts;
+        Chips = StatusChip.ForRepository(summary);
+        Needs = summary.Needs;
     }
 
     // A repository folder holding listed ones, not in the list itself until it's opened
@@ -166,20 +160,19 @@ public sealed class RepositoryNode : INotifyPropertyChanged
         DetailBrush = MutedBrush;
     }
 
-    // "4 repositories · 2 need attention"
+    // "4 repositories", with a badge for each kind of thing waiting: ↑2 to push, ●1 changed
     public void UpdateGroupDetail(IReadOnlyDictionary<string, RepositorySummary> summaries)
     {
         if (!IsGroup)
             return;
 
         List<string> repositories = RepositoryLayout.AllRepositories(Source).ToList();
-        int attention = repositories.Count(path =>
-            summaries.TryGetValue(RepositoryLayout.Normalize(path), out RepositorySummary? summary) &&
-            NeedsAttention(summary));
-
-        Detail = repositories.Count + (repositories.Count == 1 ? " repository" : " repositories") +
-                 (attention > 0 ? " · " + attention + " need attention" : string.Empty);
-        DetailBrush = attention > 0 ? AttentionBrush : MutedBrush;
+        List<RepositorySummary> known = repositories
+            .Select(path => summaries.GetValueOrDefault(RepositoryLayout.Normalize(path)))
+            .OfType<RepositorySummary>().ToList();
+        Detail = repositories.Count + (repositories.Count == 1 ? " repository" : " repositories");
+        DetailBrush = MutedBrush;
+        Chips = StatusChip.ForGroup(known);
     }
 
     public IEnumerable<RepositoryNode> SelfAndDescendants()
@@ -194,12 +187,6 @@ public sealed class RepositoryNode : INotifyPropertyChanged
 
     // "Echo Flint Engine / 0_Engine"
     public string FullName => Parent == null ? Name : Parent.FullName + " / " + Name;
-
-    private static bool NeedsAttention(RepositorySummary summary)
-    {
-        return summary.State != RepositoryState.Published || summary.Changes > 0 || summary.Ahead > 0 ||
-               summary.Behind > 0;
-    }
 
     private void OnPropertyChanged([CallerMemberName] string? name = null)
     {

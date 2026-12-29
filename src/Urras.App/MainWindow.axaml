@@ -466,6 +466,8 @@ by owner (like GitHub Desktop), or by hand">
                  Watermark="Search repositories (Ctrl+F)"
                  ToolTip.Tip="Shows the repositories whose name, folder or group contains every word typed.
 Esc clears it" />
+        <!-- Everything waiting across all repositories; a badge shows only those, and clicking it again shows all -->
+        <WrapPanel x:Name="NeedsBar" DockPanel.Dock="Top" Margin="0,0,0,4" />
         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
           <Button x:Name="AddRepositoryButton" Content="Add…" Margin="0,0,6,6" />
           <Button x:Name="CloneButton" Content="Clone…" Margin="0,0,6,6" />
@@ -476,29 +478,71 @@ Esc clears it" />
                   ToolTip.Tip="Remove the selected repository from the list, or the selected group" />
         </WrapPanel>
         <Panel>
-          <TreeView x:Name="RepositoryTree" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <!-- Room on the right for the scroll bar, so it never covers a row -->
+          <TreeView x:Name="RepositoryTree" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="0,0,14,0">
             <TreeView.Styles>
               <Style Selector="TreeViewItem">
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+              </Style>
+              <!-- The highlight is drawn behind the row's own text, not across the guides of the rows above -->
+              <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="TreeViewItem:pressed /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="TreeViewItem:selected:pointerover /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="Border.repositoryRow:pointerover">
+                <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundPointerOver}" />
+              </Style>
+              <Style Selector="Border.repositoryRow.selected">
+                <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelected}" />
+              </Style>
+              <Style Selector="Border.repositoryRow.selected:pointerover">
+                <Setter Property="Background" Value="{DynamicResource TreeViewItemBackgroundSelectedPointerOver}" />
               </Style>
             </TreeView.Styles>
             <TreeView.ItemTemplate>
               <TreeDataTemplate ItemsSource="{Binding Children}">
                 <local:TreeGuides>
-                  <!-- The count badge sits beside both lines, centred on the whole entry -->
-                  <DockPanel Margin="0,2" Opacity="{Binding ItemOpacity}">
-                    <Border DockPanel.Dock="Right" IsVisible="{Binding HasCounts}" Margin="6,0,0,0"
-                            Background="{DynamicResource Urras.Badge}" CornerRadius="8" Padding="6,0"
-                            VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Counts}" FontSize="11" FontWeight="SemiBold" />
-                    </Border>
+                  <Border Classes="repositoryRow" Classes.selected="{Binding $parent[TreeViewItem].IsSelected}"
+                          CornerRadius="6" Padding="6,2" Opacity="{Binding ItemOpacity}">
                     <StackPanel>
                       <TextBlock Text="{Binding Name}" FontWeight="{Binding NameWeight}"
                                  TextTrimming="CharacterEllipsis" />
-                      <TextBlock Text="{Binding Detail}" Foreground="{Binding DetailBrush}" FontSize="11"
-                                 TextTrimming="CharacterEllipsis" />
+                      <!-- Badges first, so what a repository waits on is the first thing read -->
+                      <WrapPanel>
+                        <ItemsControl ItemsSource="{Binding Chips}" IsVisible="{Binding HasChips}"
+                                      Margin="0,1,4,1">
+                          <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                              <WrapPanel />
+                            </ItemsPanelTemplate>
+                          </ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Border Background="{Binding Background}" BorderBrush="{Binding Border}"
+                                      BorderThickness="1" CornerRadius="8" Padding="6,0" Margin="0,1,4,1"
+                                      ToolTip.Tip="{Binding Tip}">
+                                <TextBlock Text="{Binding Text}" Foreground="{Binding Foreground}"
+                                           FontSize="12" FontWeight="SemiBold" />
+                              </Border>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Detail}" Foreground="{Binding DetailBrush}" FontSize="11"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      </WrapPanel>
                     </StackPanel>
-                  </DockPanel>
+                  </Border>
                 </local:TreeGuides>
               </TreeDataTemplate>
             </TreeView.ItemTemplate>

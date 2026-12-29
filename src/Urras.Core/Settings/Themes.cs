@@ -21,6 +21,10 @@ public static class ThemeColours
     public const string MUTED_TEXT = "MutedText";
     public const string ERROR = "Error";
     public const string ATTENTION = "Attention";
+    public const string STATUS_PUSH = "StatusPush";
+    public const string STATUS_PULL = "StatusPull";
+    public const string STATUS_CHANGES = "StatusChanges";
+    public const string STATUS_CONFLICT = "StatusConflict";
     public const string WARNING = "Warning";
     public const string ADDED = "Added";
     public const string REMOVED = "Removed";
@@ -65,6 +69,10 @@ public static class ThemeColours
         new ThemeColour(ERROR, "Errors and missing repositories", "#FF7B72", "#CF222E"),
         new ThemeColour(ATTENTION, "Commits to push or pull, changes waiting", "#79C0FF", "#0969DA"),
         new ThemeColour(WARNING, "Warnings, local-only branches, conflicts", "#E3B341", "#9A6700"),
+        new ThemeColour(STATUS_PUSH, "Repository list: commits to push", "#79C0FF", "#0969DA"),
+        new ThemeColour(STATUS_PULL, "Repository list: commits to pull", "#F0883E", "#BC4C00"),
+        new ThemeColour(STATUS_CHANGES, "Repository list: changed files", "#E3B341", "#9A6700"),
+        new ThemeColour(STATUS_CONFLICT, "Repository list: conflicted files", "#FF7B72", "#CF222E"),
         new ThemeColour(ADDED, "Added, in statistics", "#57AB5A", "#1A7F37"),
         new ThemeColour(REMOVED, "Removed, in statistics", "#E5534B", "#CF222E"),
         new ThemeColour(ACCENT, "Accent: selection, main buttons, checkboxes, bisect banner", "#8B7CF6", "#6E56CF"),
