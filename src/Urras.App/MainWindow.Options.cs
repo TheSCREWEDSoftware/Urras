@@ -23,6 +23,7 @@ public partial class MainWindow
             return;
 
         OptionsWindow window = new OptionsWindow(_settings, _accounts, AddAccountAsync, section);
+        string language = _settings.Language;
         int tabSize = _settings.TabSize;
         bool fileGap = _settings.CombinedFileGap;
         string scheme = CodeColourer.Scheme;
@@ -30,6 +31,8 @@ public partial class MainWindow
             return;
 
         ApplyPreferences();
+        if (_settings.Language != language)
+            await OfferRestartAsync(_settings.Language);
         // A diff on screen is only rebuilt when its text changes, so a new layout forgets the old text
         bool layout = _settings.TabSize != tabSize || _settings.CombinedFileGap != fileGap ||
                       CodeColourer.Scheme != scheme;
@@ -110,6 +113,26 @@ public partial class MainWindow
                                                     new Typeface(family.Length > 0 ? family : TextLook.DEFAULT_FONTS),
                                                     _settings.FontSizeFor(_settings.ThemeKey), null);
         return formatted.Width;
+    }
+
+    // Windows are built in one language, so a new one shows after a restart
+    private async Task OfferRestartAsync(string code)
+    {
+        Tr.Use(code);
+        string title = Tr.T("OPTIONS.LANGUAGE_TITLE");
+        // Run through dotnet while developing there's no program of its own to start again
+        if (Environment.ProcessPath is not { } program ||
+            !Path.GetFileNameWithoutExtension(program).Equals("Urras", StringComparison.OrdinalIgnoreCase))
+        {
+            await Dialogs.NoticeAsync(this, title, Tr.T("OPTIONS.LANGUAGE_LATER"));
+            return;
+        }
+
+        if (!await Dialogs.ConfirmAsync(this, title, Tr.T("OPTIONS.LANGUAGE_RESTART"), Tr.T("OPTIONS.RESTART_NOW")))
+            return;
+        App.RestartRequested = true;
+        _exiting = true;
+        Close();
     }
 
     // Formats, tab size, theme and the summary counter, at startup and after Options is saved

@@ -534,7 +534,15 @@
     "MARKED_CHANGED_LINES": "Marked in changed lines",
     "LINE_CHANGED_PART_DIFFERS": "In a line that changed, the part that differs from the old line is marked. Whole words marks every word holding a change; only the characters marks just what differs.",
     "CHANGED_FROM_TO": "Changed {{setting}} from {{before}} to {{after}} ({{page}})",
-    "EMPTY": "(empty)"
+    "EMPTY": "(empty)",
+    "SECTION_LANGUAGE": "Language",
+    "LANGUAGE_SYSTEM": "Same as the system ({{language}})",
+    "INTERFACE_LANGUAGE": "Interface language",
+    "LANGUAGE_HINT": "Menus, buttons and messages use this language. Commit messages, branch names and Git's own output stay as they are.",
+    "LANGUAGE_TITLE": "Language",
+    "LANGUAGE_LATER": "The new language shows the next time Urras starts.",
+    "LANGUAGE_RESTART": "The new language shows after Urras starts again. Restart now?",
+    "RESTART_NOW": "Restart now"
   },
   "SIGN_IN": {
     "SIGN": "Sign in to {{platform}}",

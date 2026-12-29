@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -24,6 +25,7 @@ public sealed class OptionsWindow : Window
     public static readonly string PromptsSection = Tr.T("OPTIONS.SECTION_PROMPTS");
     public static readonly string AssistantSection = Tr.T("OPTIONS.SECTION_ASSISTANT");
     public static readonly string AdvancedSection = Tr.T("OPTIONS.SECTION_ADVANCED");
+    public static readonly string LanguageSection = Tr.T("OPTIONS.SECTION_LANGUAGE");
 
     private const double WINDOW_WIDTH = 820;
     private const double WINDOW_HEIGHT = 620;
@@ -31,8 +33,8 @@ public sealed class OptionsWindow : Window
 
     private static readonly string[] Sections =
     {
-        AccountsSection, IntegrationsSection, GitSection, AppearanceSection, PromptsSection, AssistantSection,
-        AdvancedSection
+        AccountsSection, IntegrationsSection, GitSection, AppearanceSection, LanguageSection, PromptsSection,
+        AssistantSection, AdvancedSection
     };
     private static readonly int[] TabSizes = { 1, 2, 3, 4, 5, 6, 8, 10, 12 };
     private static readonly int[] FetchIntervals = { 0, 5, 10, 15, 30, 60 };
@@ -106,6 +108,8 @@ public sealed class OptionsWindow : Window
     private readonly ComboBox _dateFormat;
     private readonly ComboBox _timeFormat;
     private readonly ComboBox _tabSize;
+    private readonly ComboBox _language = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly TextBlock _translatedBy = new TextBlock { TextWrapping = TextWrapping.Wrap };
     private readonly ComboBox _inlineHighlight;
     private readonly CheckBox _jumpToChange;
     private readonly CheckBox _fileGap;
@@ -267,6 +271,7 @@ public sealed class OptionsWindow : Window
         _pages[IntegrationsSection] = IntegrationsPage();
         _pages[GitSection] = GitPage();
         _pages[AppearanceSection] = AppearancePage();
+        _pages[LanguageSection] = LanguagePage();
         _pages[PromptsSection] = PromptsPage();
         _assistantKind = Combo(AssistantKinds, null);
         _assistantKind.SelectedIndex = (int)settings.Assistant.Kind;
@@ -1002,6 +1007,8 @@ public sealed class OptionsWindow : Window
         _settings.TimeFormat = DisplayFormats.Times[Math.Max(0, _timeFormat.SelectedIndex)];
         _settings.RelativeDates = _relativeDates.IsChecked == true;
         _settings.TabSize = TabSizes[Math.Max(0, _tabSize.SelectedIndex)];
+        _settings.Language = _language.SelectedIndex > 0 ? Languages.All[_language.SelectedIndex - 1].Code
+                                                         : string.Empty;
         _settings.InlineHighlight = _inlineHighlight.SelectedIndex == 1 ? InlineHighlight.Words
                                                                         : InlineHighlight.Characters;
         _settings.JumpToFirstChange = _jumpToChange.IsChecked == true;
@@ -1082,6 +1089,35 @@ public sealed class OptionsWindow : Window
     }
 
     // Building blocks
+
+    // The system's language first, then every language by its own name; who translated it shows below
+    private Control LanguagePage()
+    {
+        Language system = Languages.FromCulture(CultureInfo.CurrentUICulture);
+        List<string> labels = new List<string> { Tr.T("OPTIONS.LANGUAGE_SYSTEM", ("language", system.Label)) };
+        labels.AddRange(Languages.All.Select(language => language.Label));
+        _language.ItemsSource = labels;
+        _language.SelectedIndex = Languages.All.ToList().FindIndex(language => language.Code == _settings.Language) + 1;
+        _language.SelectionChanged += (_, _) => ShowTranslator();
+        ShowTranslator();
+        _tracker.Track(LanguageSection, Tr.T("OPTIONS.INTERFACE_LANGUAGE"), () => Selected(_language));
+        return Page(Heading(Tr.T("OPTIONS.INTERFACE_LANGUAGE")), _language, _translatedBy,
+                    Note(Tr.T("OPTIONS.LANGUAGE_HINT")));
+    }
+
+    private Language ChosenLanguage()
+    {
+        return _language.SelectedIndex > 0 ? Languages.All[_language.SelectedIndex - 1]
+                                           : Languages.FromCulture(CultureInfo.CurrentUICulture);
+    }
+
+    // A translation's own credit line, in its own language
+    private void ShowTranslator()
+    {
+        string credit = Tr.Table(ChosenLanguage().Code).Get("LANGUAGE.TRANSLATED_BY") ?? string.Empty;
+        _translatedBy.Text = credit;
+        _translatedBy.IsVisible = credit.Length > 0;
+    }
 
     private static StackPanel Page(params Control[] controls)
     {

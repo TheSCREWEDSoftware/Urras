@@ -13,6 +13,9 @@ public partial class App : Application
 {
     public const string LANGUAGE_VARIABLE = "URRAS_LANGUAGE";
 
+    // Set when the window closes for a new interface language
+    public static bool RestartRequested { get; set; }
+
     private AskPass.Server? _askPass;
 
     // Git and SSH questions shown inside Urras; only as Urras's own program, which Git starts to ask
@@ -113,7 +116,13 @@ public partial class App : Application
             StartupLog.Step("Main window made");
             // Later starts hand over to this one, which comes forward
             SingleInstance instance = SingleInstance.Listen(() => Dispatcher.UIThread.Post(window.BringForward));
-            desktop.Exit += (_, _) => instance.Dispose();
+            desktop.Exit += (_, _) =>
+            {
+                instance.Dispose();
+                // Started again only once this one has let go, so the new one doesn't hand over to it
+                if (RestartRequested && Environment.ProcessPath is { } program)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(program))?.Dispose();
+            };
             window.Opened += (_, _) => StartupLog.Step("Main window opened: " + DescribeWindow(window));
             StartWatchdog();
             if (crashedRun is { } started)
