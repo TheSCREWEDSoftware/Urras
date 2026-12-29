@@ -209,6 +209,13 @@ public sealed class AppSettings
     public bool CheckForUpdates { get; set; } = true;
     public DateTimeOffset? LastUpdateCheck { get; set; }
 
+    // Looks through the drives for missing repositories each time Urras starts
+    public bool ScanForMissingOnStart { get; set; }
+
+    // Drives left unticked in the scan, so a new drive is scanned too; and folders added to it
+    public List<string> ScanSkippedDrives { get; set; } = new List<string>();
+    public List<string> ScanExtraFolders { get; set; } = new List<string>();
+
     // The close button exits by default, like most programs
     public CloseAction CloseButton { get; set; } = CloseAction.Exit;
 
