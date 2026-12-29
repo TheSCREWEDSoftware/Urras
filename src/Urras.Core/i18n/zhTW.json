@@ -247,7 +247,9 @@
     "FORKING": "正在復刻 {{repository}}…",
     "PUSHING_TO": "正在推送到 {{repository}}…",
     "FORKED_AND_PUSHED": "已復刻到 {{fork}} 並推送。建立拉取請求即可把更改傳送到 {{repository}}。",
-    "COULDNT_FORK": "無法復刻 {{repository}}：{{error}}"
+    "COULDNT_FORK": "無法復刻 {{repository}}：{{error}}",
+    "SWITCHING_TO": "正在切換到 {{branch}}…",
+    "CANT_DELETE_DEFAULT": "{{name}} 是預設分支，無法在此刪除。"
   },
   "PINS": {
     "UNPIN": "取消固定",
@@ -351,7 +353,9 @@
     "BARE": "裸儲存庫",
     "DETACHED_AT": "分離於 {{commit}}",
     "MAIN": "主",
-    "LOCKED": "已鎖定"
+    "LOCKED": "已鎖定",
+    "COPY_NAME": "複製工作樹名稱",
+    "COPY_PATH": "複製工作樹路徑"
   },
   "BRANCH_PICKER": {
     "PULL_REQUESTS": "拉取請求",
@@ -1911,5 +1915,20 @@
     "SWITCHING": "正在切換到 {{branch}}…",
     "SWITCHED": "已在 {{branch}} 上；現在可以編輯這個子模組。",
     "COPY_COMMIT": "複製該提交的完整雜湊\n{{hash}}"
+  },
+  "BRANCH_MENU": {
+    "SWITCH": "切換到 {{branch}}",
+    "MERGE": "將 {{branch}} 合併到 {{current}}",
+    "RENAME": "重新命名…",
+    "COPY_NAME": "複製分支名稱",
+    "DELETE": "刪除…",
+    "DELETE_BUTTON": "刪除",
+    "ALSO_REMOTE": "同時刪除遠端上的 {{upstream}}",
+    "DELETE_QUESTION": "刪除分支 {{name}}？",
+    "CANNOT_UNDO": "此操作無法撤銷。",
+    "COPY_PATH": "複製路徑",
+    "FOLDER_AND_BRANCH": "資料夾和分支",
+    "ON_WEBSITE": "網站上的地址",
+    "OWNER_BRANCH": "所有者:分支"
   }
 }

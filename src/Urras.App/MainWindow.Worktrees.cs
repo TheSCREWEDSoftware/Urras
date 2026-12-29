@@ -11,6 +11,20 @@ public partial class MainWindow
     private void InitializeWorktreeSwitcher()
     {
         WorktreeButton.Click += async (_, _) => await ShowWorktreeMenuAsync();
+        // Right-click, as in GitHub Desktop: a new worktree, or this one's name or folder
+        WorktreeButton.ContextRequested += (_, e) =>
+        {
+            e.Handled = true;
+            if (_repository == null)
+                return;
+            string path = _repository.Path;
+            ContextMenu menu = new ContextMenu();
+            AddMenuItem(menu, Tr.T("WORKTREES.NEW_WORKTREE"), AddWorktreeAsync);
+            menu.Items.Add(new Separator());
+            AddMenuItem(menu, Tr.T("WORKTREES.COPY_NAME"), () => CopyAsync(Path.GetFileName(path.TrimEnd('/', '\\'))));
+            AddMenuItem(menu, Tr.T("WORKTREES.COPY_PATH"), () => CopyAsync(path));
+            menu.Open(WorktreeButton);
+        };
     }
 
     private void UpdateWorktreeButton()

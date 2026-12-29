@@ -253,7 +253,9 @@
     "FORKING": "Создание форка {{repository}}…",
     "PUSHING_TO": "Отправка в {{repository}}…",
     "FORKED_AND_PUSHED": "Форк {{fork}} создан, изменения отправлены. Создайте pull request, чтобы предложить изменения {{repository}}.",
-    "COULDNT_FORK": "Не удалось сделать форк {{repository}}: {{error}}"
+    "COULDNT_FORK": "Не удалось сделать форк {{repository}}: {{error}}",
+    "SWITCHING_TO": "Переключение на {{branch}}…",
+    "CANT_DELETE_DEFAULT": "{{name}} является веткой по умолчанию, её нельзя удалить отсюда."
   },
   "PINS": {
     "UNPIN": "Открепить",
@@ -357,7 +359,9 @@
     "BARE": "bare",
     "DETACHED_AT": "отсоединено на {{commit}}",
     "MAIN": "основное",
-    "LOCKED": "заблокировано"
+    "LOCKED": "заблокировано",
+    "COPY_NAME": "Копировать имя рабочего дерева",
+    "COPY_PATH": "Копировать путь рабочего дерева"
   },
   "BRANCH_PICKER": {
     "PULL_REQUESTS": "Pull request'ы",
@@ -2082,5 +2086,20 @@
     "SWITCHING": "Переключение на {{branch}}…",
     "SWITCHED": "На {{branch}}; теперь этот подмодуль можно править.",
     "COPY_COMMIT": "Скопировать полный хеш коммита\n{{hash}}"
+  },
+  "BRANCH_MENU": {
+    "SWITCH": "Переключиться на {{branch}}",
+    "MERGE": "Слить {{branch}} в {{current}}",
+    "RENAME": "Переименовать…",
+    "COPY_NAME": "Копировать имя ветки",
+    "DELETE": "Удалить…",
+    "DELETE_BUTTON": "Удалить",
+    "ALSO_REMOTE": "Удалить {{upstream}} и на удалённом репозитории",
+    "DELETE_QUESTION": "Удалить ветку {{name}}?",
+    "CANNOT_UNDO": "Это действие нельзя отменить.",
+    "COPY_PATH": "Копировать путь",
+    "FOLDER_AND_BRANCH": "Папка и ветка",
+    "ON_WEBSITE": "Адрес на сайте",
+    "OWNER_BRANCH": "владелец:ветка"
   }
 }

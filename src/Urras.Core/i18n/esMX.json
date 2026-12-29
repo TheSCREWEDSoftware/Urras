@@ -249,7 +249,9 @@
     "FORKING": "Haciendo fork de {{repository}}…",
     "PUSHING_TO": "Haciendo push a {{repository}}…",
     "FORKED_AND_PUSHED": "Fork creado en {{fork}} y push hecho. Crea una pull request para enviar los cambios a {{repository}}.",
-    "COULDNT_FORK": "No se pudo hacer fork de {{repository}}: {{error}}"
+    "COULDNT_FORK": "No se pudo hacer fork de {{repository}}: {{error}}",
+    "SWITCHING_TO": "Cambiando a {{branch}}…",
+    "CANT_DELETE_DEFAULT": "{{name}} es la rama predeterminada, así que no se puede eliminar desde aquí."
   },
   "PINS": {
     "UNPIN": "Desfijar",
@@ -353,7 +355,9 @@
     "BARE": "bare",
     "DETACHED_AT": "separado en {{commit}}",
     "MAIN": "principal",
-    "LOCKED": "bloqueado"
+    "LOCKED": "bloqueado",
+    "COPY_NAME": "Copiar el nombre del árbol de trabajo",
+    "COPY_PATH": "Copiar la ruta del árbol de trabajo"
   },
   "BRANCH_PICKER": {
     "PULL_REQUESTS": "Pull requests",
@@ -1968,5 +1972,20 @@
     "SWITCHING": "Cambiando a {{branch}}…",
     "SWITCHED": "En {{branch}}; ahora se puede editar este submódulo.",
     "COPY_COMMIT": "Copiar el hash completo del commit\n{{hash}}"
+  },
+  "BRANCH_MENU": {
+    "SWITCH": "Cambiar a {{branch}}",
+    "MERGE": "Fusionar {{branch}} en {{current}}",
+    "RENAME": "Renombrar…",
+    "COPY_NAME": "Copiar el nombre de la rama",
+    "DELETE": "Eliminar…",
+    "DELETE_BUTTON": "Eliminar",
+    "ALSO_REMOTE": "Eliminar también {{upstream}} en el remoto",
+    "DELETE_QUESTION": "¿Eliminar la rama {{name}}?",
+    "CANNOT_UNDO": "No se puede deshacer.",
+    "COPY_PATH": "Copiar ruta",
+    "FOLDER_AND_BRANCH": "Carpeta y rama",
+    "ON_WEBSITE": "Dirección en el sitio web",
+    "OWNER_BRANCH": "propietario:rama"
   }
 }

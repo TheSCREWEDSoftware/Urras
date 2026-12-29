@@ -27,11 +27,11 @@ public partial class MainWindow
         ContextMenu menu = new ContextMenu();
         AddMenuItem(menu, Tr.T("ACTIONS.ALL_BRANCHES_EVERY_REMOTE"), ChooseAnyBranchAsync);
         AddMenuItem(menu, Tr.T("ACTIONS.NEW_BRANCH"), CreateBranchAsync);
-        AddMenuItem(menu, Tr.T("ACTIONS.RENAME_BRANCH"), RenameBranchAsync);
-        AddMenuItem(menu, Tr.T("ACTIONS.DELETE_BRANCH"), DeleteBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.RENAME_BRANCH"), () => RenameBranchAsync());
+        AddMenuItem(menu, Tr.T("ACTIONS.DELETE_BRANCH"), () => DeleteBranchAsync());
         AddMenuItem(menu, Tr.T("ACTIONS.CLEAN_UP_BRANCHES"), CleanUpBranchesAsync);
         menu.Items.Add(new Separator());
-        AddMenuItem(menu, Tr.T("ACTIONS.MERGE_BRANCH_CURRENT_ONE"), MergeBranchAsync);
+        AddMenuItem(menu, Tr.T("ACTIONS.MERGE_BRANCH_CURRENT_ONE"), () => MergeBranchAsync());
         AddMenuItem(menu, Tr.T("ACTIONS.REBASE_CURRENT_BRANCH_ONTO"), RebaseBranchAsync);
         AddMenuItem(menu, Tr.T("ACTIONS.COMPARE_BRANCH"), CompareWithBranchAsync);
         AddMenuItem(menu, Tr.T("ACTIONS.CREATE_PULL_REQUEST_CTRL"), OpenNewPullRequestAsync);
@@ -309,7 +309,8 @@ public partial class MainWindow
         return _branches.Where(branch => !branch.IsCurrent).Select(branch => branch.Name).ToList();
     }
 
-    private async Task MergeBranchAsync()
+    // given: a branch picked already, from the branch box's menu; otherwise asked for
+    private async Task MergeBranchAsync(string? given = null)
     {
         if (_status?.Branch == null)
         {
@@ -317,9 +318,9 @@ public partial class MainWindow
             return;
         }
 
-        string? branch = await Dialogs.ChooseAsync(this, Tr.T("ACTIONS.MERGE"),
-                                                   Tr.T("ACTIONS.MERGE_INTO", ("branch", _status.Branch)),
-                                                    OtherBranchNames());
+        string? branch = given ?? await Dialogs.ChooseAsync(this, Tr.T("ACTIONS.MERGE"),
+                                                            Tr.T("ACTIONS.MERGE_INTO", ("branch", _status.Branch)),
+                                                            OtherBranchNames());
         if (branch == null)
             return;
 

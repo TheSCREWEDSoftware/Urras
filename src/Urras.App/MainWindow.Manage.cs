@@ -117,16 +117,17 @@ public partial class MainWindow
                           (backup == null ? string.Empty : " " + Tr.T("MANAGE.OLD_COMMITS_KEPT", ("tag", backup))));
     }
 
-    private async Task RenameBranchAsync()
+    // given: a branch picked already, from the branch box's menus; otherwise asked for
+    private async Task RenameBranchAsync(string? given = null)
     {
         if (_repository == null)
             return;
 
         List<BranchInfo> locals = _branches.Where(branch => !branch.IsRemote).ToList();
         string? current = locals.FirstOrDefault(branch => branch.IsCurrent)?.Name;
-        string? name = locals.Count == 1 ? locals[0].Name
+        string? name = given ?? (locals.Count == 1 ? locals[0].Name
             : await Dialogs.ChooseAsync(this, Tr.T("MANAGE.RENAME_BRANCH"), Tr.T("MANAGE.BRANCH_TO_RENAME"),
-                                        locals.Select(branch => branch.Name).OrderBy(item => item != current));
+                                        locals.Select(branch => branch.Name).OrderBy(item => item != current)));
         if (name == null || locals.FirstOrDefault(branch => branch.Name == name) is not { } chosen)
             return;
 

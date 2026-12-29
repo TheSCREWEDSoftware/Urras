@@ -249,7 +249,9 @@
     "FORKING": "Fork de {{repository}}…",
     "PUSHING_TO": "Push vers {{repository}}…",
     "FORKED_AND_PUSHED": "Forké vers {{fork}} et poussé. Créez une pull request pour envoyer les modifications à {{repository}}.",
-    "COULDNT_FORK": "Impossible de forker {{repository}} : {{error}}"
+    "COULDNT_FORK": "Impossible de forker {{repository}} : {{error}}",
+    "SWITCHING_TO": "Passage sur {{branch}}…",
+    "CANT_DELETE_DEFAULT": "{{name}} est la branche par défaut : elle ne peut pas être supprimée d'ici."
   },
   "PINS": {
     "UNPIN": "Désépingler",
@@ -353,7 +355,9 @@
     "BARE": "nu",
     "DETACHED_AT": "détaché à {{commit}}",
     "MAIN": "principal",
-    "LOCKED": "verrouillé"
+    "LOCKED": "verrouillé",
+    "COPY_NAME": "Copier le nom de l'arbre de travail",
+    "COPY_PATH": "Copier le chemin de l'arbre de travail"
   },
   "BRANCH_PICKER": {
     "PULL_REQUESTS": "Pull requests",
@@ -1968,5 +1972,20 @@
     "SWITCHING": "Passage sur {{branch}}…",
     "SWITCHED": "Sur {{branch}} ; ce sous-module peut maintenant être modifié.",
     "COPY_COMMIT": "Copier le hash complet du commit\n{{hash}}"
+  },
+  "BRANCH_MENU": {
+    "SWITCH": "Passer sur {{branch}}",
+    "MERGE": "Fusionner {{branch}} dans {{current}}",
+    "RENAME": "Renommer…",
+    "COPY_NAME": "Copier le nom de la branche",
+    "DELETE": "Supprimer…",
+    "DELETE_BUTTON": "Supprimer",
+    "ALSO_REMOTE": "Supprimer aussi {{upstream}} sur le dépôt distant",
+    "DELETE_QUESTION": "Supprimer la branche {{name}} ?",
+    "CANNOT_UNDO": "Cette action est irréversible.",
+    "COPY_PATH": "Copier le chemin",
+    "FOLDER_AND_BRANCH": "Dossier et branche",
+    "ON_WEBSITE": "Adresse sur le site",
+    "OWNER_BRANCH": "propriétaire:branche"
   }
 }

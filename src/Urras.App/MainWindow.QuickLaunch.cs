@@ -61,12 +61,12 @@ public partial class MainWindow
                 return Task.CompletedTask;
             });
             AddCommand(items, Tr.T("QUICK.NEW_BRANCH"), CreateBranchAsync);
-            AddCommand(items, Tr.T("QUICK.RENAME_BRANCH"), RenameBranchAsync);
-            AddCommand(items, Tr.T("QUICK.DELETE_BRANCH"), DeleteBranchAsync);
+            AddCommand(items, Tr.T("QUICK.RENAME_BRANCH"), () => RenameBranchAsync());
+            AddCommand(items, Tr.T("QUICK.DELETE_BRANCH"), () => DeleteBranchAsync());
             AddCommand(items, Tr.T("QUICK.REMOTES"), ManageRemotesAsync);
             AddCommand(items, Tr.T("QUICK.CLEAN_UP_BRANCHES"), CleanUpBranchesAsync);
             AddCommand(items, Tr.T("QUICK.APPLY_PATCH"), ApplyPatchAsync);
-            AddCommand(items, Tr.T("QUICK.MERGE_BRANCH_CURRENT_ONE"), MergeBranchAsync);
+            AddCommand(items, Tr.T("QUICK.MERGE_BRANCH_CURRENT_ONE"), () => MergeBranchAsync());
             AddCommand(items, Tr.T("QUICK.REBASE_CURRENT_BRANCH_ONTO"), RebaseBranchAsync);
             AddCommand(items, Tr.T("QUICK.COMPARE_BRANCH"), CompareWithBranchAsync);
             AddCommand(items, Tr.T("QUICK.CREATE_PULL_REQUEST"), OpenNewPullRequestAsync);

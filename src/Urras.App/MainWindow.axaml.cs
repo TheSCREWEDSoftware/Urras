@@ -593,23 +593,49 @@ public partial class MainWindow : Window
                           Tr.T("STATUS.CREATED_SWITCHED", ("name", name)));
     }
 
-    private async Task DeleteBranchAsync()
+    // given: a branch picked already; the current one is left for the default branch first, as GitHub Desktop does
+    private async Task DeleteBranchAsync(string? given = null)
     {
         if (_repository == null)
             return;
 
-        List<string> candidates = _branches
-            .Where(branch => !branch.IsRemote && !branch.IsCurrent).Select(branch => branch.Name).ToList();
-        if (candidates.Count == 0)
+        string? name = given;
+        if (name == null)
         {
-            SetStatus(Tr.T("STATUS.THERE_NO_OTHER_LOCAL"), false);
-            return;
+            List<string> candidates = _branches
+                .Where(branch => !branch.IsRemote && !branch.IsCurrent).Select(branch => branch.Name).ToList();
+            if (candidates.Count == 0)
+            {
+                SetStatus(Tr.T("STATUS.THERE_NO_OTHER_LOCAL"), false);
+                return;
+            }
+
+            name = await Dialogs.ChooseAsync(this, Tr.T("STATUS.DELETE_BRANCH"), Tr.T("STATUS.BRANCH_TO_DELETE"),
+                                             candidates);
+            if (name == null)
+                return;
         }
 
-        string? name = await Dialogs.ChooseAsync(this, Tr.T("STATUS.DELETE_BRANCH"), Tr.T("STATUS.BRANCH_TO_DELETE"),
-                                                 candidates);
-        if (name == null)
+        BranchInfo? branch = _branches.FirstOrDefault(other => !other.IsRemote && other.Name == name);
+        string? upstream = branch is { Upstream: not null, IsGone: false } ? branch.Upstream : null;
+        bool? alsoRemote = await Dialogs.DeleteBranchAsync(this, name, upstream);
+        if (alsoRemote == null)
             return;
+
+        // Git can't delete the branch it's on, so the default branch is checked out first
+        if (branch?.IsCurrent == true)
+        {
+            string main = await _repository.GetDefaultBranchAsync();
+            if (main == name)
+            {
+                SetStatus(Tr.T("STATUS.CANT_DELETE_DEFAULT", ("name", name)), true);
+                return;
+            }
+
+            if (!await RunGitAsync(Tr.T("STATUS.SWITCHING_TO", ("branch", main)),
+                                   repository => repository.SwitchAsync(main)))
+                return;
+        }
 
         GitResult result = await _repository.DeleteBranchAsync(name, false);
         if (!result.Success)
@@ -623,6 +649,8 @@ public partial class MainWindow : Window
             result = await _repository.DeleteBranchAsync(name, true);
         }
 
+        if (result.Success && alsoRemote == true && upstream != null)
+            result = await _repository.DeleteRemoteBranchAsync(upstream);
         ReportResult(result, Tr.T("STATUS.DELETED", ("name", name)));
         await RefreshAsync();
     }

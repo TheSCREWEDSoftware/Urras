@@ -247,7 +247,9 @@
     "FORKING": "正在复刻 {{repository}}…",
     "PUSHING_TO": "正在推送到 {{repository}}…",
     "FORKED_AND_PUSHED": "已复刻到 {{fork}} 并推送。创建拉取请求即可把更改发送到 {{repository}}。",
-    "COULDNT_FORK": "无法复刻 {{repository}}：{{error}}"
+    "COULDNT_FORK": "无法复刻 {{repository}}：{{error}}",
+    "SWITCHING_TO": "正在切换到 {{branch}}…",
+    "CANT_DELETE_DEFAULT": "{{name}} 是默认分支，无法在此删除。"
   },
   "PINS": {
     "UNPIN": "取消固定",
@@ -351,7 +353,9 @@
     "BARE": "裸仓库",
     "DETACHED_AT": "分离于 {{commit}}",
     "MAIN": "主",
-    "LOCKED": "已锁定"
+    "LOCKED": "已锁定",
+    "COPY_NAME": "复制工作树名称",
+    "COPY_PATH": "复制工作树路径"
   },
   "BRANCH_PICKER": {
     "PULL_REQUESTS": "拉取请求",
@@ -1911,5 +1915,20 @@
     "SWITCHING": "正在切换到 {{branch}}…",
     "SWITCHED": "已在 {{branch}} 上；现在可以编辑这个子模块。",
     "COPY_COMMIT": "复制该提交的完整哈希\n{{hash}}"
+  },
+  "BRANCH_MENU": {
+    "SWITCH": "切换到 {{branch}}",
+    "MERGE": "将 {{branch}} 合并到 {{current}}",
+    "RENAME": "重命名…",
+    "COPY_NAME": "复制分支名称",
+    "DELETE": "删除…",
+    "DELETE_BUTTON": "删除",
+    "ALSO_REMOTE": "同时删除远程上的 {{upstream}}",
+    "DELETE_QUESTION": "删除分支 {{name}}？",
+    "CANNOT_UNDO": "此操作无法撤销。",
+    "COPY_PATH": "复制路径",
+    "FOLDER_AND_BRANCH": "文件夹和分支",
+    "ON_WEBSITE": "网站上的地址",
+    "OWNER_BRANCH": "所有者:分支"
   }
 }

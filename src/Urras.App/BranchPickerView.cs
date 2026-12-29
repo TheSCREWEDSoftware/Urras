@@ -107,6 +107,8 @@ public sealed class BranchPickerView : UserControl
     public string? DefaultBranch => _defaultBranch;
 
     public event Action? OptionsChanged;
+    // Right-click on a branch: the window builds its menu
+    public event Action<BranchInfo, Control>? BranchMenuRequested;
     public event Action<BranchInfo>? BranchChosen;
     public event Action? NewBranchRequested;
     public event Action? MergeRequested;
@@ -227,12 +229,16 @@ public sealed class BranchPickerView : UserControl
             foreach (BranchInfo branch in section.Branches)
             {
                 Grid content = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
-                content.Children.Add(new TextBlock
+                TextBlock name = new TextBlock
                 {
                     Text = branch.Name + (branch.IsCurrent ? Tr.T("WORKTREES.CURRENT") : string.Empty),
                     FontWeight = branch.IsCurrent ? FontWeight.SemiBold : FontWeight.Normal,
                     TextTrimming = TextTrimming.CharacterEllipsis
-                });
+                };
+                // The current branch reads dimmed, as it can't be switched to
+                if (branch.IsCurrent)
+                    name.Foreground = MutedBrush;
+                content.Children.Add(name);
                 if (_dates.TryGetValue(branch.Name, out DateTimeOffset date))
                 {
                     TextBlock when = Muted(RelativeTime.Describe(date, now));
@@ -246,8 +252,16 @@ public sealed class BranchPickerView : UserControl
                 content.Children.Add(counts);
 
                 Button row = RowButton(content);
-                row.IsEnabled = !branch.IsCurrent;
-                row.Click += (_, _) => BranchChosen?.Invoke(branch);
+                // The current branch can't be switched to, but its menu still opens
+                if (branch.IsCurrent)
+                    row.Classes.Add("current");
+                else
+                    row.Click += (_, _) => BranchChosen?.Invoke(branch);
+                row.ContextRequested += (_, e) =>
+                {
+                    e.Handled = true;
+                    BranchMenuRequested?.Invoke(branch, row);
+                };
                 _rows.Children.Add(row);
             }
         }

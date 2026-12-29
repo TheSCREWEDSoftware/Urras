@@ -22,10 +22,18 @@ public partial class MainWindow
     {
         _branchFlyout.Content = _branchPicker;
         BranchButton.Click += async (_, _) => await OpenBranchPickerAsync();
+        // Right-click on the current branch, as in GitHub Desktop: rename, copy its name or delete it
+        BranchButton.ContextRequested += (_, e) =>
+        {
+            e.Handled = true;
+            if (_branches.FirstOrDefault(branch => branch.IsCurrent && !branch.IsRemote) is { } current)
+                BranchMenu(current).Open(BranchButton);
+        };
+        _branchPicker.BranchMenuRequested += (branch, row) => BranchMenu(branch, picker: true).Open(row);
 
         _branchPicker.BranchChosen += branch => AfterClosing(() => SwitchToBranchAsync(branch));
         _branchPicker.NewBranchRequested += () => AfterClosing(CreateBranchAsync);
-        _branchPicker.MergeRequested += () => AfterClosing(MergeBranchAsync);
+        _branchPicker.MergeRequested += () => AfterClosing(() => MergeBranchAsync());
         _branchPicker.PullRequestsRequested += () => _ = LoadPickerPullRequestsAsync();
         _branchPicker.OptionsChanged += async () =>
         {
@@ -41,6 +49,71 @@ public partial class MainWindow
             if (_pullSource is { } source)
                 await CheckOutPullRequestAsync(source.Client, source.Remote, pull);
         });
+    }
+
+    // A branch's own menu; from the picker it also offers switching to it and merging it into the current one
+    private ContextMenu BranchMenu(BranchInfo branch, bool picker = false)
+    {
+        ContextMenu menu = new ContextMenu();
+        string current = _branches.FirstOrDefault(other => other.IsCurrent)?.Name ?? string.Empty;
+        string local = branch.IsRemote ? BranchLists.LocalName(branch.Name) : branch.Name;
+        void Add(string text, Func<Task> action)
+        {
+            MenuItem item = new MenuItem { Header = text };
+            item.Click += (_, _) => AfterClosing(action);
+            menu.Items.Add(item);
+        }
+
+        if (picker && !branch.IsCurrent)
+        {
+            Add(Tr.T("BRANCH_MENU.SWITCH", ("branch", local)), () => SwitchToBranchAsync(branch));
+            if (current.Length > 0)
+                Add(Tr.T("BRANCH_MENU.MERGE", ("branch", branch.Name), ("current", current)),
+                    () => MergeBranchAsync(branch.Name));
+            menu.Items.Add(new Separator());
+        }
+
+        if (!branch.IsRemote)
+            Add(Tr.T("BRANCH_MENU.RENAME"), () => RenameBranchAsync(branch.Name));
+        Add(Tr.T("BRANCH_MENU.COPY_NAME"), () => CopyAsync(branch.Name));
+        menu.Items.Add(CopyPathMenu(branch, local));
+        if (!branch.IsRemote)
+        {
+            menu.Items.Add(new Separator());
+            Add(Tr.T("BRANCH_MENU.DELETE"), () => DeleteBranchAsync(branch.Name));
+        }
+
+        return menu;
+    }
+
+    // Where the branch is: folder and branch, its web page and owner:branch (the last two need a website remote)
+    private MenuItem CopyPathMenu(BranchInfo branch, string local)
+    {
+        MenuItem copy = new MenuItem { Header = Tr.T("BRANCH_MENU.COPY_PATH") };
+        if (_repository == null)
+            return copy;
+        string folder = _repository.Path;
+        void Add(string header, string text)
+        {
+            MenuItem item = new MenuItem { Header = header };
+            ToolTip.SetTip(item, text);
+            item.Click += (_, _) => AfterClosing(() => CopyAsync(text));
+            copy.Items.Add(item);
+        }
+
+        Add(Tr.T("BRANCH_MENU.FOLDER_AND_BRANCH"), folder + " @ " + local);
+        // The remote it's on: its upstream's, the remote branch's own, else origin
+        string? upstream = branch.IsRemote ? branch.Name : branch.Upstream;
+        string remoteName = upstream != null && upstream.Contains('/') ? upstream[..upstream.IndexOf('/')] : "origin";
+        string remoteBranch = upstream != null && upstream.Contains('/') ? upstream[(upstream.IndexOf('/') + 1)..]
+                                                                          : local;
+        if (RemoteIdentity.ReadAll(folder).TryGetValue(remoteName, out RemoteIdentity? remote))
+        {
+            Add(Tr.T("BRANCH_MENU.ON_WEBSITE"), remote.BranchAddress(remoteBranch));
+            Add(Tr.T("BRANCH_MENU.OWNER_BRANCH"), remote.Owner + ":" + remoteBranch);
+        }
+
+        return copy;
     }
 
     private void AfterClosing(Func<Task> action)

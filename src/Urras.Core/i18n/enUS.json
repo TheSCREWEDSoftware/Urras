@@ -249,7 +249,9 @@
     "FORKING": "Forking {{repository}}…",
     "PUSHING_TO": "Pushing to {{repository}}…",
     "FORKED_AND_PUSHED": "Forked to {{fork}} and pushed. Create a pull request to send the changes to {{repository}}.",
-    "COULDNT_FORK": "Couldn't fork {{repository}}: {{error}}"
+    "COULDNT_FORK": "Couldn't fork {{repository}}: {{error}}",
+    "SWITCHING_TO": "Switching to {{branch}}…",
+    "CANT_DELETE_DEFAULT": "{{name}} is the default branch, so it can't be deleted from here."
   },
   "PINS": {
     "UNPIN": "Unpin",
@@ -353,7 +355,9 @@
     "BARE": "bare",
     "DETACHED_AT": "detached at {{commit}}",
     "MAIN": "main",
-    "LOCKED": "locked"
+    "LOCKED": "locked",
+    "COPY_NAME": "Copy worktree name",
+    "COPY_PATH": "Copy worktree path"
   },
   "BRANCH_PICKER": {
     "PULL_REQUESTS": "Pull requests",
@@ -1968,5 +1972,20 @@
     "SWITCHING": "Switching to {{branch}}…",
     "SWITCHED": "On {{branch}}; this submodule can be edited now.",
     "COPY_COMMIT": "Copy the commit's full hash\n{{hash}}"
+  },
+  "BRANCH_MENU": {
+    "SWITCH": "Switch to {{branch}}",
+    "MERGE": "Merge {{branch}} into {{current}}",
+    "RENAME": "Rename…",
+    "COPY_NAME": "Copy branch name",
+    "DELETE": "Delete…",
+    "DELETE_BUTTON": "Delete",
+    "ALSO_REMOTE": "Also delete {{upstream}} on the remote",
+    "DELETE_QUESTION": "Delete branch {{name}}?",
+    "CANNOT_UNDO": "This can't be undone.",
+    "COPY_PATH": "Copy path",
+    "FOLDER_AND_BRANCH": "Folder and branch",
+    "ON_WEBSITE": "Address on the website",
+    "OWNER_BRANCH": "owner:branch"
   }
 }

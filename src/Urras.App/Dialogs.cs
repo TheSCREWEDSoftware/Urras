@@ -60,6 +60,8 @@ public static partial class Dialogs
     // Explanatory text under a field is dimmed so the field itself stands out
     private const double HINT_OPACITY = 0.7;
 
+    private static readonly FontFamily CodeFont = new FontFamily("Cascadia Mono, Consolas, Menlo, monospace");
+
     // Space above a heading inside a dialog
     private static readonly Thickness SectionGap = new Thickness(0, 8, 0, 0);
 
@@ -74,6 +76,60 @@ public static partial class Dialogs
         dialog.Content = Layout(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap }, null, confirm,
                                 cancel);
         return await dialog.ShowDialog<bool>(owner);
+    }
+
+    // Delete a branch, as GitHub Desktop asks; null when cancelled, else whether to delete it on the remote too
+    public static async Task<bool?> DeleteBranchAsync(Window owner, string name, string? upstream)
+    {
+        Window dialog = CreateWindow(Tr.T("STATUS.DELETE_BRANCH"));
+        Button delete = new Button { Content = Tr.T("BRANCH_MENU.DELETE_BUTTON") };
+        Button cancel = new Button { Content = Tr.T("COMMON.CANCEL"), IsCancel = true, IsDefault = true };
+        cancel.Classes.Add("accent");
+        CheckBox remote = new CheckBox
+        {
+            Content = Tr.T("BRANCH_MENU.ALSO_REMOTE", ("upstream", upstream ?? string.Empty)),
+            IsVisible = upstream != null
+        };
+        delete.Click += (_, _) => dialog.Close(remote.IsChecked == true);
+        cancel.Click += (_, _) => dialog.Close(null);
+
+        TextBlock question = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        string[] parts = Tr.T("BRANCH_MENU.DELETE_QUESTION").Split("{{name}}");
+        question.Inlines!.Add(new Avalonia.Controls.Documents.Run(parts[0]));
+        question.Inlines.Add(new Avalonia.Controls.Documents.InlineUIContainer(new Border
+        {
+            Background = ThemeBrushes.Get(ThemeColours.BADGE),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(4, 0),
+            Child = new TextBlock { Text = name, FontFamily = CodeFont }
+        }));
+        if (parts.Length > 1)
+            question.Inlines.Add(new Avalonia.Controls.Documents.Run(parts[1]));
+
+        Avalonia.Controls.Shapes.Path warning = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Geometry.Parse("M12,2 L23,21 L1,21 Z M12,9 L12,14.5 M12,17.5 L12,17.6"),
+            Stroke = ThemeBrushes.Warning,
+            StrokeThickness = 2,
+            StrokeJoin = PenLineJoin.Round,
+            StrokeLineCap = PenLineCap.Round,
+            Width = 24,
+            Height = 24,
+            Margin = new Thickness(0, 0, 14, 0),
+            VerticalAlignment = VerticalAlignment.Top
+        };
+        StackPanel words = new StackPanel { Spacing = 8 };
+        words.Children.Add(question);
+        words.Children.Add(new TextBlock { Text = Tr.T("BRANCH_MENU.CANNOT_UNDO"), TextWrapping = TextWrapping.Wrap });
+        DockPanel message = new DockPanel();
+        DockPanel.SetDock(warning, Dock.Left);
+        message.Children.Add(warning);
+        message.Children.Add(words);
+
+        dialog.Content = Layout(message, upstream == null ? null : remote, delete, cancel);
+        // Deleting is the plain button and Cancel the coloured one, so Enter can't delete by accident
+        delete.Classes.Remove("accent");
+        return await dialog.ShowDialog<bool?>(owner);
     }
 
     // Several actions then Cancel, with details folded under the message; the index chosen, or -1 for Cancel

@@ -247,7 +247,9 @@
     "FORKING": "{{repository}} 포크하는 중…",
     "PUSHING_TO": "{{repository}}(으)로 푸시하는 중…",
     "FORKED_AND_PUSHED": "{{fork}}(으)로 포크하고 푸시했습니다. 풀 리퀘스트를 만들어 변경 사항을 {{repository}}에 보내세요.",
-    "COULDNT_FORK": "{{repository}}을(를) 포크하지 못했습니다: {{error}}"
+    "COULDNT_FORK": "{{repository}}을(를) 포크하지 못했습니다: {{error}}",
+    "SWITCHING_TO": "{{branch}}(으)로 전환하는 중…",
+    "CANT_DELETE_DEFAULT": "{{name}}은(는) 기본 브랜치라 여기서 삭제할 수 없습니다."
   },
   "PINS": {
     "UNPIN": "고정 해제",
@@ -351,7 +353,9 @@
     "BARE": "bare",
     "DETACHED_AT": "{{commit}}에서 분리됨",
     "MAIN": "기본",
-    "LOCKED": "잠김"
+    "LOCKED": "잠김",
+    "COPY_NAME": "작업 트리 이름 복사",
+    "COPY_PATH": "작업 트리 경로 복사"
   },
   "BRANCH_PICKER": {
     "PULL_REQUESTS": "풀 리퀘스트",
@@ -1911,5 +1915,20 @@
     "SWITCHING": "{{branch}}(으)로 전환하는 중…",
     "SWITCHED": "{{branch}}에 있습니다. 이제 이 하위 모듈을 편집할 수 있습니다.",
     "COPY_COMMIT": "커밋의 전체 해시 복사\n{{hash}}"
+  },
+  "BRANCH_MENU": {
+    "SWITCH": "{{branch}}(으)로 전환",
+    "MERGE": "{{branch}}을(를) {{current}}에 병합",
+    "RENAME": "이름 바꾸기…",
+    "COPY_NAME": "브랜치 이름 복사",
+    "DELETE": "삭제…",
+    "DELETE_BUTTON": "삭제",
+    "ALSO_REMOTE": "원격의 {{upstream}}도 삭제",
+    "DELETE_QUESTION": "{{name}} 브랜치를 삭제할까요?",
+    "CANNOT_UNDO": "되돌릴 수 없습니다.",
+    "COPY_PATH": "경로 복사",
+    "FOLDER_AND_BRANCH": "폴더와 브랜치",
+    "ON_WEBSITE": "웹사이트 주소",
+    "OWNER_BRANCH": "소유자:브랜치"
   }
 }
