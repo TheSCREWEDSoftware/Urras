@@ -134,52 +134,63 @@ demo repository with branches, beside Urras's own projects.
   repositories
 - File menu like GitHub Desktop's: New repository (with a README, a .gitignore template and a licence), Add
   local repository and Clone (owner/name is enough for GitHub), with the same shortcuts
-- A screen for repositories whose folder is gone (Locate, Clone again or Remove), and a worktree switcher
+- A screen for repositories whose folder is gone (Locate, Scan drives, Clone again or Remove), and a worktree
+  switcher
+- Scan drives finds missing repositories by folder name or remote, on every drive or just the ones you tick;
+  those not found can be removed or re-created (a fresh clone or an empty repository, not the lost files).
+  It can also run quietly each time Urras starts
 
 
 <table>
   <tr>
     <td width="50%">
       <img src="docs/screenshots/missing.png"
-           alt="Screenshot: A repository whose folder is gone: Locate, Clone again or Remove"><br>
-      A repository whose folder is gone: Locate, Clone again or Remove
+           alt="Screenshot: A repository whose folder is gone: Locate, Scan drives, Clone again or Remove"><br>
+      A repository whose folder is gone: Locate, Scan drives, Clone again or Remove
     </td>
+    <td width="50%">
+      <img src="docs/screenshots/missing-scan.png"
+           alt="Screenshot: Scan drives: a moved repository found by its remote, the rest to remove or re-create"><br>
+      Scan drives: a moved repository found by its remote, the rest to remove or re-create
+    </td>
+  </tr>
+  <tr>
     <td width="50%">
       <img src="docs/screenshots/quick-launch.png"
            alt="Screenshot: Quick Launch (Ctrl+P): a repository, branch or command in a few letters"><br>
       Quick Launch (Ctrl+P): a repository, branch or command in a few letters
     </td>
-  </tr>
-  <tr>
     <td width="50%">
       <img src="docs/screenshots/repository-menu.png"
            alt="Screenshot: A repository's menu: open it elsewhere, view it on GitHub, fetch, pull, pin and group"><br>
       A repository's menu: open it elsewhere, view it on GitHub, fetch, pull, pin and group
     </td>
+  </tr>
+  <tr>
     <td width="50%">
       <img src="docs/screenshots/import-menu.png"
            alt="Screenshot: import menu"><br>
       Import: everything in a folder, GitHub Desktop's list and fork choices, or your accounts
     </td>
-  </tr>
-  <tr>
     <td width="50%">
       <img src="docs/screenshots/import-dialog.png"
            alt="Screenshot: Choosing which of the repositories found to add"><br>
       Choosing which of the repositories found to add
     </td>
+  </tr>
+  <tr>
     <td width="50%">
       <img src="docs/screenshots/new-repository.png"
            alt="Screenshot: New repository, with a README, a .gitignore template and a licence"><br>
       New repository, with a README, a .gitignore template and a licence
     </td>
-  </tr>
-  <tr>
     <td width="50%">
       <img src="docs/screenshots/clone.png"
            alt="Screenshot: Clone: an address or a page of it, the branch, where it goes, its name, progress"><br>
       Clone: an address or a page of it, the branch, where it goes, its name, progress
     </td>
+  </tr>
+  <tr>
     <td width="50%">
       <img src="docs/screenshots/repository-tabs.png"
            alt="Screenshot: Repository tabs: each one keeps its page, commit, file and scroll"><br>
