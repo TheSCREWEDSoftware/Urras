@@ -345,6 +345,25 @@ public sealed partial class GitRepository
         return GitParsers.ParseBranches(result.Output);
     }
 
+    // Every branch's commits that baseRef lacks, in one call (Git 2.41's ahead-behind); empty with an older Git
+    public async Task<Dictionary<string, int>> CountNotInAsync(string baseRef)
+    {
+        Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        GitResult result = await Run("for-each-ref", "--format=%(refname:short)" + GitParsers.FIELD_SEPARATOR +
+                                                     "%(ahead-behind:" + baseRef + ")", "refs/heads", "refs/remotes");
+        if (!result.Success)
+            return counts;
+        foreach (string line in result.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] fields = line.Split(GitParsers.FIELD_SEPARATOR);
+            string[] numbers = fields.Length == 2 ? fields[1].Split(' ') : Array.Empty<string>();
+            if (numbers.Length == 2 && int.TryParse(numbers[0], out int ahead))
+                counts[fields[0]] = ahead;
+        }
+
+        return counts;
+    }
+
     // For local branches without an upstream: how many of their commits no remote has, four at a time
     public async Task CountUnpublishedAsync(IEnumerable<BranchInfo> branches)
     {

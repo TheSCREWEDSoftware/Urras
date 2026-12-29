@@ -376,7 +376,15 @@
     "RECENT": "최근 브랜치",
     "OTHER": "다른 브랜치",
     "GONE": "삭제됨",
-    "GONE_TIP": "원격의 브랜치가 삭제되었습니다"
+    "GONE_TIP": "원격의 브랜치가 삭제되었습니다",
+    "OPTIONS": "목록에 표시할 항목",
+    "COMPARE_DEFAULT": "각 브랜치가 {{branch}}에 더할 커밋 표시",
+    "ONLY_WORK": "푸시, 풀 또는 더할 커밋이 있는 브랜치만",
+    "SHOW_REMOTE": "원격 브랜치 표시",
+    "BY_NAME": "다른 브랜치를 가나다순으로",
+    "NOT_IN_DEFAULT": {
+      "other": "{{branch}}에 없는 커밋 {{count}}개"
+    }
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}}pt",

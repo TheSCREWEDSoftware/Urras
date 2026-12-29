@@ -378,7 +378,16 @@
     "RECENT": "Ramas recientes",
     "OTHER": "Otras ramas",
     "GONE": "eliminada",
-    "GONE_TIP": "Su rama en el remoto se eliminó"
+    "GONE_TIP": "Su rama en el remoto se eliminó",
+    "OPTIONS": "Qué muestra la lista",
+    "COMPARE_DEFAULT": "Mostrar lo que cada rama agregaría a {{branch}}",
+    "ONLY_WORK": "Solo ramas con commits por enviar, traer o agregar",
+    "SHOW_REMOTE": "Mostrar las ramas remotas",
+    "BY_NAME": "Otras ramas de la A a la Z",
+    "NOT_IN_DEFAULT": {
+      "one": "{{count}} commit que no está en {{branch}}",
+      "other": "{{count}} commits que no están en {{branch}}"
+    }
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",

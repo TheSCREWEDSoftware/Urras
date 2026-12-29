@@ -210,6 +210,9 @@ public sealed class AppSettings
     // History lists every branch, remote branch and tag, with the commit graph beside it
     public bool HistoryAllBranches { get; set; } = true;
 
+    // The branch box: what it lists, and whether each branch shows the commits it has that the default lacks
+    public Urras.Core.Git.BranchPickerOptions BranchPicker { get; set; } = new Urras.Core.Git.BranchPickerOptions();
+
     // The interface language by its code, such as deDE; empty follows the system
     public string Language { get; set; } = string.Empty;
 

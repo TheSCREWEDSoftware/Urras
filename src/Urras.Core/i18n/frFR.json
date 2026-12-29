@@ -378,7 +378,16 @@
     "RECENT": "Branches récentes",
     "OTHER": "Autres branches",
     "GONE": "supprimée",
-    "GONE_TIP": "Sa branche sur le dépôt distant a été supprimée"
+    "GONE_TIP": "Sa branche sur le dépôt distant a été supprimée",
+    "OPTIONS": "Ce que la liste affiche",
+    "COMPARE_DEFAULT": "Montrer ce que chaque branche ajouterait à {{branch}}",
+    "ONLY_WORK": "Seulement les branches avec des commits à pousser, tirer ou ajouter",
+    "SHOW_REMOTE": "Afficher les branches distantes",
+    "BY_NAME": "Autres branches de A à Z",
+    "NOT_IN_DEFAULT": {
+      "one": "{{count}} commit absent de {{branch}}",
+      "other": "{{count}} commits absents de {{branch}}"
+    }
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",

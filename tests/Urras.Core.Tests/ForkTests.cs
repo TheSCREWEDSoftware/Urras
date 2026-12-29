@@ -295,6 +295,25 @@ public static class BranchPickerTests
                                                             string.Join(", ", section.Branches.Select(b => b.Name))));
     }
 
+    public static void PickerOptionsNarrowTheList()
+    {
+        List<BranchInfo> branches = new List<BranchInfo>
+        {
+            new BranchInfo("main", true, false, "origin/main", null),
+            new BranchInfo("busy", false, false, "origin/busy", "[ahead 2]"),
+            new BranchInfo("quiet", false, false, "origin/quiet", null),
+            new BranchInfo("adds", false, false, null, null) { NotInDefault = 4 },
+            new BranchInfo("origin/remote-only", false, true, null, null)
+        };
+        BranchPickerOptions onlyWork = new BranchPickerOptions { OnlyWithWork = true };
+        Assert.Equal("Default branch: main; Other branches: adds, busy",
+                     Show(BranchLists.Sections(branches, "main", Array.Empty<string>(), null, null, onlyWork)),
+                     "only branches with something waiting, the default and current kept");
+        BranchPickerOptions local = new BranchPickerOptions { ShowRemote = false };
+        Assert.True(!Show(BranchLists.Sections(branches, "main", Array.Empty<string>(), null, null, local))
+                        .Contains("remote-only"), "remote branches hidden");
+    }
+
     public static void GroupsLikeGitHubDesktop()
     {
         Assert.Equal("Default branch: master; Recent branches: feedback_messages, quest-min-level-hook; " +

@@ -34,8 +34,15 @@ public static class BranchLists
     // Default, recently used, then the rest newest first (dates: each branch's last commit); a filter searches all
     public static List<BranchSection> Sections(IReadOnlyList<BranchInfo> branches, string? defaultBranch,
                                                IReadOnlyList<string> recent, string? filter,
-                                               IReadOnlyDictionary<string, DateTimeOffset>? dates = null)
+                                               IReadOnlyDictionary<string, DateTimeOffset>? dates = null,
+                                               BranchPickerOptions? options = null)
     {
+        options ??= new BranchPickerOptions();
+        branches = branches.Where(branch => branch.IsCurrent || branch.Name == defaultBranch ||
+                                            ((options.ShowRemote || !branch.IsRemote) &&
+                                             (!options.OnlyWithWork || branch.HasWork))).ToList();
+        if (options.ByName)
+            dates = null;
         string text = filter?.Trim() ?? string.Empty;
         if (text.Length > 0)
         {
@@ -79,6 +86,21 @@ public static class BranchLists
         return branches.OrderByDescending(When).ThenBy(branch => branch.Name, StringComparer.OrdinalIgnoreCase)
                        .ToList();
     }
+}
+
+// How the branch box lists branches; saved with the settings
+public sealed class BranchPickerOptions
+{
+    // Each branch shows how many commits it has that the default branch doesn't
+    public bool CompareWithDefault { get; set; } = true;
+
+    // Only branches with something waiting (to push, pull, publish or add); the default and current always show
+    public bool OnlyWithWork { get; set; }
+
+    public bool ShowRemote { get; set; } = true;
+
+    // Other branches A to Z instead of newest first
+    public bool ByName { get; set; }
 }
 
 // A titled group of branches in the picker

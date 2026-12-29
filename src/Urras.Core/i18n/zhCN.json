@@ -376,7 +376,15 @@
     "RECENT": "最近的分支",
     "OTHER": "其他分支",
     "GONE": "已删除",
-    "GONE_TIP": "远程上的分支已被删除"
+    "GONE_TIP": "远程上的分支已被删除",
+    "OPTIONS": "列表显示的内容",
+    "COMPARE_DEFAULT": "显示每个分支会向 {{branch}} 添加的内容",
+    "ONLY_WORK": "仅显示有待推送、拉取或添加提交的分支",
+    "SHOW_REMOTE": "显示远程分支",
+    "BY_NAME": "其他分支按名称排序",
+    "NOT_IN_DEFAULT": {
+      "other": "{{count}} 个提交不在 {{branch}} 中"
+    }
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} 磅",

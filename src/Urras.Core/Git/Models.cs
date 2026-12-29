@@ -214,6 +214,12 @@ public sealed class BranchInfo
     // A local branch with no upstream yet: how many of its commits no remote has, once counted
     public int? Unpublished { get; set; }
 
+    // Commits this branch has that the default branch doesn't, once counted: what merging it would add
+    public int? NotInDefault { get; set; }
+
+    // Something waits: commits to push, pull or publish, or to add to the default branch
+    public bool HasWork => Ahead > 0 || Behind > 0 || Unpublished > 0 || NotInDefault > 0;
+
     public override string ToString()
     {
         return Name;

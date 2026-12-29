@@ -208,5 +208,7 @@ public static class ManageTests
         List<BranchInfo> branches = await local.Repository.GetBranchesAsync();
         await local.Repository.CountUnpublishedAsync(branches);
         Assert.Equal(3, branches.Single(branch => branch.Name == "port/tc434").Unpublished, "the picker too");
+        Dictionary<string, int> notInMain = await local.Repository.CountNotInAsync("main");
+        Assert.True(notInMain.Count == 0 || notInMain["port/tc434"] == 3, "three commits main doesn't have");
     }
 }

@@ -378,7 +378,16 @@
     "RECENT": "Recent branches",
     "OTHER": "Other branches",
     "GONE": "gone",
-    "GONE_TIP": "Its branch on the remote was deleted"
+    "GONE_TIP": "Its branch on the remote was deleted",
+    "OPTIONS": "What the list shows",
+    "COMPARE_DEFAULT": "Show what each branch would add to {{branch}}",
+    "ONLY_WORK": "Only branches with commits to push, pull or add",
+    "SHOW_REMOTE": "Show remote branches",
+    "BY_NAME": "Other branches A to Z",
+    "NOT_IN_DEFAULT": {
+      "one": "{{count}} commit not in {{branch}}",
+      "other": "{{count}} commits not in {{branch}}"
+    }
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",

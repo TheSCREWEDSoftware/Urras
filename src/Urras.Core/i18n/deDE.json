@@ -378,7 +378,16 @@
     "RECENT": "Letzte Branches",
     "OTHER": "Andere Branches",
     "GONE": "entfernt",
-    "GONE_TIP": "Der Branch auf dem Remote wurde gelöscht"
+    "GONE_TIP": "Der Branch auf dem Remote wurde gelöscht",
+    "OPTIONS": "Was die Liste zeigt",
+    "COMPARE_DEFAULT": "Zeigen, was jeder Branch zu {{branch}} hinzufügen würde",
+    "ONLY_WORK": "Nur Branches mit Commits zum Pushen, Pullen oder Hinzufügen",
+    "SHOW_REMOTE": "Remote-Branches zeigen",
+    "BY_NAME": "Andere Branches von A bis Z",
+    "NOT_IN_DEFAULT": {
+      "one": "{{count}} Commit nicht in {{branch}}",
+      "other": "{{count}} Commits nicht in {{branch}}"
+    }
   },
   "OPTIONS": {
     "FONT_SIZE": "{{size}} pt",
